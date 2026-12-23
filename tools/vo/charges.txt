@@ -1,0 +1,26 @@
+VC 12500(a)|driving without a license
+VC 14601.1(a)|driving on a suspended license
+VC 23152(a)|driving under the influence
+VC 10851(a)|driving a stolen vehicle
+VC 2800.2|felony evading
+VC 20002(a)|hit and run
+PC 484/488|petty theft
+PC 459.5|shoplifting
+PC 459|burglary
+PC 211|robbery
+PC 242|battery
+PC 243(e)(1)|domestic battery
+PC 273.5(a)|domestic violence with injury
+PC 245(a)(1)|assault with a deadly weapon
+PC 415|disturbing the peace
+PC 417(a)(1)|brandishing a weapon
+PC 594|vandalism
+PC 602(o)|trespassing
+PC 647(f)|being drunk in public
+PC 148(a)(1)|resisting a police officer
+PC 148.9|giving a false name to a police officer
+PC 466|possession of burglary tools
+PC 422|criminal threats
+PC 496(a)|receiving stolen property
+HS 11377(a)|possession of a controlled substance
+WARRANT|an outstanding warrant

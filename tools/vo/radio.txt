@@ -1,0 +1,262 @@
+# voices | phrase as written in the game [=> how it is spoken]. d dispatcher, u the player's officer, o other units
+d|6-Adam-14
+d|6-Adam-12
+d|6-Adam-22
+d|6-Adam-30
+d|6-Adam-45
+d|6-Lincoln-30
+d|6-Tom-81
+d|6-Lincoln-10
+d|traffic collision, two vehicles blocking
+d|Unknown injuries.
+d|domestic disturbance at
+d|Neighbor heard yelling and something breaking. No weapons seen. Handle Code 2, backup is en route.
+d|four fifty-nine point five
+d|Loss prevention has one detained.
+d|welfare check
+d|Elderly male lives alone, has not answered the phone since yesterday.
+d|four fifteen music
+d|Anonymous reporting party.
+d|nine twenty-five, suspicious male
+d|nine twenty-five, suspicious female
+d|Reporting party says subject has been pulling on car door handles.
+d|Reporting party says subject has been standing around for an hour.
+d|Subject described as a
+d|four fifty-nine audible
+d|Rear motion. Responsible is en route.
+d|four fifty-nine vehicle, report call
+d|Victim is standing by.
+d|subject down, not breathing, possible overdose
+d|Medics are en route, five minutes out. You are closest, handle Code 3.
+d|two eleven just occurred
+d|Suspect fled on foot with cash, weapon simulated under clothing. Handle Code 3.
+d|fifty-one fifty
+d|Subject is holding a knife to himself, talking about ending it.
+d|Subject is yelling at passing cars, appears distraught.
+d|Handle Code 2, keep it quiet on approach.
+d|missing juvenile, eight-year-old male
+d|Founders Park
+d|Founders Park playground, last seen ten minutes ago. Mother is on scene.
+d|playground, last seen ten minutes ago. Mother is on scene.
+d|four fifteen fight
+d|Two males, no weapons seen.
+d|six-oh-two, refusing to leave
+d|Owner is on scene.
+d|twenty thousand two, hit and run, parked vehicle
+d|Victim standing by.
+d|keep the peace, landlord tenant dispute
+d|four seventeen, male with a knife
+d|Subject threatened a customer. No injuries reported. Handle Code 3, backup is responding.
+d|eleven twenty-six, disabled vehicle blocking the number two lane
+d|three ninety, drunk in public
+d|Subject is stumbling near the roadway.
+d|five ninety-four in progress
+d|Male spray painting the wall.
+d|four eighty-four report, stolen package
+d|Cold report.
+d|possible twenty-three one fifty-two
+d|weaving, last seen near
+d|fixed LPR hit on a ten eight fifty-one => fixed L P R hit on a ten eight fifty-one
+d|Verify the plate and wait for backup before you stop it.
+d|Units to back 6-Adam-14 => Units to back six Adam fourteen
+d|All units, eleven ninety-nine, officer needs help!
+d|All units
+d|copy
+d|copy, time
+d|copy, one in custody
+d|hours
+d|incident
+d|handle the
+d|your status?
+d|a caller reports a subject matching your description near
+d|a shop clerk sees a child in a blue shirt near
+d|one possible
+d|registered to
+d|Harbor Tow is en route.
+d|no record found on that name and date of birth.
+d|is ten thirty-five.
+d|Confirmed felony warrant
+d|Confirmed misdemeanor warrant
+d|VC 40508(a) => vehicle code four oh five oh eight A
+d|PC 853.7 => penal code eight fifty-three point seven
+d|PC 1320(a) => penal code thirteen twenty A
+d|PC 459 => penal code four fifty-nine
+d|PC 245(a)(1) => penal code two forty-five A one
+d|Bail 2500 dollars => Bail, twenty-five hundred dollars
+d|Bail 5000 dollars => Bail, five thousand dollars
+d|Bail 10000 dollars => Bail, ten thousand dollars
+d|Bail 50000 dollars => Bail, fifty thousand dollars
+d|Bail 75000 dollars => Bail, seventy-five thousand dollars
+d|is clear, no wants.
+d|Driver license valid.
+d|Driver license suspended.
+d|Driver license expired.
+d|Driver license unlicensed. => Driver is unlicensed.
+d|Driver license none on file. => No driver license on file.
+d|Subject is on probation.
+d|copy, Medic 3 is en route.
+d|good morning, show you ten-eight at
+d|good evening, show you ten-eight at
+d|your relief is in service. Return to the station, end of watch.
+d|negative, stand by, calls pending.
+d|okay Code 7.
+d|confirmed stolen
+d|Additional units are responding.
+d|registration valid
+d|registration expired
+d|reported stolen, use caution.
+d|no wants.
+d|Registered owner
+d|updated location
+d|All units, 6-Adam-14 is in pursuit => All units, six Adam fourteen is in pursuit
+d|Clear the frequency.
+d|confirmed, stolen this morning out of Ridgeview.
+d|copy, pursuit terminated.
+d|Code 4, copy.
+d|copy traffic
+d|neighbor dispute
+d|handle Code 2.
+d|copy, ten fifteen, time
+d|All units, be advised, disabled vehicle
+d|tow is en route.
+d|ten-eight.
+d|traffic collision, non-injury
+d|domestic disturbance
+d|shoplifter detained
+d|loud music complaint
+d|suspicious person
+d|burglary alarm, audible
+d|burglary alarm
+d|vehicle burglary report
+d|possible overdose, not breathing
+d|possible overdose
+d|robbery just occurred
+d|mental health crisis
+d|missing juvenile, eight years old
+d|missing juvenile
+d|two males fighting
+d|trespass, refusing to leave
+d|trespass
+d|hit and run, parked vehicle
+d|hit and run
+d|landlord tenant dispute
+d|person brandishing a knife
+d|disabled vehicle, traffic hazard
+d|disabled vehicle
+d|intoxicated subject near the roadway
+d|vandalism in progress, tagging
+d|vandalism in progress
+d|petty theft report, package
+d|petty theft report
+d|possible drunk driver
+d|stolen vehicle, LPR hit => stolen vehicle, L P R hit
+d|stolen vehicle
+d|traffic stop
+d|traffic collision
+u|6-Adam-14, roger, show me en route.
+u|6-Adam-14, roger, show me en route, Code 3.
+u|6-Adam-14, on scene.
+u|6-Adam-14, request backup, Code 3!
+u|6-Adam-14, request an additional unit, Code 2.
+u|6-Adam-14, roll fire to my location.
+u|6-Adam-14, request a tow.
+u|6-Adam-14, request a supervisor.
+u|6-Adam-14, en route to the station with one, starting mileage
+u|6-Adam-14, ten-eight.
+u|6-Adam-14, ten-six, report writing.
+u|6-Adam-14, eleven ninety-nine, officer needs help!
+u|6-Adam-14, unable, reassign.
+u|6-Adam-14, clear, one in custody.
+u|6-Adam-14, clear, citation issued.
+u|6-Adam-14, clear, report to follow.
+u|6-Adam-14, clear, Code 4, no further assistance needed.
+u|6-Adam-14, I have a traffic collision, unit involved, pedestrian down. Roll medics and a supervisor.
+u|6-Adam-14, I have an open door, signs of forced entry. Start me another unit.
+u|6-Adam-14, broadcast on the two eleven. Suspect
+u|last seen on foot three minutes ago. Claimed a handgun, not seen.
+u|6-Adam-14, Code 4, juvenile located, he's okay. Walking him back to mom.
+u|6-Adam-14, broadcast. Missing juvenile, Noah, eight years, blue long sleeve shirt, jeans. Request units to check the perimeter.
+u|6-Adam-14, partial plate query
+u|6-Adam-14, request a tow, owner's request, for a disabled vehicle.
+u|6-Adam-14, one detained, Code 4.
+u|6-Adam-14, ten twenty-nine on
+u|date of birth
+u|6-Adam-14, one in custody.
+u|6-Adam-14, roll medics to my location, Code 3.
+u|6-Adam-14, log me on. Shop zero two one four, day watch, starting mileage
+u|6-Adam-14, log me on. Shop zero two one four, P M watch, starting mileage
+u|6-Adam-14, log me on. Shop zero two one four, graveyard watch, starting mileage
+u|Ten-eight.
+u|6-Adam-14, extra patrol
+u|Code 4.
+u|6-Adam-14, en route to the station, end of watch.
+u|6-Adam-14, request Code 7.
+u|6-Adam-14, clear Code 7, ten-eight.
+u|6-Adam-14, LPR hit on a possible ten eight fifty-one, plate => Six Adam fourteen, L P R hit on a possible ten eight fifty-one, plate
+u|Please confirm.
+u|6-Adam-14, ten twenty-eight, twenty-nine, plate
+u|6-Adam-14, I'm behind the ten eight fifty-one
+u|6-Adam-14, traffic stop
+u|6-Adam-14, foot pursuit!
+u|6-Adam-14, vehicle's failing to yield!
+u|6-Adam-14
+u|6-Adam-14, request spikes ahead of us.
+u|6-Adam-14, confirm the ten eight fifty-one
+u|6-Adam-14, request a tow for a twenty-two six fifty-one H.
+u|6-Adam-14, terminating the pursuit. Last seen
+u|6-Adam-14, lost visual.
+u|6-Adam-14, vehicle's stopped!
+u|northbound
+u|southbound
+u|eastbound
+u|westbound
+u|speed
+u|traffic heavy.
+u|traffic light.
+u|4DR => four door
+u|SUV => S U V
+u|PK => pickup
+u|5DR => five door
+u|2DR => two door
+u|VAN => van
+u|SW => station wagon
+o|6-Adam-12
+o|6-Adam-22
+o|6-Lincoln-30
+o|6-Tom-81
+o|6-Adam-45
+o|show me Code 4 at
+o|no report.
+o|traffic stop
+o|California plate
+o|roger, en route.
+o|one adult male in custody, en route to the station, starting mileage four one two.
+o|Code 7
+o|clear and available.
+o|en route.
+o|en route, Code 3.
+o|on scene.
+o|Medic 3, on scene.
+o|Engine 1, on scene.
+o|Harbor Tow, on scene.
+o|Medic 3, en route.
+o|Medic 3, en route, Code 3.
+o|Engine 1, en route.
+o|Engine 1, en route, Code 3.
+o|Harbor Tow, en route.
+dawson|6-Adam-22, en route.
+dawson|6-Adam-22, en route, Code 3.
+dawson|6-Adam-22, on scene.
+dawson|6-Adam-22, setting up spikes.
+dawson|6-Adam-22, spikes are down, back off a little!
+dawson|Good hit, good hit on the front tires!
+brooks|6-Adam-12, en route.
+brooks|6-Adam-12, en route, Code 3.
+brooks|6-Adam-12, on scene.
+chen|6-Adam-30, en route.
+chen|6-Adam-30, en route, Code 3.
+chen|6-Adam-30, on scene.
+mercer|6-Lincoln-10, en route.
+mercer|6-Lincoln-10, en route, Code 3.
+mercer|6-Lincoln-10, on scene.
+mercer|Lincoln-10, risk is outweighing the need. Terminate the pursuit, terminate.

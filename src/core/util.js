@@ -1,0 +1,32 @@
+export const TAU = Math.PI * 2;
+export const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+export const lerp = (a, b, t) => a + (b - a) * t;
+export const damp = (a, b, k, dt) => a + (b - a) * (1 - Math.exp(-k * dt));
+export const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+export const wrapPi = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; return a - Math.PI; };
+export const dampAngle = (a, b, k, dt) => a + wrapPi(b - a) * (1 - Math.exp(-k * dt));
+export const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
+export const MPH = 2.23694;
+export class RNG {
+  constructor(seed = 1) { this.s = seed >>> 0; }
+  next() { let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }
+  range(a, b) { return a + (b - a) * this.next(); }
+  int(a, b) { return Math.floor(this.range(a, b + 1)); }
+  pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+  chance(p) { return this.next() < p; }
+  weighted(list) { // [[value, weight], ...]
+    let t = 0; for (const [, w] of list) t += w; let r = this.next() * t;
+    for (const [v, w] of list) { r -= w; if (r <= 0) return v; } return list[list.length - 1][0];
+  }
+  shuffle(a) { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = this.int(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+}
+export const rnd = new RNG((Date.now() ^ (Math.random() * 1e9)) >>> 0);
+export class Emitter {
+  constructor() { this.h = {}; }
+  on(e, f) { (this.h[e] ??= []).push(f); return () => { this.h[e] = this.h[e].filter(x => x !== f); }; }
+  emit(e, ...a) { for (const f of this.h[e] || []) f(...a); }
+}
+export const bus = new Emitter();
+export const fmtTime = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
+export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

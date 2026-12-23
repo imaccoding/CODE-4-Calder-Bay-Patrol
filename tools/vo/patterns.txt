@@ -1,0 +1,18 @@
+# lines with a changing value: regular expression over the shown Thai text | speaker | style | English
+^เอาล่ะ ทุกคน วันนี้เรามีน้องใหม่ .* เพิ่งจบ academy|MERCER|brisk, warm|Alright, everybody. We've got a new face today, fresh out of the academy. For the first few weeks, Brooks is the training officer, riding along on TAC two.
+^BOLO แรก รถหาย|MERCER|serious|First BOLO, a stolen vehicle. The plate's up on the screen. If you find it, call for backup first. Do not stop it by yourself.
+^เรื่องที่สอง ผู้ต้องสงสัยงัดรถ|MERCER|serious|Second, an auto burglary suspect. The description's on the screen. If you see somebody who looks like that checking out cars, go talk to them first. Don't cuff anybody just because the shirt matches.
+คุณรับ Beat 6-Adam-14 รถหมายเลข 0214|MERCER|brisk|You've got six Adam fourteen, shop zero two one four. Your extra patrols for today are on the board.
+^ไม่ใช่ คำตอบคือ|MERCER|stern|No. The right answer's on the screen. Go back and read the policy.
+^ที่ผมชอบคือ|MERCER|approving|I'll tell you what I liked. It's right here in your log.
+^ที่ต้องแก้คือ|MERCER|stern|And this right here is what I need you to fix.
+^รวม .* ดอลลาร์|C|matter-of-fact|I rang it all up. This is the total right here.
+^โน้ตบุ๊กกับกระเป๋าสะพาย|C|upset, tired|My laptop and my shoulder bag. I wrote down what it's all worth.
+สูงประมาณ|C|shaky, concentrating|I got a good look at him. Here, I wrote down everything I could remember.
+^ประมาณ .* เหรียญ|C|shaky|I counted the drawer already. This is about how much is missing.
+^….* เรียก .* ก็ได้|M|quiet, exhausted|You can just call me by my first name.
+^คนที่.*ชกก่อน|C|certain|That guy over there hit him first. The other one didn't do anything.
+^เห็น.* รถสี.*จำทะเบียนได้แค่|C|eager, certain|Yeah, I saw it. I only got part of the plate, though. The first four. I typed it in my phone, look.
+^รองเท้าวิ่ง|C|annoyed|Running shoes. They were just delivered this morning.
+^ไม่ได้พกมา.*ชื่อ|C|nervous, evasive|I don't have it on me. But I can tell you my name.
+ฝากนำตัวไปส่งที่สถานีด้วย|O|professional|Can you transport this one to the station for me? Thanks.

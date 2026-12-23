@@ -1,0 +1,13 @@
+import * as THREE from 'three/webgpu';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { Character } from '../sim/character.js';
+import { loadAnims, loadProp, clips } from '../core/assets.js';
+const r = new THREE.WebGPURenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); document.body.append(r.domElement); await r.init(); r.toneMapping = THREE.ACESFilmicToneMapping; r.shadowMap.enabled = true;
+const s = new THREE.Scene(); s.background = new THREE.Color(0x8899aa); s.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment()).texture; s.environmentIntensity = .6;
+const d = new THREE.DirectionalLight(0xffffff, 3); d.position.set(3, 8, 6); s.add(d); s.add(new THREE.GridHelper(40, 40));
+const cam = new THREE.PerspectiveCamera(35, innerWidth / innerHeight, .05, 500);
+window.view = (tx, ty, tz, dist, az, el) => { cam.position.set(tx + dist * Math.cos(el) * Math.sin(az), ty + dist * Math.sin(el), tz + dist * Math.cos(el) * Math.cos(az)); cam.lookAt(tx, ty, tz); };
+view(0, .9, 0, 14, 0, .1); Object.assign(window, { THREE, s, cam, Character, clips, chars: [], loadProp });
+window.addChars = async (list, sp = 1.1) => { await loadAnims(); for (const c of chars) c.dispose(); chars.length = 0; let i = 0; for (const e of list) { const c = await Character.create(typeof e === 'string' ? { body: e } : e); c.obj.position.x = (i++ - (list.length - 1) / 2) * sp; s.add(c.obj); chars.push(c); if (e.anim) c.play(e.anim, 0); } return chars.length; };
+let last = performance.now(); r.setAnimationLoop(t => { const dt = Math.min(.05, (t - last) / 1000); last = t; for (const c of chars) c.update(dt, 0); r.render(s, cam); });
+window.ready = 1;

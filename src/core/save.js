@@ -1,0 +1,2 @@
+const K = 'code4.save.v1', S = 'code4.settings.v1';
+export const save = { read(slot = 0) { try { return JSON.parse(localStorage.getItem(K + slot)); } catch { return null; } }, write(d, slot = 0) { try { localStorage.setItem(K + slot, JSON.stringify({ ...d, at: Date.now() })); return true; } catch { return false; } }, clear(slot = 0) { try { localStorage.removeItem(K + slot); } catch { /* blocked */ } }, settings(v) { try { if (v) localStorage.setItem(S, JSON.stringify(v)); return JSON.parse(localStorage.getItem(S)) || {}; } catch { return {}; } } };

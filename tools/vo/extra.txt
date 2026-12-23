@@ -1,0 +1,148 @@
+# Thai text exactly as shown | speaker | style | English   (lines that are not in the extractor's output)
+หยุด! ตำรวจ!|O|shouting, commanding|Police! Stop!
+ถอยไป! หมอบลงกับพื้น!|O|shouting, commanding|Get back! Get on the ground!
+วางมีดลง! วางเดี๋ยวนี้!|O|shouting, commanding|Drop the knife! Drop it now!
+ทิ้งปืน! ชูมือให้เห็น!|O|shouting, commanding|Drop the gun! Let me see your hands!
+หยุดก่อนครับ! ตำรวจ!|O|shouting, commanding|Police! Stop right there!
+อย่าเข้ามา! ถอยไป!|M|threatening, shouting|Stay away from me! Get back!
+ปล่อยผมไว้คนเดียว!|M|desperate, shouting|Leave me alone!
+ผมไม่กลับเข้าคุกอีกแล้ว!|M|desperate, shouting|I'm not going back to jail!
+ปล่อยกู!|C|struggling, furious, shouting|Get off of me!
+อย่ามาแตะต้องตัว!|C|furious, shouting|Don't touch me!
+ถอยไป! ถอยไปให้หมด!|M|threatening, shouting|Back up! Everybody back up!
+You have the right to remain silent. — คุณมีสิทธิ์ที่จะไม่ให้การใดๆ|O|formal, steady, reading rights|You have the right to remain silent.
+Anything you say may be used against you in court. — สิ่งที่คุณพูดอาจถูกใช้เป็นหลักฐานในชั้นศาล|O|formal, steady, reading rights|Anything you say may be used against you in court.
+You have the right to an attorney before and during questioning. — คุณมีสิทธิ์มีทนายทั้งก่อนและระหว่างการสอบสวน|O|formal, steady, reading rights|You have the right to an attorney before and during questioning.
+If you cannot afford one, an attorney will be appointed for free. — หากไม่มีเงิน รัฐจะจัดทนายให้โดยไม่เสียค่าใช้จ่าย|O|formal, steady, reading rights|If you cannot afford one, an attorney will be appointed for you, free of charge.
+Do you understand each of these rights? — คุณเข้าใจสิทธิ์แต่ละข้อหรือไม่|O|formal, steady|Do you understand each of these rights?
+เช้านี้กาแฟหมดอีกแล้ว ใครกินไปคนเดียววะ|DAWSON|grumbling, joking|We're out of coffee again. Who's drinking the whole pot by themselves?
+อย่าลืมเช็กแบตกล้องนะ เมื่อวานของฉันดับกลางเหตุ จ่าบ่นไปครึ่งชั่วโมง|DAWSON|friendly, casual|Don't forget to check your camera battery. Mine died in the middle of a call yesterday, and Sarge chewed me out for half an hour.
+ระวังแยก Grand กับ Main ช่วงนี้ชนกันทุกวัน|DAWSON|friendly, casual|Watch it at Grand and Main. We've had a crash there every day this week.
+รายงานเยอะเหรอ เขียนเฉพาะที่เห็นกับที่ได้ยินนะ อย่าเดา|CHEN|friendly, tired|Got a lot of reports? Just write what you saw and what you heard. Don't guess.
+วันนี้หนักไหม ถ้าอยากคุยก็บอกนะ ฉันพูดจริงๆ|CHEN|kind, sincere|Rough one today? If you ever want to talk, tell me. I mean it.
+กลับบ้านไปนอนบ้างเถอะ หน้าตาเหมือนฉันตอนปีแรกเลย|CHEN|teasing, friendly|Go home and get some sleep. You look like me in my first year.
+ดีใจที่คุณมาได้ นั่งเลย คราวหน้าผมอยากเห็นคุณก่อนเวลานะ|MERCER|dry, stern|Glad you could join us. Have a seat. Next time, I want to see you here early.
+จำไว้ เป้าหมายของกะนี้มีข้อเดียว ทุกคนได้กลับบ้าน ทั้งพวกเราและประชาชน|MERCER|serious, sincere|Remember, there's only one goal on this shift. Everybody goes home. That means us, and that means the public.
+อรุณสวัสดิ์ทุกคน นั่งลง เริ่มกันเลย|MERCER|brisk|Good morning, everybody. Have a seat, let's get started.
+สวัสดีทุกคน นั่งลง เริ่มกันเลย|MERCER|brisk|Evening, everybody. Have a seat, let's get started.
+โอเค เงียบหน่อย มาเริ่มกัน|MERCER|brisk|Alright, settle down. Let's get started.
+เอาล่ะ รวมแถว จดกันด้วยนะ|MERCER|brisk|Okay, roll call. Write this down.
+อากาศวันนี้ ท้องฟ้าแจ่มใส|MERCER|brisk|Weather today is clear skies.
+อากาศวันนี้ เมฆบางส่วน|MERCER|brisk|Weather today is partly cloudy.
+อากาศวันนี้ เมฆมาก|MERCER|brisk|Weather today is overcast.
+อากาศวันนี้ ฝนปรอย ถนนลื่น เพิ่มระยะเบรก ผมไม่อยากได้รายงานรถตำรวจชน|MERCER|brisk, dry humor|We've got drizzle today, so the roads are slick. Leave some extra room to brake. I don't want to read about a patrol car in a crash.
+อากาศวันนี้ ฝนตก ถนนลื่น เพิ่มระยะเบรก ผมไม่อยากได้รายงานรถตำรวจชน|MERCER|brisk, dry humor|It's raining out there, and the roads are slick. Leave some extra room to brake. I don't want to read about a patrol car in a crash.
+อากาศวันนี้ หมอกลง ทัศนวิสัยต่ำ เพิ่มระยะเบรก ผมไม่อยากได้รายงานรถตำรวจชน|MERCER|brisk, dry humor|There's fog out there, and you can't see much. Leave some extra room to brake. I don't want to read about a patrol car in a crash.
+ข้อควรระวัง: เฟนทานิลชนิดผงระบาดในพื้นที่ สวมถุงมือทุกครั้งที่ค้นตัว พก Narcan ตลอดเวลา|MERCER|serious|Officer safety. We've got powdered fentanyl going around. Gloves on for every search, and keep your Narcan on you at all times.
+ก่อนไป คำถามฝึกประจำวัน|MERCER|brisk|Before you go, training question of the day.
+ถูกต้อง ทุกคนจำไว้แบบนั้น|MERCER|approving|That's right. Everybody remember it just like that.
+แค่นี้ ดูแลกันและกัน ไปทำงาน|MERCER|brisk, warm|That's all I've got. Look out for each other. Let's go to work.
+ระวังตัว ใส่เข็มขัด เปิดกล้อง ไปได้|MERCER|brisk|Stay sharp. Seat belts on, cameras on. Dismissed.
+Be safe out there. ไปกันได้|MERCER|warm, sincere|Alright, be safe out there. Let's go.
+นั่งก่อน… เรื่องการใช้อาวุธปืนวันนี้ ตามระเบียบคุณต้องส่งปืนให้ผม และพูดกับ Internal Affairs หลังได้พักแล้ว|MERCER|serious, quiet|Have a seat... About the shooting today. Policy says I need your weapon, and you'll talk to Internal Affairs once you've had some rest.
+ผมดูภาพจากกล้องแล้ว ผมไม่เห็นภัยร้ายแรงเฉพาะหน้าตามที่กฎหมายกำหนด เรื่องนี้จะไปถึงอัยการเขต|MERCER|grave, disappointed|I watched the video. I don't see the imminent threat the law requires. This is going to the District Attorney.
+ภาพจากกล้องตรงกับที่คุณรายงาน คุณจะได้ลาพัก 3 วันแบบได้รับเงินเดือน และต้องพบนักจิตวิทยา เรื่องนี้ไม่ใช่การลงโทษ|MERCER|serious, kind|The video matches your report. You'll get three days of paid leave, and you'll see the department psychologist. This isn't a punishment.
+กะนี้ทำได้ดีมาก ผมอ่านบันทึกแล้วไม่มีอะไรต้องแก้|MERCER|pleased|That was a really good shift. I read through your log, and there's nothing to fix.
+โอเค กะนี้ผ่านมาตรฐาน มีบางเรื่องที่ผมอยากให้ดู|MERCER|neutral|Okay. You met standards today. There are a couple of things I want you to look at.
+เราต้องคุยกันหน่อย กะนี้ยังต่ำกว่ามาตรฐาน|MERCER|stern|We need to talk. This shift was below standard.
+แล้วคุณดูเครียดนะ ใช้ peer support บ้าง ไม่มีใครมองคุณแย่ลงหรอก|MERCER|kind, concerned|And you look stressed out. Use peer support. Nobody's going to think any less of you.
+ข้อหาอะไร และค้นตัวมาหรือยัง|HOLLIS|bored, routine|What's the charge? And did you search 'em?
+ในกระเป๋ามีไฟแช็กกับมีดพับ คุณไม่ได้ค้นตัวมาใช่ไหม… แบบนี้อันตรายนะ|HOLLIS|annoyed, serious|There's a lighter and a folding knife in this pocket. You didn't search 'em, did you? That's how people get hurt.
+โอเค พิมพ์ลายนิ้วมือ ถ่ายรูป แล้วผมรับช่วงต่อ เซ็นตรงนี้|HOLLIS|routine|Okay. Prints, photo, and I'll take it from here. Sign right there.
+ได้ เอาของในตัวใส่ถุงทรัพย์สิน แล้วยืนชิดผนัง|HOLLIS|routine|Alright. Everything in the property bag, then stand against the wall.
+รับตัวแล้ว อย่าลืม PC declaration ในรายงานด้วย|HOLLIS|routine|I've got 'em. Don't forget the probable cause declaration in your report.
+ขอโทษ{k} คุณตำรวจ โรงพยาบาล Mercy ไปทางไหน{q}|C|polite|Excuse me, officer. Which way is Mercy Hospital?
+อยู่ตรง Elm Street ครับ เดินไปทางตะวันออกแล้วจะเห็นตึกสีขาว|O|friendly, helpful|It's on Elm Street. Head east, and you'll see a big white building.
+ขอบคุณมาก{k}!|C|cheerful|Thanks a lot!
+เปิดแผนที่ในโทรศัพท์ดูสิครับ|O|dismissive|Try the map on your phone.
+อ้อ… โอเค{k}|C|let down|Oh... okay.
+ขอบคุณที่ดูแลพวกเรานะ{k} วันนี้เหนื่อยไหม|C|warm, friendly|Thank you for looking out for us. Long day?
+ยินดีครับ ขอบคุณที่ทักทาย ทำให้วันนี้ดีขึ้นเยอะเลย|O|warm|My pleasure. Thanks for saying hi. You just made my day.
+น่ารักจัง ระวังตัวด้วยนะ{k}|C|warm, affectionate|Aw, you're sweet. You be careful out there.
+ครับ|O|flat|Yep.
+งั้น… ไปก่อนนะ{k}|C|awkward|Well... I'll get going, then.
+รถแถวนี้ขับเร็วมาก{k} มีเด็กข้ามถนนทุกวัน ช่วยดูหน่อยได้ไหม|C|concerned|People drive way too fast around here, and kids cross this street every day. Could you keep an eye on it?
+ผมจะตั้งเรดาร์ช่วงเย็นและแจ้งหน่วยจราจรให้ครับ ขอบคุณที่บอก|O|helpful|I'll set up radar out here this evening, and I'll let the traffic unit know. Thanks for telling me.
+ดีใจที่มีคนฟัง{k}|C|relieved|I'm glad somebody's listening.
+โทรแจ้งสายไม่ด่วนเอานะครับ|O|dismissive|Just call the non-emergency line.
+ก็โทรไปแล้ว{k}…|C|frustrated|I already did.
+{me}ถ่ายคลิปคุณอยู่นะ มีปัญหาไหม{q}|C|challenging|I'm recording you, by the way. You got a problem with that?
+ถ่ายได้เลยครับ เป็นสิทธิ์ของคุณ แค่เว้นระยะให้ผมทำงานก็พอ|O|relaxed, friendly|Go right ahead, that's your right. Just give me a little room to work.
+โอเค… แฟร์ดี{k}|C|surprised, softening|Okay... fair enough.
+ปิดกล้องเดี๋ยวนี้|O|cold, commanding|Turn that camera off right now.
+นี่มันสิทธิ์ตาม First Amendment นะ!|C|outraged|This is my First Amendment right!
+แถวนี้เดินกลางคืนปลอดภัยไหม{q}|C|curious, a little worried|Is it safe to walk around here at night?
+ถนนใหญ่มีไฟสว่างและมีคนเดินครับ เลี่ยงซอยหลังตึกไว้ก่อน แล้วเรียก 911 ได้ตลอด|O|friendly, helpful|The main streets are well lit, and there's people around. Just stay out of the back alleys. And you can always call nine one one.
+ขอบคุณ{k} อุ่นใจขึ้นเยอะ|C|relieved|Thanks. I feel a lot better.
+ก็แล้วแต่โชคครับ|O|flat, dismissive|Depends on your luck.
+เอ่อ…|C|uncomfortable|Uh...
+อยากเป็นตำรวจต้องทำยังไง{q}|C|curious, excited|What do I have to do to become a police officer?
+ดูที่เว็บของกรมได้เลยครับ มี Ride-along ให้ลองนั่งไปด้วยหนึ่งกะ|O|friendly, encouraging|Check out the department website. You can sign up for a ride-along and spend a whole shift with us.
+จริงเหรอ! จะไปสมัครเลย{k}|C|excited|Really? I'm signing up right now!
+อย่าเลยครับ งานหนัก|O|tired, flat|Don't do it. It's a hard job.
+หึ… ขอบคุณที่ตรงไปตรงมา{k}|C|amused|Heh... well, thanks for being honest.
+ไง น้องใหม่ นี่ Brooks ครูฝึกของนาย กินอะไรสักหน่อย แล้วออกจากบ้านทางประตูฝั่งขวา อย่ามาสาย จ่า Mercer ไม่ชอบ|BROOKS|friendly, gruff|Hey, rookie. It's Brooks, your training officer. Grab a bite to eat and head on in. Don't be late. Sergeant Mercer hates that.
+ยินดีต้อนรับ ห้องล็อกเกอร์อยู่ฝั่งขวาของทางเดิน ตรวจอุปกรณ์ให้ครบทุกชิ้นก่อน ของที่เสียจะเสียตอนที่เราต้องใช้พอดี|BROOKS|friendly, gruff|Welcome aboard. The locker room's down the hall on your right. Check every piece of gear. If something's going to break, it'll break right when you need it.
+เดินรอบรถก่อนขึ้น ค้นเบาะหลังด้วย ถ้าเจอของกลางทีหลังแล้วไม่ได้ค้นก่อน เราพิสูจน์ไม่ได้ว่าเป็นของใคร|BROOKS|instructive|Walk around the car before you get in, and search the back seat too. If you find something back there later and you never searched it, you can't prove whose it was.
+ดี ตอนนี้ออกตรวจได้ ขับแบบปกติ กด Shift เฉพาะตอนต้องรีบ ดูรถคันหน้า ดูคนบนทางเท้า ทักทายเขาบ้าง|BROOKS|relaxed|Good. Now go patrol. Drive normal, no need to rush. Watch the cars, watch the people on the sidewalk. Say hi once in a while.
+มีเหตุเรียกเรา กด R แล้วเลือกรับเหตุ|BROOKS|alert|That call's for you. Get on the radio and take it.
+Priority 1 เปิดไฟ (Q) และไซเรน (G) ชะลอทุกแยก ไปไม่ถึงก็ช่วยใครไม่ได้|BROOKS|urgent, steady|Priority one. Lights and siren. Slow down at every intersection. You can't help anybody if you don't get there.
+ไม่ต้องเปิดไซเรน ไปตามเส้นสีเหลืองบนแผนที่ จอดห่างจากที่เกิดเหตุนิดหน่อย อย่าจอดหน้าประตู|BROOKS|calm|No siren on this one. Follow the route on your map, and park a little ways off. Never park right in front of the door.
+หยุดดูทั้งฉากก่อนสามวินาที ดูมือคน แล้วค่อยเดินเข้าไป คุยกับทุกฝ่ายแยกกัน สมุดบันทึกกด N|BROOKS|calm, instructive|Stop and look at the whole scene for three seconds. Watch their hands. Then walk up. Talk to everybody separately, and take notes.
+ฟังมากกว่าพูด แท็บ "ตรวจสอบ" มีเรื่องบัตรและหมายจับ ตัวเลือกที่มีแถบแดงคือยังไม่มีเหตุตามกฎหมายรองรับ|BROOKS|calm, instructive|Listen more than you talk. Get an I D, run 'em for warrants. And don't do anything you don't have legal grounds for yet.
+วิ่งหนีเหรอ ตามให้ทันแต่อย่าทิ้งวิทยุ การหนีไม่ใช่เหตุให้ยิงหรือเทเซอร์ ถ้าเขาไม่ได้เป็นภัย|BROOKS|urgent|He's running? Keep up, but stay on the radio. Running isn't a reason to shoot or tase anybody, not if they're not a threat.
+เว้นระยะ ออกคำสั่งด้วย X แล้วใช้อุปกรณ์ที่พอดีกับแรงต้าน|BROOKS|urgent, steady|Keep your distance. Give commands. Then use the tool that fits the resistance you're getting.
+มีด! ถอยไปอยู่หลังรถ เล็งไว้ สั่งให้วาง ขอกำลังเสริม เวลาอยู่ข้างเรา|BROOKS|urgent, tense|Knife! Get behind your car, keep him covered, tell him to drop it, and call for backup. Time is on your side.
+ก่อนใส่ข้อหาต้องมี probable cause ครบองค์ประกอบ แล้วค้นตัวก่อนขึ้นรถทุกครั้ง|BROOKS|instructive|Before you book anybody, you need probable cause, every element of it. And search them before they get in your car. Every single time.
+แจ้งเลขไมล์ทางวิทยุก่อนออก เป็นการป้องกันตัวเราเอง โดยเฉพาะเวลาส่งผู้ต้องหาหญิง|BROOKS|instructive|Call in your mileage before you roll. That protects you, especially when you're transporting a female.
+ปิดเหตุแล้ว ถ้ามีรายงานให้เขียนใน MDT ตอนยังจำได้ เลือกเฉพาะข้อเท็จจริง ห้ามใส่ความเห็น|BROOKS|calm|You're clear. If there's a report, write it now, while it's fresh. Facts only. No opinions.
+เขาจอดแล้ว เข้าทางขวาก็ได้ถ้ารถวิ่งเร็ว ดูเบาะหลัง ดูมือคนขับ แจ้งเหตุที่หยุดก่อนถามอะไรทั้งนั้น|BROOKS|calm, instructive|He's stopped. You can come up on the passenger side if traffic's fast. Check the back seat, watch the driver's hands, and tell 'em why you stopped 'em before you ask anything else.
+รอดกะแรกแล้ว เขียนรายงานที่ห้องกลาง แล้วไปพบจ่าที่ห้องสุดทาง|BROOKS|warm, amused|You survived your first shift. Finish your reports in the squad room, then go see Sarge at the end of the hall.
+นอนให้พอ คุยกับคนที่บ้านบ้าง งานนี้วิ่งยาว ไม่ใช่วิ่งเร็ว|BROOKS|warm, sincere|Get some sleep. Talk to your family. This job's a marathon, not a sprint.
+# crisis call, called out while the officer keeps his distance
+อย่าเข้ามา! ไม่มีใครเข้าใจหรอก!|M|crying, desperate, shouting|Stay back! Nobody understands!
+พอแล้ว… ผมเหนื่อยแล้ว…|M|crying, exhausted, quiet|I'm done. I'm just so tired.
+ปล่อยผมไว้แบบนี้แหละ!|M|crying, desperate|Just leave me alone!
+# phone calls at home
+วันนี้เป็นยังไงบ้าง เห็นข่าวเรื่องอุบัติเหตุแถว Main เธออยู่ตรงนั้นหรือเปล่า|F1|warm, a little worried, on the phone|Hey, how was your day? I saw the news about that crash over on Main. Were you there?
+ดีใจที่โทรมานะ กลับมาแล้วกินข้าวด้วยกันนะ|F1|warm, relieved, smiling|I'm really glad you called. Let's have dinner together when I get back, okay?
+โอเค… แค่เป็นห่วงน่ะ|F1|quiet, a little hurt|Okay. I just worry about you, that's all.
+วันเสาร์นี้วันเกิดน้องฉันนะ เธอจะไปได้ไหม หรือต้องเข้ากะอีก|F1|hopeful, casual|So it's my little brother's birthday this Saturday. Can you make it, or are you working again?
+จริงเหรอ! ขอบคุณนะ รู้ว่ามันไม่ง่าย|F1|surprised, happy|Really? Thank you. I know that's not easy to do.
+อีกแล้วเหรอ… โอเค เข้าใจ|F1|disappointed, quiet|Again? Okay. I get it.
+ลูก กินข้าวหรือยัง แม่ฟังข่าวตำรวจทีไรใจไม่ดีทุกที|F2|warm, motherly, worried|Hi honey, have you eaten? Every time there's something about the police on the news, my heart just drops.
+ดีจ้ะ แม่จะทำแกงไว้ให้ ใส่เกราะด้วยนะ|F2|warm, motherly, happy|Oh, good. I'll make you that curry you like. And you wear your vest, you hear me?
+จ้ะ… งั้นแม่ไม่กวนแล้ว|F2|soft, a little sad|All right, honey. I won't keep you, then.
+เฮ้ย เพื่อน ฉันลาออกแล้วว่ะ ทนกะดึกไม่ไหว นายยังไหวอยู่ไหม|M1|casual, tired, on the phone|Hey, man. So, I quit. I couldn't do the graveyard shift anymore. You still hanging in there?
+เออ นัดเลย คุยกันบ้าง อย่าเก็บไว้คนเดียว|M1|warm, casual|Yeah, let's do it. And talk to me sometimes, man. Don't keep it all bottled up.
+เออๆ ฉันก็แค่ถามดู|M1|awkward, backing off|Okay, okay. I was just asking.
+สวัสดี นี่ Chaplain Ortiz จากทีม peer support แค่โทรมาเช็กว่าหลังเหตุเมื่อวานคุณเป็นยังไง|M3|gentle, calm, kind|Hi there, this is Chaplain Ortiz with the peer support team. I'm just calling to see how you're doing after that call yesterday.
+ปกติมากที่จะรู้สึกแบบนั้น คุยกันเท่าที่คุณอยากคุย เรื่องนี้เป็นความลับ|M3|gentle, calm, kind|That is a completely normal way to feel. We'll talk as much or as little as you want, and it stays between us.
+ได้ครับ เบอร์ผมอยู่ในตู้ล็อกเกอร์คุณเสมอนะ|M3|gentle, calm|Sounds good. My number's always inside your locker if you need it.
+อยู่… แต่ฉันโอเค อยากได้ยินเสียงเธอมากกว่า|O|soft, warm, tired|I was, but I'm okay. I'd rather just hear your voice right now.
+เรื่องงานน่ะ อย่ารู้เลย|O|flat, closed off|It's just work stuff. You don't want to know.
+กินแล้วครับแม่ งานส่วนใหญ่ก็แค่ช่วยคน เดี๋ยวหยุดนี้ผมแวะไปหา|O|warm, relaxed|I ate, Mom. Most of the job is just helping people. I'll come by and see you on my day off.
+แม่ไม่ต้องห่วงมากหรอก ผมยุ่งอยู่|O|distracted, hurried|You don't have to worry so much, Mom. I'm kind of busy right now.
+บางวันก็หนัก แต่ยังไหว ขอบใจที่ถาม ไปกินเบียร์กันวันหยุดนี้นะ|O|casual, honest|Some days are rough, but I'm hanging in there. Thanks for asking, man. Let's grab a beer on my day off.
+ไหวสิ ฉันไม่ใช่คนยอมแพ้ง่ายๆ|O|proud, a bit cold|Of course I am. I don't quit that easy.
+ฉันจะขอสลับกะกับ Dawson ให้ ไปแน่นอน|O|warm, sure|I'll ask Dawson to swap shifts with me. I'll be there, I promise.
+น่าจะไม่ได้ว่ะ งานก็คืองาน|O|flat|I probably can't. Work is work.
+นอนไม่ค่อยหลับครับ ภาพมันวนอยู่ในหัว… อยากคุยเหมือนกัน|O|quiet, honest, tired|I haven't been sleeping much. It just keeps playing over in my head. I think I'd like to talk.
+ผมปกติดีครับ ขอบคุณ|O|flat, guarded|I'm fine. Thanks, though.
+# court
+เจ้าหน้าที่ครับ ช่วยเล่าให้คณะลูกขุนฟังว่าคุณพบอะไรในวันเกิดเหตุ|F3|professional, clear, in a courtroom|Officer, please tell the jury what you found on the day of the incident.
+คุณอ่านสิทธิ์ Miranda ให้ลูกความผมก่อนถามคำถามใช่ไหม|M3|sharp, skeptical, in a courtroom|You did read my client the Miranda warning before you asked any questions, correct?
+คุณไม่ได้อ่านสิทธิ์ Miranda ให้ลูกความผมเลยใช่ไหม|M3|sharp, accusing, in a courtroom|You never read my client the Miranda warning at all, did you?
+ความจริงคือคุณตัดสินลูกความผมจากรูปลักษณ์ภายนอกใช่ไหม เจ้าหน้าที่|M3|sharp, accusing, in a courtroom|The truth is, you judged my client by the way they looked. Isn't that right, Officer?
+คณะลูกขุนตัดสินว่าจำเลยมีความผิดตามฟ้อง ขอบคุณเจ้าหน้าที่สำหรับคำให้การ|M2|formal, slow, a judge|The jury finds the defendant guilty as charged. Officer, the court thanks you for your testimony.
+ศาลยกฟ้องเนื่องจากพยานหลักฐานไม่เพียงพอ|M2|formal, slow, a judge|This case is dismissed for insufficient evidence.
+# traffic stop greeting, one per reason
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณขับเร็วเกินกำหนด|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you were going over the speed limit.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณฝ่าไฟแดงที่แยกเมื่อกี้|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you went through that red light back there.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณไม่ได้หยุดที่ป้าย STOP|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you didn't come to a full stop at that stop sign.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะไฟเบรกของคุณดับ|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, one of your brake lights is out.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณไม่ได้เปิดไฟหน้า|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, your headlights aren't on.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะทะเบียนรถหมดอายุ|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, the registration on this car is expired.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณถือโทรศัพท์ขณะขับรถ|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you had your phone in your hand while you were driving.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะรถคุณส่ายคร่อมเลน|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you were drifting in and out of your lane.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะต้องขอตรวจสอบรถคันนี้|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, I need to check on this vehicle.

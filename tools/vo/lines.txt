@@ -1,0 +1,357 @@
+# index in vo-extract order | speaker | style | English
+0|O|warm, helpful|This is your Marsy's Law card. It lists your rights as a victim, and your case number and my contact info are on the back.
+1|C|grateful, quiet|Thank you so much.
+2|O|concerned, calm|Are you hurt anywhere?
+3|C|shaken up|No. No, I'm just a little shaken up.
+4|O|calm, neutral|Can you walk me through what happened?
+5|C|nervous, stumbling over words|I was just going straight, and the light had just... uh, I mean, it was green. And then his car came out of nowhere.
+6|O|firm but polite|Are you sure the light was green? What did you see when you went into the intersection?
+7|C|ashamed, sighing|Okay... honestly? I looked down at my phone for a second. When I looked up, I was already in the intersection.
+8|O|calm, reassuring|Hey, let's slow it down. I'm going to hear both sides. You're safe now.
+9|C|frustrated, calming down|Okay... okay. I'm just mad, alright? I literally just paid that car off.
+10|O|concerned|Do you have any pain anywhere?
+11|C|in pain, wincing|My neck... it's getting really stiff. It hurts when I turn my head.
+12|C|angry, exasperated|No, I'm fine. But my car is totaled!
+13|O|calm, neutral|Go ahead and tell me what happened.
+14|C|angry|My light turned green, I started going like normal, and that car came flying in from the side. Didn't even touch the brakes!
+15|O|polite|Did you see what happened?
+16|C|certain, matter-of-fact|I saw the whole thing. I was standing right there waiting to cross. The first car blew right through the red. It had been red for two, three seconds.
+17|O|polite|Can I get your name and phone number for the report?
+18|C|friendly|Sure, no problem.
+20|O|calm, instructing|Let's get these cars out of the roadway, and then I need both of you to exchange insurance information. The law requires it.
+21|C|furious, shouting|This is because of you!
+22|C|furious, shouting|That's it! I can't take this anymore!
+23|C|furious, shouting|I'm the one who earns all the money around here!
+24|C|furious, shouting|Don't you walk away from me!
+25|O|calm, firm|Let me talk to you over here, just the two of us. I'll hear the other side right after.
+26|C|reluctant|Fine.
+27|O|gentle, calm|I'm just here to make sure everybody's safe. Take a deep breath, and tell me about it slowly.
+28|C|breathing hard, trying to calm down|Okay... okay. I'm trying. I'm trying.
+29|O|gentle|What happened here today?
+30|C|tired, embarrassed|We were arguing about the rent. It got loud. A glass fell off the counter and broke. Nobody touched anybody.
+31|C|evasive, defensive|It's nothing. We were just talking loud. I just... I just pushed past, to get out of there.
+32|C|crying, voice trembling|I got slapped... and then shoved into the cabinet. It's not the first time, either.
+33|O|gentle, concerned|Can I take a look at where you're hurt?
+34|C|crying quietly, in pain|Right here... my lip's split. And my arm.
+35|C|defensive|Just a couple scratches. I got scratched when I tried to back away.
+36|C|flat|No, nothing. You can look.
+37|O|serious, calm|Are there any guns in the house?
+38|C|flat|No. Never had one.
+39|O|calm|Any kids or anybody else inside the house?
+40|C|quiet, worried|Our kid's asleep in the back. Didn't see any of it.
+41|O|gentle|This card has your rights on it, and the number for a family shelter. They answer twenty-four hours a day.
+42|C|quiet, tearful|Thank you... I'll hold on to it.
+44|O|reassuring|I'm going to call the on-duty judge and get you an emergency protective order. It takes effect tonight.
+45|C|relieved, tearful|That makes me feel a little better.
+47|C|ashamed, defensive|Okay... I slapped, one time. I was really mad. I didn't mean to do it.
+48|C|evasive|I don't have it on me. I left it at home.
+49|O|neutral|So what happened?
+50|C|professional, matter-of-fact|This person put merchandise in a bag and walked right out the door.
+51|C|confident|I saw it with my own eyes. Stuffed it under the jacket and walked right out.
+52|O|neutral, precise|Did they pass every register without paying?
+53|C|hesitant, embarrassed|Uh... I actually came around from the side door. I didn't see the registers.
+54|C|matter-of-fact|Passed all of them, then went out the door. I stopped 'em right here.
+55|O|neutral|What's the total value of the items?
+56|C|matter-of-fact|I rang it all up. This is the total right here.
+57|O|neutral|Do you have video? Can I take a look at it?
+58|C|surprised, embarrassed|Let me pull it up for you... oh. Wait. That's them paying at the self-checkout.
+59|C|confident|Yeah, it's clear as day. I'll email you the file.
+60|O|neutral|Does the store want to press charges?
+61|C|apologetic, embarrassed|No. That was our mistake. I need to go apologize to that customer.
+62|C|firm|Yes, we do. It's store policy.
+63|O|calm, open|You want to tell me what happened?
+64|C|upset, pleading|I already paid! I paid at the self-checkout, and nobody will listen to me!
+65|C|nervous, stammering|I... I forgot to pay.
+66|O|neutral|Do you have a receipt?
+67|C|relieved, urgent|Yes! It's in my bag... here. Look at the time on it.
+68|C|quiet, ashamed|No... no, I don't.
+69|O|gentle, kind|Have things been tight lately? Moneywise?
+70|C|tired|No, I'm fine. I just want to go home.
+71|C|ashamed, close to tears|I lost my job two months ago... I'm sorry.
+72|O|kind|There's a food bank on Cedar, open every morning, and the city has people who can help with rent. Here's the number.
+73|C|touched, surprised|Thank you. I didn't think a cop would help me with something like that.
+75|C|ashamed|Yeah... I took it. I didn't have the money.
+76|O|calm|When's the last time you saw him?
+77|F|worried|Yesterday morning. He's out watering his plants every single day, and today, nothing. It's not like him. I've got a spare key if you need it.
+78|O|calm|Does he have any medical conditions?
+79|F|worried|He's diabetic. And he doesn't get around too well.
+80|O|warm, a little louder|How are you doing, sir?
+81|E|cheerful, amused|Oh, I'm just fine, young fella. My phone died and I can't find the darn charger. You scared me half to death. What's all the fuss about?
+82|E|weak, in pain, slow|I fell last night... couldn't get back up. I thought nobody was gonna come.
+83|O|gentle, kind|I'm right here with you. Take a little sip of water, nice and slow. The medics are almost here.
+84|E|weak, grateful|Thank you, son... thank you.
+86|O|warm|How about I call your daughter for you?
+87|E|warm, cheerful|Oh, that'd be real nice. You tell her that her dad's okay.
+89|O|friendly|Evening. We got a call about the music. What's the occasion?
+90|C|hostile, sarcastic|This is my house. I'll play it as loud as I want. You got a warrant?
+91|C|apologetic, friendly|It's a birthday party. Sorry about that, I didn't know it was that loud.
+92|O|friendly, reasonable|I get it. I want you to keep your party going. Just turn it down so your neighbors can get some sleep.
+93|C|softening, grudging|Huh... well, since you asked nice. Alright.
+94|C|friendly|You got it. I'll turn it off right now.
+95|O|stern, commanding|Turn the music off right now, or I'm writing you a ticket.
+96|C|furious, challenging|Oh, you're threatening me? Go ahead!
+97|C|taken aback|Uh... okay. You don't have to be like that about it.
+98|O|firm, professional|The city has a noise ordinance. After ten o'clock it can't be heard past the property line. This is your official warning. Next time it's a citation.
+99|C|understanding|Understood. It won't happen again.
+100|O|friendly, concerned|Is anybody planning on driving home tonight? How much have you all had to drink?
+101|C|cheerful, tipsy|We're all taking a rideshare. Nobody's driving.
+103|O|neutral|So what did you see?
+104|C|hushed, certain|They were going down the row pulling on door handles, one after another. Four or five cars. Then they saw me looking and pretended to be on the phone.
+105|C|unsure, uneasy|Well... they've been standing there a really long time. I don't know. It just looked weird. I've never seen them around here.
+106|O|neutral, patient|Did they do anything illegal, or threaten anybody?
+107|C|a bit annoyed|Yeah, trying to open other people's cars.
+108|C|sheepish|I mean... they didn't really do anything. Just standing there.
+109|O|warm|Thanks for calling it in. If you see anything else, call us anytime.
+110|C|friendly|Happy to help.
+112|O|friendly, casual|Hey, how's it going? You got a minute to talk?
+113|M|nervous, defensive|Wh... what? What's this about? I'm just walking around.
+114|M|relaxed, friendly|Sure. Is something wrong?
+115|O|casual|What brings you out here today?
+116|M|nervous, hesitating|I'm... I'm meeting a friend. I parked around here somewhere.
+117|M|relaxed|I just got off work, I'm waiting on my brother to pick me up. He's stuck in a meeting. Here, look, he just texted me.
+118|O|casual|Which car's yours?
+119|M|nervous, confused|Uh, that one... no, wait. That one over there. I don't remember.
+120|O|friendly|Alright, thanks for your time. Have a good one.
+121|M|friendly, relieved|Thanks. You take care.
+122|O|cold, stern|You don't look like you're from around here. You need to move along.
+123|M|offended, angry|What's that supposed to mean? I have every right to stand here.
+125|M|caught, defensive|I was just checking if any of 'em were unlocked. It's not like I broke a window or anything.
+126|O|professional|Are you the one responsible for the store? I need you to open up so I can check inside.
+127|C|relieved, exhaling|Oh, thank God. I'll move that sign so it doesn't set it off again.
+128|C|shocked, upset|Look at this place! It's a mess! Nobody had permission to be in here, I'm telling you that right now.
+129|M|caught, sullen|The door was already busted... so I went in for the cash.
+130|O|sympathetic|I'm sorry this happened to you. Let's get it taken care of.
+131|C|sad, upset|Thank you. All of my work was on that laptop.
+132|O|neutral|What time did you park, and when did you come back to it?
+133|C|sad|I went to get some food. I was gone maybe forty minutes.
+134|O|neutral|What's missing?
+135|C|upset, tired|My laptop and my shoulder bag. I wrote down what it's all worth.
+136|O|neutral|Do you have the serial number? I can enter it in the stolen property system.
+137|C|hopeful|It's in the email receipt. Let me find it for you.
+138|O|helpful, friendly|From now on, don't leave anything valuable in the car. And log in tonight and lock that laptop remotely.
+139|C|realizing|You're right. I'll do that right now.
+141|O|loud, urgent, shouting|Hey! Can you hear me? Hey! Wake up!
+143|O|focused, under his breath|Okay, tilt the head back... one spray, one nostril... start the clock.
+144|C|gasping for air, confused, disoriented|What... what happened?
+145|O|calm, reassuring|Stay on your side for me. Medics are on the way. That stuff can wear off, and you could go right back under.
+146|C|groggy, weak|Uh... mm-hm.
+148|O|urgent but calm|What did he take? I'm not here to arrest anybody. I need to know so I can help him.
+149|C|panicked, scared|A blue pill... half of one. We got it off some guy around here, and then he just went to sleep.
+150|O|kind, reassuring|You did the right thing by calling. The Good Samaritan law protects you.
+151|C|relieved, crying|Really? I was so scared. Thank you.
+153|O|calm, reassuring|Are you hurt? It's okay, you're safe now.
+154|C|shaky, trembling|I'm not hurt. But I can't stop shaking.
+155|O|calm, focused|Tell me what he looked like. Clothes, hair, build.
+156|C|shaky, concentrating|I got a good look at him. Here, I wrote down everything I could remember.
+157|O|urgent|Which way did he go, and how long ago?
+158|C|breathless|He ran out that way. Two or three minutes ago, that's it.
+159|O|calm|What did he say or do?
+160|C|shaky, scared|He said he had a gun, and he had his hand up under his shirt. He told me to open the drawer.
+161|O|neutral|How much did he get?
+162|C|shaky|I counted the drawer already. This is about how much is missing.
+163|O|neutral|Let me see the video.
+164|C|eager|Yeah, okay. You can see his face really clear.
+165|O|formal, careful, steady|The person I'm about to show you may or may not be the one who did it. You don't have to pick anybody, and we'll keep investigating no matter what you say.
+166|C|certain, scared|Yes... that's him. I'm sure.
+168|O|focused|Alright, let me put this out to everybody.
+169|M|defeated|I never had a gun, okay? I was faking it... I needed the money.
+170|M|desperate, shouting|Stay back! None of you understand!
+171|M|exhausted, broken|I'm done... I'm so tired.
+172|M|desperate, shouting|Just leave me alone!
+173|O|gentle, slow, soft|Hey there. I'm a police officer, but I'm just here to listen. You're not in trouble. What can I call you?
+174|M|quiet, exhausted|You can just call me by my first name.
+175|O|gentle, soft|Sounds like you're in a lot of pain. What happened today?
+176|M|grieving, voice breaking|My wife... she passed last week. I haven't slept in three days.
+177|O|gentle, empathetic|Three days with no sleep, and carrying this all by yourself. That's a lot for anybody.
+178|M|tearful, quiet|Yeah... nobody's asked me about it like that.
+179|O|gentle, direct, serious|I need to ask you something straight. Are you thinking about killing yourself?
+180|M|crying, quiet|I just want it all to be over. I want to be with her.
+181|M|exhausted, hollow|I think about it every night. I can't do this anymore.
+183|O|gentle|Are there any medications you're supposed to be taking?
+184|M|tired|I was. I stopped two weeks ago.
+185|O|gentle, steady|Can you set the knife down right there for me? Then we'll keep talking. I'm not going anywhere.
+186|M|quiet, giving in|Okay... I put it down.
+187|M|agitated, scared|No... not yet. Don't push me.
+188|O|shouting, commanding|Drop the knife! Do it now!
+189|M|furious, shouting|Don't you tell me what to do!
+190|O|gentle|Is there somebody you'd like me to call for you?
+191|M|quiet, a little hope|My sister... she lives around here.
+193|O|gentle, warm|Let me take you to talk to a doctor. You don't have to go through this by yourself.
+194|M|quiet, tearful|Okay. Okay, I'll go.
+195|M|quiet, hesitant|I'm not ready.
+196|MOM|sobbing with relief, joyful|Noah! Oh, thank God! Thank you, officer, thank you so much!
+197|O|calm, reassuring|I'm going to help you find him. Take a deep breath, and tell me what he looks like.
+198|MOM|panicked, close to tears|My son, his name is Noah, he's eight. Blue long-sleeve shirt, jeans. Please help me!
+199|O|calm|Where did you last see him, and when?
+200|MOM|panicked, guilty|Right by the swings. I took a phone call for one second, and when I turned around he was gone.
+201|O|calm|Is there anything he's really into? Somewhere he likes to go?
+202|MOM|worried, thinking|He loves fire trucks. And there's an ice cream place he likes, up on the main street.
+203|O|calm|Do you have a recent picture? I can send it straight to dispatch.
+204|MOM|hurried|Yes, I took one just this morning!
+206|O|gentle, friendly, talking to a child|Hey, buddy. Are you Noah? It's okay, you're not in trouble. I'm a police officer.
+207|KID|shy, small voice|Uh-huh. I came to see the fire truck, and then I didn't know how to get back.
+208|O|gentle, friendly, talking to a child|Your mom's waiting for you. Want to walk back with me?
+211|KID|happy|Okay!
+212|O|friendly, playful, talking to a child|Hey, check this out. This is an official police star. It's yours.
+213|KID|amazed, excited|Whoa! That's so cool!
+215|O|focused|I'll get every unit out here looking for him.
+216|O|calm, firm|Just breathe. It's over. One at a time, tell me what happened.
+217|M|angry, out of breath|He... he was mean-mugging me first!
+218|M|angry, defensive|He shoved me first. I had to defend myself.
+219|O|neutral|Do you want to press charges against him?
+220|M|cooling down|Nah, forget it. Let's just go our separate ways.
+221|O|concerned|Are you hurt?
+222|M|in pain|My eyebrow's split... the blood keeps getting in my eye.
+223|O|neutral|Go ahead, tell me what happened.
+224|M|tired, admitting|Look, we were both swinging. I lost my temper too.
+225|M|upset, indignant|I was just walking by, and out of nowhere he turns around and hits me.
+226|O|neutral|Do you want to press charges?
+227|M|sheepish|No, sir. I hit him too.
+228|M|firm, angry|Absolutely. I want to file a report.
+229|O|neutral|Did you see who started it?
+230|C|matter-of-fact|They were just running their mouths at each other, and then they both started swinging at the same time.
+231|C|certain|That guy over there hit him first. The other one didn't do anything.
+232|M|sullen|Yeah, I hit him. He was staring me down.
+233|C|irritated, fed up|This guy's been blocking my storefront all day. Customers are scared to come in. I've told him to leave three times.
+234|O|neutral|If he still won't leave, do you want to press charges?
+235|C|weary, reasonable|If he'll just go, then no. I just want to run my business.
+236|O|kind, friendly|Hey, man. Mind if I sit with you a minute? You doing okay?
+237|M|bitter|You're here to run me off too, right?
+238|M|tired|I'm just tired, officer. I'm not bothering anybody.
+239|O|kind|You got a place to sleep tonight?
+240|M|tired, resigned|No, sir. There's a light here, and it's warmer than anywhere else.
+241|O|kind|Let me call the shelter and see if they've got a bed. If they do, I'll give you a ride over.
+242|M|surprised, hopeful|For real? They got a bed open?
+244|O|polite but firm|The owner wants you off the property. If you stay, that's trespassing, and I'd have to arrest you. I'd rather not do that.
+245|M|resigned|I understand. I'll get going.
+246|M|angry, defiant|I'm not going anywhere! The sidewalk belongs to everybody!
+247|O|kind|Come on, let me give you a hand with your stuff. I'll walk with you.
+248|M|sincere, grateful|Thanks for talking to me like a person.
+249|O|sympathetic|I know it's frustrating. We'll try to find them.
+250|C|angry, upset|It was just parked there, minding its own business! I came out and it looked like this!
+251|O|neutral|What time did you park it?
+252|C|annoyed|Not even half an hour ago.
+253|O|neutral|Did you see the car that hit it?
+254|C|eager, certain|Yeah, I saw it. I only got part of the plate, though. The first four. I typed it in my phone, look.
+255|O|neutral|Which way did it go?
+256|C|certain|Straight out to the main road. Didn't even slow down.
+258|C|angry, self-righteous|They're behind on the rent! So I changed the locks. It's my house. I have the right.
+259|O|calm, neutral|Do you have a court order? A writ of possession?
+260|C|taken aback|No... do I need one?
+261|O|patient, firm|Changing the locks yourself is illegal. You have to go through the court, and then it's the sheriff who does the eviction.
+262|C|grudging, sighing|Ugh... fine. I'll give the key back, and I'll file with the court.
+264|O|cold|The owner wants you out. Get your things and leave.
+265|C|pleased|Thank you very much, officer!
+267|C|upset, stressed|I came home from work and my key doesn't fit. All of my stuff is in there.
+268|O|neutral|Do you have a lease, or proof you've been paying rent?
+269|C|worried|Yeah, it's on my phone. I'm only one month behind. They cut my hours at work.
+270|O|kind|This is the number for the tenant rights center, and there's a free legal clinic every Thursday.
+272|O|calm, reassuring|You're safe now. Are you hurt?
+273|C|shaken, breathless|No. But I really thought I was going to die.
+274|O|calm|What did he do? What did he say to you?
+275|C|shaken, scared|He pointed the knife right at me, and he said he'd stab me to death. Just because I looked at him.
+276|M|sullen, defensive|He looked at me first... I was only trying to scare him. I wasn't gonna stab anybody.
+277|O|concerned|You okay? Do me a favor and stay up on the sidewalk, it's safer.
+278|C|a little shaken|I'm okay. A little freaked out. The cars keep flying right past me.
+280|O|friendly|What's going on with the car?
+281|C|embarrassed|I got a flat. I've got a spare, but I've never changed one myself.
+282|C|frustrated|It just died on me. It won't start at all.
+283|O|friendly|Put it in neutral and steer it to the curb. I'll push.
+284|C|impressed, laughing|Wow, you're strong. Thank you!
+285|O|friendly|Pop the trunk. I'll put the spare on for you.
+286|C|delighted, grateful|I don't even know how to thank you. That's so kind!
+287|O|friendly|I'll call you a tow truck.
+288|C|grateful|Thank you. That helps a lot.
+289|O|friendly, casual|Hey there. Have you had a lot to drink tonight?
+290|C|very drunk, slurring words|Just a liiittle bit, officer... two, three drinks... or ten. I dunno.
+291|O|concerned|Did you fall or hit your head? Do you have any medical conditions, like diabetes?
+292|C|very drunk, slurring words|Nooope... healthy as a horse.
+294|O|friendly|Is there a friend or family member who can come pick you up?
+295|C|very drunk, slurring words|I got... I got my sister's number. Can you dial it for me?
+296|C|very drunk, sobbing|Nobody loves meee.
+297|M|nervous, caught|Uh... um, I'm just looking at it.
+298|O|firm|What are you doing?
+299|M|nervous, evasive|I'm just looking at the art. It's not mine.
+300|O|firm|Did anybody give you permission to paint here?
+301|M|sheepish|Well... no.
+302|M2|angry, fed up|Again? I paid three hundred and twenty bucks to repaint it last time! Yes, I want to press charges.
+303|M|sullen, a little proud|Yeah, I painted it... that's my tag.
+304|O|neutral|What was in the package?
+305|C|annoyed|Running shoes. They were just delivered this morning.
+306|O|neutral|Did your doorbell camera catch it?
+307|C|annoyed|It sure did. Look at that. Guy in a hoodie, just walks right up and takes it.
+308|O|neutral|Can I get the tracking number?
+309|C|helpful|I just texted it to you.
+310|O|helpful, friendly|You could have your packages sent to a pickup locker, or to your work.
+311|C|pleased|That's a good idea.
+313|O|neutral|Did you notice anything unusual before noon?
+314|C|thoughtful|There was a silver car just sitting there with the engine running. The driver stayed in, and somebody else walked up and grabbed the box.
+315|O|polite, professional|I'd like to do a few tests, to make sure you're okay to drive. Any problems with your legs, your back, or your eyes?
+316|C|flat|No.
+317|O|clear, instructing|Stand heel to toe. Take nine steps down the line, turn around, and nine steps back. Count them out loud.
+319|O|clear, instructing|Raise one foot about six inches off the ground. Stand on one leg, and count one thousand one, one thousand two, until I tell you to stop.
+321|O|polite, professional|Can I see some I D, please?
+322|C|nervous, evasive|I don't have it on me. But I can tell you my name.
+323|C|flat|Here you go.
+324|O|polite, professional|Do you have anything illegal on you? Would you mind if I search you? You can say no.
+325|C|cooperative|Sure, go ahead.
+326|C|firm, polite|No. I don't consent to a search.
+327|O|calm, open|You want to tell me what happened here?
+328|O|serious, calm|So it was you. Is that right?
+329|C|relieved, quiet|Thank you.
+330|O|professional|Can you transport this one to the station for me? Thanks.
+331|O|friendly|You're free to go. Thanks for your cooperation.
+332|O|calm, caring|I'm going to get an ambulance out here to take a look at you.
+338|O|firm, professional|I'm going to pat you down for weapons, for my safety and yours. Turn around and spread your arms.
+344|O|firm, professional|I'm going to search you. Do you have anything sharp on you, anything that's going to hurt me?
+345|O|professional|Thank you. I'm going to search you now.
+347|O|firm, calm|Right now you're being detained while I figure this out. You're not free to leave.
+348|C|angry, shocked|What? What did I do?
+349|M|resigned|Okay... I'm not going anywhere.
+350|F|quiet, nervous|Okay... I understand.
+351|O|firm, commanding|Turn around. Put your hands behind your back.
+352|O|gentle, calm|I'm taking you to see a doctor, for your own safety. You're not being arrested for a crime.
+354|C|furious, shouting|This is crazy! You've got the wrong person!
+356|O|professional|I'm going to write you a citation with a court date. Your signature isn't an admission of guilt. It's just a promise to appear.
+357|M|resigned|Sign right here?
+358|F|resigned|Sign right here?
+359|C|resigned, sighing|I understand... go ahead, ask me whatever you want.
+360|C|firm, guarded|I understand. And I'm not saying anything without a lawyer.
+361|O|urgent, reassuring|I've got you. Keep breathing. The ambulance is on the way!
+362|O|polite, professional|Hi there. Calder Bay Police. You're being recorded on audio and video. The reason I stopped you is a traffic violation.
+363|C|annoyed, sarcastic|Are you serious? Don't you have real criminals to catch?
+364|C|apologetic, rushed|I'm sorry. I didn't see how fast I was going. I'm in a hurry.
+365|C|defensive|Come on, it had just turned yellow.
+366|C|sheepish|I did stop... mostly.
+367|C|surprised|Oh, is my light out? I had no idea.
+368|C|embarrassed|I totally forgot to turn them on. I thought they were automatic.
+369|C|apologetic|I forgot to renew it. I'll take care of it right away.
+370|C|defensive|I was just looking at the map.
+371|C|nervous, slightly slurred|The road is... it's not even, you know?
+372|C|very nervous, stammering|Is... is there a problem?
+373|O|polite|Do you know why I stopped you today?
+374|C|unsure|No... can you tell me?
+375|O|polite, professional|License, registration, and proof of insurance, please.
+376|C|very nervous, hesitating|Uh... it's a friend's car. I don't have the paperwork.
+377|C|cooperative|Here you go. That's everything.
+378|C|flustered|Here's my license and registration. The insurance... I can't find it.
+379|O|friendly|Are you in a hurry to get somewhere?
+380|C|panicked, urgent|My wife's at the hospital. She's having the baby right now!
+381|C|stressed|I'm already late for work. One more time and they'll fire me.
+382|C|flat|No. Just going home.
+383|O|serious, neutral|Have you had anything to drink today?
+384|C|slightly drunk, slurring a little|Well... two drinks. Just two.
+385|C|flat|No, I haven't.
+386|O|neutral|I saw you holding your phone. Is that right?
+387|C|embarrassed|Yeah... I was just answering one text.
+388|O|serious but friendly|A lot of kids cross here, and at that speed you can't stop in time. Take it easy out there, okay?
+389|C|sincere|I understand. I'll be more careful.
+390|O|friendly|I'm going to let you go with a warning today. Drive safe.
+391|C|very relieved, happy|Thank you so much! I won't do it again.
+392|O|polite but firm|Go ahead and step out for me, and come stand over here on the sidewalk. Watch for traffic.
+393|C|annoyed|Why do I have to get out?
+394|C|cooperative|Okay.
+395|O|friendly|You can go ahead and get back in your car.
+396|C|relieved|Thanks.
+397|O|calm, instructing|This breath test is voluntary, since you're not under arrest. Take a deep breath, and blow, long and steady.
+399|O|shouting through a loudspeaker, commanding|Driver! Turn off the engine and throw the keys out! Open the door from the outside, and walk backwards toward my voice!
