@@ -8,6 +8,18 @@
 - คะแนนมาจากการตัดสินใจตามกฎหมาย ไม่ใช่จำนวนการจับกุม
 - เสียงประกอบ ดนตรี และเสียงพูดของตัวละครครบทุกบท
 
+## ดาวน์โหลดและติดตั้ง (Windows 10/11)
+
+**[ดาวน์โหลด CODE-4-Setup.zip](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases/latest/download/CODE-4-Setup.zip)** (147 MB) หรือดู[ทุกเวอร์ชัน](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases)
+
+1. คลิกขวาที่ไฟล์ ZIP แล้วเลือก "แยกทั้งหมด" (Extract All)
+2. เปิดโฟลเดอร์ที่แยกออกมา ดับเบิลคลิก `Install CODE 4.cmd` แล้วกด "ติดตั้ง"
+3. เปิดเกมจากไอคอน CODE 4 บนเดสก์ท็อปหรือในเมนู Start
+
+ต้องมี Edge หรือ Chrome รุ่นล่าสุด และการ์ดจอที่รองรับ DirectX 12 ไม่ต้องลง Node.js และเล่นได้โดยไม่ต้องต่ออินเทอร์เน็ต
+
+ตัวติดตั้งไม่มีลายเซ็นดิจิทัล Windows จึงอาจเตือนก่อนเปิด และเครื่องที่เปิด Smart App Control อาจบล็อก
+
 ## เล่นจากซอร์สโค้ด
 
 ต้องมี [Node.js](https://nodejs.org) รุ่นปัจจุบัน และ Chrome หรือ Edge รุ่นล่าสุดที่ใช้ WebGPU ได้
