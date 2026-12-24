@@ -1,0 +1,14 @@
+// Equipment wheel: hold Tab on foot, push the mouse towards a tool, let go. The mouse stays captured the whole time
+import { G, on } from '../core/ctx.js'; import { el } from '../core/util.js'; import { input } from '../core/input.js'; import { audio } from '../core/audio.js'; import { root, gearIcon } from './hud.js'; import { I } from './icons.js'; import { GEAR } from '../sim/player.js';
+const N = GEAR.length, A = Math.PI * 2 / N, SAY = { hands: 'คุย จับแขน ใส่กุญแจมือ', baton: 'ระยะประชิด', spray: 'ไม่เกิน 4 เมตร', taser: 'ไม่เกิน 7 เมตร', pistol: 'เมื่อมีภัยถึงชีวิตเท่านั้น' };
+const pt = (r, a) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`, seg = i => { const g = .022, a = i * A - A / 2 + g, b = i * A + A / 2 - g; return `M${pt(250, a)}A250 250 0 0 1 ${pt(250, b)}L${pt(134, b + g * .7)}A134 134 0 0 0 ${pt(134, a - g * .7)}Z`; };
+let w = null; const can = () => G.started && !G.paused && !input.ui && !G.busy && !G.player.car && !G.player.busy && G.onDuty && G.armed;
+function mark(i) { if (w.i === i) return; if (w.i != null) audio.ui('tick'); w.i = i; w.S.forEach((e, k) => e.classList.toggle('on', k === i)); w.P.forEach((e, k) => e.classList.toggle('on', k === i)); const g = GEAR[i], p = G.player; w.m.innerHTML = `<b>${g.th}</b><span>${g.id === 'pistol' ? `${p.mag} / 34 นัด · ` : g.id === 'taser' ? `คาร์ทริดจ์ ${p.tased} · ` : ''}${SAY[g.id] || ''}</span>`; }
+function open() {
+  const e = el('div', '', `<svg class="ring" viewBox="-256 -256 512 512">${GEAR.map((g, i) => `<path class="sg" d="${seg(i)}"/>`).join('')}${GEAR.map((g, i) => { const [x, y] = pt(192, i * A).split(' '); return `<path class="gi" transform="translate(${x - 30} ${y - 30}) scale(2.5)" fill-rule="evenodd" d="${I[gearIcon(g.id)]}"/>`; }).join('')}</svg><div class="mid"></div>`); e.id = 'wheel'; root.append(e); input.ui++; input.k.clear();
+  w = { e, x: 0, y: 0, S: [...e.querySelectorAll('.sg')], P: [...e.querySelectorAll('.gi')], m: e.querySelector('.mid') }; mark(Math.max(0, GEAR.findIndex(g => g.id === G.player.item))); audio.ui('open');
+}
+function close(take) { const id = GEAR[w.i].id; w.e.remove(); w = null; input.ui = Math.max(0, input.ui - 1); input.k.clear(); input.h.clear(); if (take && G.player.item !== id) G.player.setItem(id); }
+on('key', c => { if (c === 'Tab' && !w && can()) return open(); const m = w && /^Digit([1-5])$/.exec(c); if (m) { mark(m[1] - 1); close(true); } else if (w && c === 'Escape') close(false); });
+addEventListener('keyup', e => { if (e.code === 'Tab' && w) close(true); }); addEventListener('blur', () => w && close(false));
+addEventListener('mousemove', e => { if (!w) return; w.x += e.movementX; w.y += e.movementY; const r = Math.hypot(w.x, w.y); if (r > 90) { w.x *= 90 / r; w.y *= 90 / r; } if (r > 26) mark(Math.round((Math.atan2(w.x, -w.y) + Math.PI * 2) / A) % N); });

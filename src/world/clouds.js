@@ -1,6 +1,6 @@
 // Volumetric cloud layer. Marched into a panorama a strip at a time, so the whole sky costs a fraction of a millisecond a frame
 import * as THREE from 'three/webgpu';
-import { Fn, Loop, If, Break, uniform, uv, vec2, vec3, vec4, float, texture, texture3D, dot, max, min, pow, exp, mix, smoothstep, clamp, fract, sin, cos, atan, sqrt } from 'three/tsl';
+import { Fn, Loop, If, Break, uv, vec2, vec3, vec4, float, texture, texture3D, dot, max, min, pow, exp, mix, smoothstep, clamp, fract, sin, cos, atan, sqrt } from 'three/tsl'; import { uniform } from '../core/shared.js';
 import { fbm } from './materials.js';
 export const C = { sun: uniform(new THREE.Vector3(0, 1, 0)), col: uniform(new THREE.Color()), amb: uniform(new THREE.Color()), hor: uniform(new THREE.Color()), glow: uniform(new THREE.Color()), cover: uniform(.3), dark: uniform(0), t: uniform(0) };
 const B = 1.15, H = 1.7; // cloud base and depth, km

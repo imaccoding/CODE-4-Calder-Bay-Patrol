@@ -1,5 +1,5 @@
 // Indoor sets (station, apartment). Light from the ceiling panels is ray-traced once into the vertices, so rooms get soft shadows for free.
-import * as THREE from 'three/webgpu'; import { attribute, texture, positionWorld, normalWorld, vec2, vec3, float, mix, uniform, uv, smoothstep, normalMap, cameraPosition, normalize, dot, max, pow, fract, abs, sin, floor as tfloor, min } from 'three/tsl';
+import * as THREE from 'three/webgpu'; import { attribute, texture, positionWorld, normalWorld, vec2, vec3, float, mix, uv, smoothstep, normalMap, cameraPosition, normalize, dot, max, pow, fract, abs, sin, floor as tfloor, min } from 'three/tsl'; import { uniform } from '../core/shared.js';
 import { loadProp, tex } from '../core/assets.js'; import { G } from '../core/ctx.js'; import { CURB } from './layout.js'; import { C } from './geo.js'; import { fbm } from './materials.js'; import { damp, clamp, dist2, rnd, el } from '../core/util.js'; import { addSpot, spots } from '../game/interact.js'; import { Actor } from '../sim/actor.js'; import { hud } from '../ui/hud.js';
 const H = 2.72, Y = CURB; const cloth = {}; let MAT = null; const winU = uniform(new THREE.Color(1, 1, 1));
 async function mats() {

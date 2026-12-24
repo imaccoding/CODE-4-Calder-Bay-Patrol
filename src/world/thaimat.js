@@ -1,6 +1,6 @@
 // Surfaces for the real-map islands: ground cut out by the road raster, Thai markings, painted kerbs, sign atlas
 import * as THREE from 'three/webgpu';
-import { Fn, Discard, float, vec2, vec3, vec4, attribute, uv, texture, positionWorld, mix, step, smoothstep, clamp, uniform, abs, min, max, fract, floor, mod, fwidth, normalLocal, vertexColor } from 'three/tsl';
+import { Fn, Discard, float, vec2, vec3, vec4, attribute, uv, texture, positionWorld, mix, step, smoothstep, clamp, abs, min, max, fract, floor, mod, fwidth, normalLocal, vertexColor } from 'three/tsl'; import { uniform } from '../core/shared.js';
 import { U, fbm, vnoise, h21, h22, line, boxm, wetGround, planarNormal, signGlow } from './materials.js';
 const std = o => new THREE.MeshStandardNodeMaterial({ metalness: 0, ...o }); const P = positionWorld.xz;
 /** region raster as a texture: r road distance, g green, b land distance, a beach drop */

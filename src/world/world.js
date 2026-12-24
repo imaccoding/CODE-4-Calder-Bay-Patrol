@@ -15,7 +15,7 @@ export class World {
     this.grass = new Grass(scene, this.cities.slots.map(s => ({ in: (x, z) => !!s.isle?.done && s.isle.r.in(x, z), mask: s.lawn, a: [.09, .135, .03], b: [.19, .19, .065], f: .12 })), (await import('../core/ctx.js')).G.q?.grass ?? 12000); await this.arrive(STATION.x, STATION.z, onStep); return this;
   }
   /** have everything round a point ready: cities, land, trees */
-  async arrive(x, z, onStep) { await this.cities.ensure(x, z, onStep); this.land.ground.update(x, z, 1, true); this.land.flora?.update(x, z, 1, true); this.pools.force(); }
+  async arrive(x, z, onStep) { await this.cities.ensure(x, z, onStep); this.roadside.near(x, z); this.land.ground.update(x, z, 1, true); this.land.flora?.update(x, z, 1, true); this.pools.force(); }
   treeName(k, n) { return this.trees[k] ? k : this.trees[k + n % 2] ? k + n % 2 : this.trees[k + '0'] ? k + '0' : null; }
   /** hand the loose things of a finished city to the shared pools */
   furnish(I) {

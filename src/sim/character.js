@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, uv, vec3, vec4, float, uniform, mix, Fn, normalMap, smoothstep, max, min } from 'three/tsl';
 import { loadChar, tex, clips, lods } from '../core/assets.js';
-import { clamp, wrapPi, release } from '../core/util.js';
+import { clamp, wrapPi, release } from '../core/util.js'; import { own, shared } from '../core/family.js';
 
 const matCache = new Map();
 /** uniform recolour lets one police mesh become a dark-navy US patrol uniform */
@@ -14,23 +14,22 @@ async function charMaterial(src, part, opts = {}) {
     const isAlpha = part === 'opacity';
     const color = await tex((opts.map || file + (isAlpha ? '_color' : '_color')) + '.webp', { srgb: true, flip: true });
     const m = new THREE.MeshStandardNodeMaterial(); m.name = key;
-    const c = texture(color, uv());
-    let rgb = c.rgb;
-    if (opts.tint) { // luminance-preserving cloth tint; skin/metal kept by a hue test
-      const lum = rgb.dot(vec3(.3, .59, .11)); const t = new THREE.Color(opts.tint);
-      const col = vec3(t.r, t.g, t.b);
-      const warm = smoothstep(.02, .1, rgb.r.sub(rgb.b)); // skin, brass badge, leather
-      rgb = mix(col.mul(lum.mul(opts.gain ?? 3).add(.12)), rgb, warm);
-    }
-    if (opts.skin) { const t = new THREE.Color(opts.skin); rgb = mix(rgb, rgb.mul(vec3(t.r, t.g, t.b)), smoothstep(.03, .12, rgb.r.sub(rgb.b))); }
-    if (opts.dye) rgb = mix(rgb.mul(uniform(new THREE.Color(opts.dye))), rgb, smoothstep(.02, .1, rgb.r.sub(rgb.b)));
-    m.colorNode = opts.darken ? rgb.mul(opts.darken) : rgb;
+    m.cMap = color; m.cTint = new THREE.Color(opts.tint || '#fff'); m.cGain = opts.gain ?? 3; m.cSkin = new THREE.Color(opts.skin || '#fff'); m.cDye = new THREE.Color(opts.dye || '#fff'); m.cDark = opts.darken || 1;
+    const c = shared('person' + !!opts.tint, () => {
+      const c = own('cMap', 'texture'); let rgb = c.rgb;
+      if (opts.tint) { // luminance-preserving cloth tint; skin/metal kept by a hue test
+        const lum = rgb.dot(vec3(.3, .59, .11)), warm = smoothstep(.02, .1, rgb.r.sub(rgb.b)); // skin, brass badge, leather
+        rgb = mix(own('cTint', 'color').mul(lum.mul(own('cGain')).add(.12)), rgb, warm);
+      }
+      rgb = mix(rgb, rgb.mul(own('cSkin', 'color')), smoothstep(.03, .12, rgb.r.sub(rgb.b))); rgb = mix(rgb.mul(own('cDye', 'color')), rgb, smoothstep(.02, .1, rgb.r.sub(rgb.b))); return { rgb: rgb.mul(own('cDark')), a: c.a };
+    });
+    m.colorNode = c.rgb;
     if (isAlpha) { m.opacityNode = c.a; m.alphaTest = .45; m.side = THREE.DoubleSide; m.alphaToCoverage = false; m.roughness = .55; }
     else {
       try { const n = await tex(file + '_normal.webp', { flip: true }); m.normalMap = n; m.normalScale.set(.9, .9); } catch { /* optional */ }
       m.roughness = part === 'head' ? .52 : part === 'pistol' ? .35 : .82;
     }
-    m.metalness = part === 'pistol' ? .5 : 0;
+    m.metalness = part === 'pistol' ? .5 : 0; m.family = isAlpha ? 'personA' : 'person';
     return m;
   })();
   matCache.set(key, p); return p;
