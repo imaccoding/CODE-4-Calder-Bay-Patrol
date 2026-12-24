@@ -46,8 +46,8 @@ export class Sky {
   /** a lightning flash: two or three quick flickers, k = how close */
   strike(k = 1) { this.bolt = { t: 0, k }; }
   setWeather(w, instant) { const P = { clear: { cover: .36, wet: 0, rain: 0, fog: 0, dark: 0 }, cloudy: { cover: .62, wet: 0, rain: 0, fog: .12, dark: .25 }, overcast: { cover: .95, wet: .12, rain: 0, fog: .3, dark: .75 }, fog: { cover: .8, wet: .25, rain: 0, fog: 1, dark: .55 }, drizzle: { cover: .97, wet: .75, rain: .3, fog: .4, dark: .85 }, rain: { cover: 1, wet: 1, rain: 1, fog: .5, dark: 1 } }[w]; this.name = w; this.goal = { ...P }; if (instant) { this.weather = { ...P }; this.envT = -1e9; } }
-  /** minutes since midnight -> sun vector (Calder Bay sits near 36.6°N) */
-  sunPos(min) { const lat = .639, dec = -.23; const H = (min / 60 - 12.2) / 24 * Math.PI * 2; const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)); const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)); return [alt, new THREE.Vector3(-Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt))]; }
+  /** minutes since midnight -> sun vector (central Thailand, 13.7°N) */
+  sunPos(min) { const lat = .24, dec = -.12; const H = (min / 60 - 12.2) / 24 * Math.PI * 2; const alt = Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(H)); const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(lat) - Math.tan(dec) * Math.cos(lat)); return [alt, new THREE.Vector3(-Math.sin(az) * Math.cos(alt), Math.sin(alt), Math.cos(az) * Math.cos(alt))]; }
   update(dt, minutes, focus) {
     this.minutes = minutes; const [alt, v] = this.sunPos(minutes); const e = this.elev = alt * 57.2958; for (const k in this.goal) this.weather[k] = damp(this.weather[k], this.goal[k], k === 'wet' ? (this.goal.wet > this.weather.wet ? .05 : .008) : .06, dt); const w = this.weather;
     const [, zen, hor, sc, I, env] = mixK(e); const dk = 1 - w.dark * .55, gr = (a, k) => { const l = a[0] * .3 + a[1] * .55 + a[2] * .15; return a.map(x => lerp(x, l, k) * dk); };

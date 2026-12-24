@@ -1,13 +1,14 @@
 // Static geometry accumulator: everything in one chunk that shares a material becomes one mesh
 import * as THREE from 'three/webgpu';
 const SPEC = { // extra vertex attributes per material
-  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, wire: { color: 3 },
+  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, nam0: { uv: 2, em: 1 }, nam1: { uv: 2, em: 1 }, nam2: { uv: 2, em: 1 }, nam3: { uv: 2, em: 1 }, wire: { color: 3 }, hway: { rd: 4 }, earth: { color: 3 },
 };
 const _c = new THREE.Color(); const colCache = new Map();
 /** sRGB hex -> linear rgb triple */
 export const C = h => { if (Array.isArray(h)) return h; let v = colCache.get(h); if (!v) { _c.set(h); colCache.set(h, v = [_c.r, _c.g, _c.b]); } return v; };
 export class GB {
-  constructor() { this.m = {}; this.at(0, 0, 0); }
+  /** X, Z: where the finished meshes sit; vertices are stored relative to it, single precision is too coarse far from the origin */
+  constructor(X = 0, Z = 0) { this.m = {}; this.X = X; this.Z = Z; this.at(0, 0, 0); }
   at(x, z, yaw = 0, y = 0, k = 1) { this.k = k; this.ox = x; this.oz = z; this.oy = y; this.s = Math.sin(yaw); this.c = Math.cos(yaw); if (Math.abs(this.s) < 1e-9) this.s = 0; if (Math.abs(this.c) < 1e-9) this.c = 0; this.yaw = yaw; return this; }
   /** local -> world (yaw 0 faces +z) */
   w(x, z) { return [this.ox + x * this.c + z * this.s, this.oz - x * this.s + z * this.c]; }
@@ -60,12 +61,14 @@ export class GB {
     if (face === 'w') this.quad(mat, [x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], a);
   }
   geometry(mat) {
-    const b = this.m[mat], g = new THREE.BufferGeometry(), nv = b.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.n), 3));
+    const b = this.m[mat], g = new THREE.BufferGeometry(), nv = b.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(this.rel(b.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.n), 3));
     for (const k in b.a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(b.a[k]), SPEC[mat][k])); g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(b.i) : new Uint16Array(b.i), 1)); g.computeBoundingSphere(); return g;
   }
+  rel(p) { const { X, Z } = this, n = p.length, o = new Float32Array(n); for (let i = 0; i < n; i += 3) { o[i] = p[i] - X; o[i + 1] = p[i + 1]; o[i + 2] = p[i + 2] - Z; } return o; }
+  put(m) { m.position.set(this.X, 0, this.Z); m.updateMatrix(); m.updateMatrixWorld(true); return m; }
   /** one position-only mesh per chunk that only the shadow cameras see (layer 2) */
-  caster(M, parent) { const P = [], I = []; let k = 0; for (const n of ['facade', 'solid', 'metal', 'roofFlat', 'shingle']) { const b = this.m[n]; if (!b) continue; for (const v of b.p) P.push(v); for (const i of b.i) I.push(i + k); k += b.p.length / 3; } if (!k) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.caster ||= new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })); m.castShadow = true; m.layers.set(2); m.matrixAutoUpdate = false; parent.add(m); /* depth first: the expensive facade shader then runs once per pixel, not once per building behind it */ const z = new THREE.Mesh(g, M.zpre ||= new THREE.MeshBasicNodeMaterial({ colorWrite: false, fog: false })); z.renderOrder = -20; z.matrixAutoUpdate = false; z.name = 'zpre'; parent.add(z); }
+  caster(M, parent) { const P = [], I = []; let k = 0; for (const n of ['facade', 'solid', 'metal', 'roofFlat', 'shingle']) { const b = this.m[n]; if (!b) continue; for (let i = 0; i < b.p.length; i++) P.push(b.p[i]); for (const i of b.i) I.push(i + k); k += b.p.length / 3; } if (!k) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(this.rel(P), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.caster ||= new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })); m.castShadow = true; m.layers.set(2); m.matrixAutoUpdate = false; parent.add(m); this.put(m); /* depth first: the expensive facade shader then runs once per pixel, not once per building behind it */ const z = new THREE.Mesh(g, M.zpre ||= new THREE.MeshBasicNodeMaterial({ colorWrite: false, fog: false })); z.renderOrder = -20; z.matrixAutoUpdate = false; z.name = 'zpre'; parent.add(z); this.put(z); }
   build(M, parent, { cast = false, noCast = new Set(['road', 'junction', 'walk', 'plaza', 'lot', 'grass', 'drive', 'sand', 'curb', 'lampGlow', 'water', 'chain', 'sign']) } = {}) {
-    const out = []; for (const k in this.m) { if (!this.m[k].i.length) continue; const me = new THREE.Mesh(this.geometry(k), M[k]); if (!M[k]) throw new Error('no material ' + k); me.castShadow = cast && !noCast.has(k); me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'st_' + k; parent.add(me); out.push(me); } this.m = {}; return out;
+    const out = []; for (const k in this.m) { if (!this.m[k].i.length) continue; const me = new THREE.Mesh(this.geometry(k), M[k]); if (!M[k]) throw new Error('no material ' + k); me.castShadow = cast && !noCast.has(k); me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'st_' + k; parent.add(me); this.put(me); out.push(me); } this.m = {}; return out;
   }
 }

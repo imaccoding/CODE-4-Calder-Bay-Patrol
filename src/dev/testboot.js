@@ -1,10 +1,10 @@
 import * as THREE from 'three/webgpu';
 import { createRenderer, Pipeline, QUALITY, post } from './core/renderer.js'; import { G, on, emit } from './core/ctx.js'; import { input } from './core/input.js'; import { audio } from './core/audio.js'; import { save } from './core/save.js';
-import { World } from './world/world.js'; import { Sky } from './world/sky.js'; import { STATION } from './world/city.js'; import { loadAnims } from './core/assets.js';
+import { World } from './world/world.js'; import { Sky } from './world/sky.js'; import { STATION } from './world/hub.js'; import { loadAnims } from './core/assets.js';
 import { Traffic } from './sim/traffic.js'; import { Peds } from './sim/peds.js'; import { Player, vehicleLights } from './sim/player.js'; import { Vehicle } from './sim/vehicle.js'; import { CarMesh } from './sim/carmesh.js';
 const errs = window.ERR = []; const ce = console.error; console.error = (...a) => { errs.push(String(a[0]?.stack || a[0]).slice(0, 400) + ' ' + String(a[1] ?? '').slice(0, 160)); if (errs.length > 40) errs.shift(); ce(...a); }; addEventListener('error', e => errs.push(e.message + ' ' + (e.error?.stack || '').slice(0, 400))); addEventListener('unhandledrejection', e => errs.push('REJ ' + (e.reason?.stack || e.reason).toString().slice(0, 400)));
 Object.assign(G.set, save.settings()); const Q = new URLSearchParams(location.search); const q = G.q = QUALITY[Q.get('q') || G.set.q] || QUALITY.high;
-const canvas = document.querySelector('#c'); const r = G.r = await createRenderer(canvas), scene = G.scene = new THREE.Scene(), cam = G.cam = new THREE.PerspectiveCamera(60, 1, .12, 2600);
+const canvas = document.querySelector('#c'); const r = G.r = await createRenderer(canvas), scene = G.scene = new THREE.Scene(), cam = G.cam = new THREE.PerspectiveCamera(60, 1, .12, 5200);
 const resize = () => { const w = innerWidth, h = innerHeight; r.setPixelRatio(Math.min(devicePixelRatio, 1.5) * q.scale); r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }; resize(); addEventListener('resize', resize);
 input.init(canvas); G.input = input; G.audio = audio; G.post = post; G.THREE = THREE; window.G = G;
 const world = G.world = await new World().build(scene, s => {}); await loadAnims(); const sky = G.sky = new Sky(r, scene, cam, q); const pipe = G.pipe = new Pipeline(r, scene, cam, q); sky.setWeather('clear', true);

@@ -13,7 +13,7 @@ function New-Link($folder) {
   # shortcuts made this way cannot hold Thai letters, so the text only uses the folder variable and the file is made in Public, then moved
   $tmp = Join-Path $env:PUBLIC 'code4-new.lnk'; $s = (New-Object -ComObject WScript.Shell).CreateShortcut($tmp); $s.TargetPath = $ps
   $s.Arguments = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command `"& (Join-Path `$env:LOCALAPPDATA 'Programs\CODE 4\play.ps1')`""
-  $s.IconLocation = '%LOCALAPPDATA%\Programs\CODE 4\code4.ico'; $s.Description = 'CODE 4 - Calder Bay Patrol'; $s.WindowStyle = 7; $s.Save(); Move-Item -LiteralPath $tmp (Join-Path $folder 'CODE 4.lnk') -Force
+  $s.IconLocation = '%LOCALAPPDATA%\Programs\CODE 4\code4.ico'; $s.Description = 'CODE 4 - Thailand Patrol'; $s.WindowStyle = 7; $s.Save(); Move-Item -LiteralPath $tmp (Join-Path $folder 'CODE 4.lnk') -Force
 }
 function Install-Game([bool]$desktop, [scriptblock]$step) {
   [void](New-Item -ItemType Directory -Force $dir)
@@ -30,7 +30,7 @@ function Install-Game([bool]$desktop, [scriptblock]$step) {
   Set-Content -LiteralPath (Join-Path $dir 'code4-installed.txt') "CODE 4 $version" -Encoding UTF8
   New-Link ([Environment]::GetFolderPath('Programs')); if ($desktop) { New-Link ([Environment]::GetFolderPath('Desktop')) }
   $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CODE4'; [void](New-Item -Force $k); $un = "`"$ps`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\uninstall.ps1`""
-  $v = @{ DisplayName = 'CODE 4 — Calder Bay Patrol'; DisplayVersion = $version; Publisher = 'CODE 4'; DisplayIcon = "$dir\code4.ico"; InstallLocation = $dir; UninstallString = $un; QuietUninstallString = "$un -Silent -KeepSave" }; foreach ($q in $v.Keys) { [void](New-ItemProperty -Path $k -Name $q -Value $v[$q] -Force) }
+  $v = @{ DisplayName = 'CODE 4 — Thailand Patrol'; DisplayVersion = $version; Publisher = 'CODE 4'; DisplayIcon = "$dir\code4.ico"; InstallLocation = $dir; UninstallString = $un; QuietUninstallString = "$un -Silent -KeepSave" }; foreach ($q in $v.Keys) { [void](New-ItemProperty -Path $k -Name $q -Value $v[$q] -Force) }
   $kb = [int]((Get-ChildItem -LiteralPath $dir -Recurse -File | Measure-Object Length -Sum).Sum / 1KB); foreach ($q in @{ EstimatedSize = $kb; NoModify = 1; NoRepair = 1 }.GetEnumerator()) { [void](New-ItemProperty -Path $k -Name $q.Key -Value $q.Value -PropertyType DWord -Force) }
   & $step 1
 }
@@ -41,7 +41,7 @@ $navy = [Drawing.Color]::FromArgb(13, 24, 40); $gold = [Drawing.Color]::FromArgb
 $w = New-Object Windows.Forms.Form -Property @{ Text = 'ติดตั้ง CODE 4'; ClientSize = '560,330'; FormBorderStyle = 'FixedDialog'; MaximizeBox = $false; StartPosition = 'CenterScreen'; BackColor = $navy; ForeColor = 'White'; Font = (New-Object Drawing.Font 'Leelawadee UI', 10.5); AutoScaleMode = 'Dpi' }
 $ico = Join-Path $PSScriptRoot 'code4.ico'; if (Test-Path $ico) { $w.Icon = New-Object Drawing.Icon $ico }
 function Add-Text($t, $x, $y, $wd, $h, $size, $color, $style = 'Regular') { $l = New-Object Windows.Forms.Label -Property @{ Text = $t; Location = "$x,$y"; Size = "$wd,$h"; ForeColor = $color; Font = (New-Object Drawing.Font 'Leelawadee UI', $size, ([Drawing.FontStyle]$style)) }; $w.Controls.Add($l); $l }
-[void](Add-Text 'CODE' 30 22 118 52 26 ([Drawing.Color]::White) 'Bold'); [void](Add-Text '4' 146 22 60 52 26 $gold 'Bold'); [void](Add-Text 'Calder Bay Patrol — เกมจำลองชีวิตตำรวจสายตรวจ' 34 76 490 26 10.5 $soft)
+[void](Add-Text 'CODE' 30 22 118 52 26 ([Drawing.Color]::White) 'Bold'); [void](Add-Text '4' 146 22 60 52 26 $gold 'Bold'); [void](Add-Text 'Thailand Patrol — เกมจำลองชีวิตตำรวจสายตรวจ' 34 76 490 26 10.5 $soft)
 $msg = Add-Text "ติดตั้งเฉพาะบัญชีนี้ ไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ ใช้พื้นที่ราว 170 MB`nต้องมี Microsoft Edge หรือ Google Chrome รุ่นล่าสุด" 34 122 490 56 10.5 ([Drawing.Color]::White)
 $cb = New-Object Windows.Forms.CheckBox -Property @{ Text = 'สร้างทางลัดบนเดสก์ท็อป'; Checked = $true; Location = '36,188'; Size = '400,28'; FlatStyle = 'Standard' }; $w.Controls.Add($cb)
 $bar = New-Object Windows.Forms.ProgressBar -Property @{ Location = '36,230'; Size = '488,14'; Maximum = 1000; Visible = $false }; $w.Controls.Add($bar)
