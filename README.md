@@ -38,7 +38,7 @@
 
 ## ดาวน์โหลดและติดตั้ง (Windows 10/11)
 
-**[ดาวน์โหลด CODE-4-Setup.zip](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases/latest/download/CODE-4-Setup.zip)** (147 MB) หรือดู[ทุกเวอร์ชัน](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases)
+**[ดาวน์โหลด CODE-4-Setup.zip](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases/latest/download/CODE-4-Setup.zip)** (148 MB) หรือดู[ทุกเวอร์ชัน](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases)
 
 1. คลิกขวาที่ไฟล์ ZIP แล้วเลือก "แยกทั้งหมด" (Extract All)
 2. เปิดโฟลเดอร์ที่แยกออกมา ดับเบิลคลิก `Install CODE 4.cmd` แล้วกด "ติดตั้ง"
