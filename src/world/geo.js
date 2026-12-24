@@ -1,7 +1,7 @@
 // Static geometry accumulator: everything in one chunk that shares a material becomes one mesh
 import * as THREE from 'three/webgpu';
 const SPEC = { // extra vertex attributes per material
-  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 },
+  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, wire: { color: 3 },
 };
 const _c = new THREE.Color(); const colCache = new Map();
 /** sRGB hex -> linear rgb triple */
@@ -52,19 +52,19 @@ export class GB {
     if ((q = g('s'))) this.wall(x0, z1, x1, z1, y0, h, q); if ((q = g('n'))) this.wall(x1, z0, x0, z0, y0, h, q);
     if ((q = g('e'))) this.wall(x1, z1, x1, z0, y0, h, q); if ((q = g('w'))) this.wall(x0, z0, x0, z1, y0, h, q);
   }
-  sign(x, y, z, w, h, uv, { em = 1, face = 's', back = false } = {}) { // centred plate facing +z in local space
+  sign(x, y, z, w, h, uv, { em = 1, face = 's', back = false, mat = 'sign' } = {}) { // centred plate facing +z in local space
     const [u0, v0, u1, v1] = uv; const a = { uv: [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], em: [em] }, hw = w / 2, hh = h / 2;
-    if (face === 's') this.quad('sign', [x - hw, y - hh, z], [x + hw, y - hh, z], [x + hw, y + hh, z], [x - hw, y + hh, z], a);
-    if (face === 'n' || back) this.quad('sign', [x + hw, y - hh, z - (back ? .03 : 0)], [x - hw, y - hh, z - (back ? .03 : 0)], [x - hw, y + hh, z - (back ? .03 : 0)], [x + hw, y + hh, z - (back ? .03 : 0)], a);
-    if (face === 'e') this.quad('sign', [x, y - hh, z + hw], [x, y - hh, z - hw], [x, y + hh, z - hw], [x, y + hh, z + hw], a);
-    if (face === 'w') this.quad('sign', [x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], a);
+    if (face === 's') this.quad(mat, [x - hw, y - hh, z], [x + hw, y - hh, z], [x + hw, y + hh, z], [x - hw, y + hh, z], a);
+    if (face === 'n' || back) this.quad(mat, [x + hw, y - hh, z - (back ? .03 : 0)], [x - hw, y - hh, z - (back ? .03 : 0)], [x - hw, y + hh, z - (back ? .03 : 0)], [x + hw, y + hh, z - (back ? .03 : 0)], a);
+    if (face === 'e') this.quad(mat, [x, y - hh, z + hw], [x, y - hh, z - hw], [x, y + hh, z - hw], [x, y + hh, z + hw], a);
+    if (face === 'w') this.quad(mat, [x, y - hh, z - hw], [x, y - hh, z + hw], [x, y + hh, z + hw], [x, y + hh, z - hw], a);
   }
   geometry(mat) {
     const b = this.m[mat], g = new THREE.BufferGeometry(), nv = b.p.length / 3; g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(b.p), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(b.n), 3));
     for (const k in b.a) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(b.a[k]), SPEC[mat][k])); g.setIndex(new THREE.BufferAttribute(nv > 65535 ? new Uint32Array(b.i) : new Uint16Array(b.i), 1)); g.computeBoundingSphere(); return g;
   }
   /** one position-only mesh per chunk that only the shadow cameras see (layer 2) */
-  caster(M, parent) { const P = [], I = []; let k = 0; for (const n of ['facade', 'solid', 'metal', 'roofFlat', 'shingle']) { const b = this.m[n]; if (!b) continue; for (const v of b.p) P.push(v); for (const i of b.i) I.push(i + k); k += b.p.length / 3; } if (!k) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.caster ||= new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })); m.castShadow = true; m.layers.set(2); m.matrixAutoUpdate = false; parent.add(m); }
+  caster(M, parent) { const P = [], I = []; let k = 0; for (const n of ['facade', 'solid', 'metal', 'roofFlat', 'shingle']) { const b = this.m[n]; if (!b) continue; for (const v of b.p) P.push(v); for (const i of b.i) I.push(i + k); k += b.p.length / 3; } if (!k) return; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(P), 3)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(I), 1)); g.computeBoundingSphere(); const m = new THREE.Mesh(g, M.caster ||= new THREE.MeshBasicNodeMaterial({ side: THREE.DoubleSide })); m.castShadow = true; m.layers.set(2); m.matrixAutoUpdate = false; parent.add(m); /* depth first: the expensive facade shader then runs once per pixel, not once per building behind it */ const z = new THREE.Mesh(g, M.zpre ||= new THREE.MeshBasicNodeMaterial({ colorWrite: false, fog: false })); z.renderOrder = -20; z.matrixAutoUpdate = false; z.name = 'zpre'; parent.add(z); }
   build(M, parent, { cast = false, noCast = new Set(['road', 'junction', 'walk', 'plaza', 'lot', 'grass', 'drive', 'sand', 'curb', 'lampGlow', 'water', 'chain', 'sign']) } = {}) {
     const out = []; for (const k in this.m) { if (!this.m[k].i.length) continue; const me = new THREE.Mesh(this.geometry(k), M[k]); if (!M[k]) throw new Error('no material ' + k); me.castShadow = cast && !noCast.has(k); me.receiveShadow = true; me.matrixAutoUpdate = false; me.name = 'st_' + k; parent.add(me); out.push(me); } this.m = {}; return out;
   }

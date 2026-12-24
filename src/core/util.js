@@ -30,3 +30,5 @@ export const bus = new Emitter();
 export const fmtTime = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(Math.floor(m % 60)).padStart(2, '0'); };
 export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+/** tell the renderer an object is gone for good: shared materials otherwise keep every mesh ever drawn, with its geometry, alive */
+export const release = root => root?.traverse?.(o => { if (o.material) o.dispatchEvent({ type: 'dispose' }); });
