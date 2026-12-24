@@ -1,5 +1,5 @@
 // Drivable car: planar rigid body, slip-angle tyres with load transfer, automatic gearbox, sprung body
-import { clamp, damp, smooth, wrapPi } from '../core/util.js'; import { G } from '../core/ctx.js'; import { groundH } from '../world/layout.js'; import { obb } from './collision.js';
+import { clamp, damp, lerp, smooth, wrapPi } from '../core/util.js'; import { G } from '../core/ctx.js'; import { groundH } from '../world/layout.js'; import { obb } from './collision.js';
 export const SPEC = { // m, wheelbase split, half track, cg height, wheel kW, grip, max steer
   police: { m: 2180, kW: 232, F: 12600, mu: 1.0, vmax: 62, steer: .6, h: .66, k: 1, drag: .72 }, sedan: { m: 1560, kW: 140, F: 8200, mu: .95, vmax: 56, steer: .6, h: .54, k: 1, drag: .55 },
 };
@@ -11,12 +11,22 @@ export class Vehicle {
   }
   place(x, z, yaw) { Object.assign(this, { x, z, yaw, vx: 0, vz: 0, w: 0, st: 0, spd: 0, v: 0 }); this.y = this.gy = groundH(x, z); this.sync(0, 0); return this; }
   get c() { return Math.cos(this.yaw); } get s() { return Math.sin(this.yaw); }
+  /** direction indicators: 0 off, 1 left, 2 right, 3 hazards */
+  signal(k) { this.ind = k; this.turned = 0; this.bk = 0; }
+  /** the stalk springs back once the wheel has come round and straightened again */
+  cancel(dt) { if (this.ind !== 1 && this.ind !== 2) return; const s = this.ind === 1 ? 1 : -1; this.turned = Math.max(0, (this.turned || 0) + this.w * s * dt); if (this.turned > .55 && this.st * s < .04) this.signal(0); }
+  /** keys (-1 | 0 | 1) or a stick (-1..1) -> wheel position: a tap nudges, holding winds on; the wheel is slower to load and firmer at speed */
+  steerIn(dt, key, stick = 0) {
+    const f = smooth(5, 34, this.v), dead = Math.abs(stick) < .09 ? 0 : (Math.abs(stick) - .09) / .91 * Math.sign(stick); let s = this.sw || 0;
+    if (dead) s += clamp(dead - s, -dt * 7, dt * 7); else { const against = key * s < 0, r = !key ? lerp(4.2, 5.4, f) : against ? 6.5 : lerp(3.8, 2.3, f); s += clamp(key - s, -dt * r, dt * r); }
+    this.sw = s; return Math.sign(s) * Math.pow(Math.abs(s), dead ? 1.5 : lerp(1.1, 1.22, f));
+  }
   /** inp: throttle 0..1, brake 0..1, steer -1..1 (left +), hand */
   drive(dt, inp) { const n = Math.min(8, Math.max(1, Math.ceil(dt / .0085))), h = dt / n; for (let i = 0; i < n; i++) this._step(h, inp); this._body(dt); this._collide(); }
   _step(dt, i) {
     const S = this.sp, s = Math.sin(this.yaw), c = Math.cos(this.yaw); let u = this.vx * s + this.vz * c, v = this.vx * c - this.vz * s, r = this.w; const au = Math.abs(u); const wet = G.sky?.weather.wet || 0; const grass = this.gy > .1 && G.world?.onGrass?.(this.x, this.z); const mu = S.mu * (1 - wet * .3) * (grass ? .62 : 1) * (this.flat ? .5 : 1) * (1 - this.dmg * .15);
     // steering: rate limited, angle shrinks with speed
-    const maxS = S.steer / (1 + Math.pow(au / 11.5, 1.55)); const goal = i.steer * maxS + (this.flat ? Math.sin(this.odo) * .03 : 0); this.st += clamp(goal - this.st, -dt * (i.steer ? 1.5 : 2.4), dt * (i.steer ? 1.5 : 2.4)); const st = this.st;
+    const beta = au > 4 ? Math.abs(Math.atan2(v, au)) : 0; /* the lock on offer matches the grip there is (less in the wet), with more to catch a slide */ const maxS = Math.min(S.steer, Math.atan(.9 * mu * 9.81 * this.L * (1 + au * au * .0042) / Math.max(au * au, 1)) + Math.min(beta * 1.1, .4)); const goal = i.steer * maxS + (this.flat ? Math.sin(this.odo) * .03 : 0); this.st += clamp(goal - this.st, -dt * 3, dt * 3); const st = this.st;
     let thr = i.throttle, brk = i.brake; if (!this.engine) thr = 0; const rev = this.rev; const P = S.kW * 1000 * (1 - this.dmg * .5) * (this.flat ? .4 : 1); let Fx = 0; const vlim = rev ? 9 : S.vmax * (1 - this.dmg * .4); if (thr > 0 && au < vlim) Fx = thr * Math.min(S.F, P / Math.max(au, 2.2)) * (rev ? -.5 : 1) * (this.shiftT > 0 ? .35 : 1); this.shiftT -= dt; if (thr < .02 && au > 1 && this.engine) Fx -= Math.sign(u) * (300 + au * 18);
     const g = 9.81, m = S.m; const Fzf = m * g * this.b / this.L - m * this.ax * S.h / this.L, Fzr = m * g * this.a / this.L + m * this.ax * S.h / this.L; let hand = this.hand = i.hand ? 1 : 0; const Fb = brk * m * g * mu * .98 + hand * Fzr * mu * .55; const bdir = au > .25 ? -Math.sign(u) : -clamp(u / .25, -1, 1); const roll = (190 + S.drag * u * u + (grass ? 900 : 0) + (this.flat ? 2600 : 0)) * (au > .1 ? Math.sign(u) : u / .1);
     const FxT = clamp(Fx, -mu * m * g * .92, mu * m * g * .92); const Fxf = FxT * .42 + bdir * Fb * (hand && !brk ? 0 : .6), Fxr = FxT * .58 + bdir * Fb * (hand && !brk ? 1 : .4);
@@ -47,7 +57,7 @@ export class Vehicle {
   /** local -> world */
   at(lx, lz) { return [this.x + lx * this.c + lz * this.s, this.z - lx * this.s + lz * this.c]; }
   sync(dt, camD) {
-    const M = this.mesh, o = M.obj; o.position.set(this.x, this.y, this.z); o.rotation.set((this.gp || 0), this.yaw, (this.gr || 0), 'YXZ'); M.tilt.rotation.set(this.pitch, 0, this.roll); M.tilt.position.y = -Math.abs(this.roll) * .1; M.wheelsUpdate(this.spd * dt, this.st); M.setLod(camD); this.bt += dt; const on = this.engine || this.head; const night = G.sky ? (G.sky.lampsOn > .4 || G.sky.weather.rain > .25) : 0; const blink = Math.sin(this.bt * 9) > 0 ? 1 : 0;
+    const M = this.mesh, o = M.obj; o.position.set(this.x, this.y, this.z); o.rotation.set((this.gp || 0), this.yaw, (this.gr || 0), 'YXZ'); M.tilt.rotation.set(this.pitch, 0, this.roll); M.tilt.position.y = -Math.abs(this.roll) * .1; M.wheelsUpdate(this.spd * dt, this.st); M.setLod(camD); this.bt += dt; const on = this.engine || this.head; const night = G.sky ? (G.sky.lampsOn > .4 || G.sky.weather.rain > .25) : 0; this.bk = this.ind ? (this.bk || 0) + dt * 1.45 : 0; const blink = this.ind && this.bk % 1 < .52 ? 1 : 0; this.lampOn = blink;
     M.u.lights.set(on && (this.head === 1 || (this.head === 0 && night)) ? 1 : this.head === 2 ? 1.5 : 0, on && night ? 1 : 0, this.brake > .05 ? 1 : 0, this.rev && this.engine ? 1 : 0); M.u.ind.set(this.ind & 1 ? blink : 0, this.ind & 2 ? blink : 0, this.bt, this.beacon ? 1 : 0);
   }
 }

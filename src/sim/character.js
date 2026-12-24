@@ -2,7 +2,7 @@
 import * as THREE from 'three/webgpu';
 import { texture, uv, vec3, vec4, float, uniform, mix, Fn, normalMap, smoothstep, max, min } from 'three/tsl';
 import { loadChar, tex, clips, lods } from '../core/assets.js';
-import { clamp, wrapPi } from '../core/util.js';
+import { clamp, wrapPi, release } from '../core/util.js';
 
 const matCache = new Map();
 /** uniform recolour lets one police mesh become a dark-navy US patrol uniform */
@@ -23,6 +23,7 @@ async function charMaterial(src, part, opts = {}) {
       rgb = mix(col.mul(lum.mul(opts.gain ?? 3).add(.12)), rgb, warm);
     }
     if (opts.skin) { const t = new THREE.Color(opts.skin); rgb = mix(rgb, rgb.mul(vec3(t.r, t.g, t.b)), smoothstep(.03, .12, rgb.r.sub(rgb.b))); }
+    if (opts.dye) rgb = mix(rgb.mul(uniform(new THREE.Color(opts.dye))), rgb, smoothstep(.02, .1, rgb.r.sub(rgb.b)));
     m.colorNode = opts.darken ? rgb.mul(opts.darken) : rgb;
     if (isAlpha) { m.opacityNode = c.a; m.alphaTest = .45; m.side = THREE.DoubleSide; m.alphaToCoverage = false; m.roughness = .55; }
     else {
@@ -92,6 +93,14 @@ export class Character {
   }
   /** gesture on the upper body only, legs keep the base clip */
   gesture(n, { loop = true, w = 1, offset } = {}) { const c = n ? this.clip(n) : null; if (c && this.upper === c) { this.upperGoal = w; return; } if (c) { this.upper = c; this.upperT = offset ?? (loop ? Math.random() * c.dur : 0); this.upperLoop = loop; } this.upperGoal = c ? w : 0; }
+  /** [[time, side], ...] of every heel strike in a gait clip */
+  strikes(c) {
+    if (c.hits) return c.hits; const N = 60, H = c.hits = [], v = new THREE.Vector3(); const F = ['L_Foot', 'R_Foot'].map(n => this.bi[n]); if (F.some(i => i == null)) return H; const Y = [[], []];
+    for (let i = 0; i < N; i++) { this._sample(c, i / N * c.dur, 1); F.forEach((b, k) => { v.set(0, 0, 0); let o = this.bones[b]; while (o && o !== this.obj) { v.applyQuaternion(o.quaternion).add(o.position); o = o.parent; } Y[k].push(v.y); }); }
+    Y.forEach((y, k) => { const lo = Math.min(...y), th = lo + (Math.max(...y) - lo) * .16; let last = -1; for (let i = 0; i < N; i++) if (y[(i + N - 1) % N] > th && y[i] <= th) { const t = i / N * c.dur; if (last < 0 || t - last > .22) { H.push([t, k ? 1 : -1]); last = t; } } }); H.sort((a, b) => a[0] - b[0]); return H;
+  }
+  /** 0..1 through the present step, 0 = heel down; drives the camera's rise and fall */
+  get stride() { const H = this.cur?.hits; if (!H?.length) return 0; const d = this.cur.dur / H.length; return (((this.t - H[0][0]) / d) % 1 + 1) % 1; }
   _map(c) { let m = this.clipMap.get(c); if (!m) { m = c.bones.map(b => this.bi[b] ?? -1); this.clipMap.set(c, m); } return m; }
   _sample(c, t, w, filter) {
     const f = clamp(t / c.dur, 0, 1) * (c.n - 1), i = Math.min(f | 0, c.n - 2), a = f - i, map = this._map(c), K = 1 / 32767;
@@ -121,8 +130,9 @@ export class Character {
     if (this.acc < step) return; dt = this.acc; this.acc = 0;
     if (camDist > 260) return;
     if (!this.mesh.visible && !this.forceUpdate) return;
-    this.t += dt * this.rate; const c = this.cur;
-    if (this.once) { if (this.t >= c.dur) { this.t = c.dur; this.ended = true; } } else this.t %= c.dur;
+    const t0 = this.t; this.t += dt * this.rate; const c = this.cur;
+    if (this.onStep && c.speed && this.lod < 2) { const a = t0 % c.dur, b = this.t, m = c.dur; for (const [q, side] of this.strikes(c)) if (this.rate > 0 ? (q > a && q <= b) || q + m <= b : (q < a && q >= b) || q - m >= b) if (this.fade > .35) this.onStep(side); }
+    if (this.once) { if (this.t >= c.dur) { this.t = c.dur; this.ended = true; } } else this.t = (this.t % c.dur + c.dur) % c.dur;
     if (this.fade < 1 && this.prev) {
       this.fade = Math.min(1, this.fade + dt / this.fadeT); this.pt = (this.pt + dt) % this.prev.dur;
       this._sample(this.prev, this.pt, 1); const f = this.fade; this._sample(c, this.t, f * f * (3 - 2 * f));
@@ -169,5 +179,5 @@ export class Character {
     for (let i = 0; i < L.length; i++) { const b = this.bones[L[i]]; if (b) { b.quaternion.copy(this.base[L[i]]).multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), s * amt * (i % 3 ? 1.25 : .85) * (i < 3 && this.trigger ? .35 : 1))); } } const th = this.bones[this.bi[side + '_Finger01']]; if (th) th.quaternion.copy(this.base[this.bi[side + '_Finger01']]).multiply(_q.setFromAxisAngle(_v.set(0, 0, 1), s * amt * .5)); }
   boneWorld(name, out) { const b = this.bones[this.bi[name]]; b.updateWorldMatrix(true, false); return out.setFromMatrixPosition(b.matrixWorld); }
   attach(name, obj) { this.bones[this.bi[name]].add(obj); }
-  dispose() { this.obj.removeFromParent(); this.mesh.skeleton.dispose(); }
+  dispose() { release(this.obj); this.obj.removeFromParent(); this.mesh.skeleton.dispose(); }
 }
