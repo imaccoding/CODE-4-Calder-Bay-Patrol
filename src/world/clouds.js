@@ -14,6 +14,9 @@ function volume() {
   const t = new THREE.Data3DTexture(d, N, N, N); t.format = THREE.RGBAFormat; t.minFilter = t.magFilter = THREE.LinearFilter; t.wrapS = t.wrapT = t.wrapR = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t;
 }
 const V = volume(), vol = p => texture3D(V, p, 0);
+/** where each texel starts its march, in sixteenths of a step. Every second column and row adds up to the same (30) and has one start in each quarter,
+ *  so the four taps in Clouds.at() average the pattern away wherever they land between texels */
+const START = (() => { const t = new THREE.DataTexture(new Uint8Array([0, 1, 7, 6, 2, 3, 5, 4, 9, 8, 14, 15, 11, 10, 12, 13].map(v => Math.round((v + .5) / 16 * 255))), 4, 4, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
 /** 0..1 how much cloud there is at a point (km east, height 0..1 in the layer, km south): flat bases, heaped tops */
 const shape = Fn(([p]) => {
   const q = vec2(p.x.add(C.t), p.z.add(C.t.mul(.35))).toVar(), n = vol(vec3(q.x.div(17), q.y.div(17), .31)).r.mul(.72).add(vol(vec3(q.x.div(6.1), q.y.div(6.1), .77)).g.mul(.28)).toVar(); const lo = mix(float(.665), float(.12), pow(C.cover, 1.6)), m = clamp(n.sub(lo).div(.17), 0, 1).toVar();
@@ -26,7 +29,7 @@ const ground = Fn(() => { const w = uv().mul(G0[2]).add(vec2(G0[0], G0[1])).div(
 /** panorama coordinates: more rows near the horizon, where the clouds are */
 export const skyUV = d => vec2(atan(d.z, d.x).div(6.2831853).add(.5), sqrt(clamp(d.y, 0, 1)));
 const march = SIZE => Fn(() => {
-  const u = uv(), a = u.x.sub(.5).mul(6.2831853), y = u.y.mul(u.y).max(.0004).toVar(), r = sqrt(float(1).sub(y.mul(y)).max(0)), d = vec3(cos(a).mul(r), y, sin(a).mul(r)).toVar(); const k = y.add(.045).toVar(), N = 34, step_ = float(1 / N); const j = fract(fract(dot(u.mul(vec2(...SIZE)).floor(), vec2(.06711056, .00583715))).mul(52.9829189)); const sd = dot(d, C.sun), T = float(1).toVar(), L = vec3(0).toVar(), D = float(0).toVar();
+  const u = uv(), a = u.x.sub(.5).mul(6.2831853), y = u.y.mul(u.y).max(.0004).toVar(), r = sqrt(float(1).sub(y.mul(y)).max(0)), d = vec3(cos(a).mul(r), y, sin(a).mul(r)).toVar(); const k = y.add(.045).toVar(), N = 48, step_ = float(1 / N); const j = texture(START, u.mul(vec2(...SIZE)).div(4)).r; const sd = dot(d, C.sun), T = float(1).toVar(), L = vec3(0).toVar(), D = float(0).toVar();
   const phase = pow(max(sd, 0), 10).mul(2.2).add(pow(max(sd, 0), 2).mul(.35)).add(.72), S = C.sun, ds = float(.16); const kk = min(float(H).div(k), 9);
   Loop({ start: 0, end: N, type: 'int' }, ({ i }) => {
     const h = float(i).add(j).mul(step_), t = float(B).add(h.mul(H)).div(k), p = vec3(d.x.mul(t), h, d.z.mul(t)).toVar(), n = density(p).toVar();
@@ -48,7 +51,7 @@ export class Clouds {
     const g = this.gt = new THREE.RenderTarget(384, 384, { depthBuffer: false, generateMipmaps: false }), gm = new THREE.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false }); g.texture.name = 'cloudShade'; gm.colorNode = ground(); gm.blending = THREE.NoBlending; this.gq = new THREE.QuadMesh(gm);
   }
   /** cloud colour (premultiplied) and cover in a direction */
-  at(d) { return texture(this.rt.texture, skyUV(d)); }
+  at(d) { const c = skyUV(d).toVar(), t = (x, y) => texture(this.rt.texture, c.add(vec2(x / this.w, y / this.h))); return t(-1, -1).add(t(1, -1)).add(t(-1, 1)).add(t(1, 1)).mul(.25); }
   /** share of the sunlight that reaches a point on the ground */
   shade(p) { return mix(float(.3), float(1), texture(this.gt.texture, p.xz.sub(vec2(G0[0], G0[1])).div(G0[2])).r); }
   drawShade() { const r = this.r, T = r.getRenderTarget(); r.setRenderTarget(this.gt); this.gq.render(r); r.setRenderTarget(T); }

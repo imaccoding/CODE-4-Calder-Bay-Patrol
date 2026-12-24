@@ -8,22 +8,27 @@ export const SERVICE = ['ambulance', 'citybus', 'firetruck', 'garbage', 'police'
 export const PAINTS = [['#e9ebec', 'White', 'ขาว', 24], ['#0d0f11', 'Black', 'ดำ', 20], ['#6a6f73', 'Gray', 'เทา', 17], ['#a9aeb1', 'Silver', 'เงิน', 13], ['#13294b', 'Blue', 'น้ำเงิน', 9], ['#7a0f14', 'Red', 'แดง', 8], ['#1c3b2a', 'Green', 'เขียว', 3], ['#8a7a5c', 'Beige', 'เบจ', 3], ['#c8642a', 'Orange', 'ส้ม', 1.2], ['#c9a227', 'Yellow', 'เหลือง', 1], ['#4a2b20', 'Brown', 'น้ำตาล', 2]];
 export const objU = (v, key) => uniform(v).onObjectUpdate(({ object }) => object.userData.car?.[key] ?? v);
 const matCache = new Map();
-/** patrol cars on civilian bodies: base model, light bar place on the roof (z), colours (body, second, line), pattern, lettering [z, y, width] */
+/** patrol cars on civilian bodies: base model, light bar place on the roof (z), colours (body, second, line), pattern, lettering [z, top, width]: top stays below the windows
+ *  (the ring of ำ is part of the word) and the word clear of the door handle; sw: width of the second line against the word, sy: its height on the body if not right below */
 export const LIVERY = {
-  police_pickup: { base: 'pickup', z: .28, a: '#e8eaea', b: '#5f0f1a', c: '#c8a02c', sty: 0, at: [.42, 1.06, 1.2], sub: 'POLICE · 191', y: [.6, .84] },
-  police_suv: { base: 'suv', z: .3, a: '#e8eaea', b: '#5f0f1a', c: '#c8a02c', sty: 0, at: [.35, 1.06, 1.2], sub: 'POLICE · 191', y: [.6, .84] },
-  police_highway: { base: 'sedan', z: -.12, a: '#5a0e18', b: '#e6dcc0', c: '#c8a02c', sty: 1, at: [.12, .78, 1.2], sub: 'HIGHWAY POLICE · 1193', y: [-.95, 1.0] },
-  police_tour: { base: 'minivan', z: .95, a: '#eceeee', b: '#12306b', c: '#d8b02c', sty: 0, at: [.55, 1.06, 1.25], sub: 'TOURIST POLICE · 1155', y: [.56, .82] },
-  police_sport: { base: 'sport', z: -.05, a: '#e9ebeb', b: '#5a0e18', c: '#c8a02c', sty: 2, at: [.1, .6, 1.05], sub: 'POLICE', y: [.36, .5] },
+  police_pickup: { base: 'pickup', z: .28, a: '#e8eaea', b: '#5f0f1a', c: '#c8a02c', sty: 0, at: [.76, 1.25, .66], sub: 'POLICE · 191', sw: .7, y: [.6, .84] },
+  police_suv: { base: 'suv', z: .3, a: '#e8eaea', b: '#5f0f1a', c: '#c8a02c', sty: 0, at: [.53, 1.25, .66], sub: 'POLICE · 191', sw: .7, y: [.6, .84] },
+  police_highway: { base: 'sedan', z: -.12, a: '#5a0e18', b: '#e6dcc0', c: '#c8a02c', sty: 1, at: [.44, .98, .78], sub: 'HIGHWAY POLICE · 1193', sw: 1, y: [-.95, 1.0] },
+  police_tour: { base: 'minivan', z: .95, a: '#eceeee', b: '#12306b', c: '#d8b02c', sty: 0, at: [.8, 1.24, .66], sub: 'TOURIST POLICE · 1155', sw: 1, y: [.56, .82] },
+  police_sport: { base: 'sport', z: -.05, a: '#e9ebeb', b: '#5a0e18', c: '#c8a02c', sty: 2, at: [.25, .745, .58], sub: 'POLICE', sw: .42, sy: .385, y: [.3, .42] },
 };
 export const PATROLS = ['police', ...Object.keys(LIVERY)];
-const letters = lv => { const c = document.createElement('canvas'); c.width = 512; c.height = 256; const g = c.getContext('2d'), ink = lv.sty === 1 ? lv.a : '#4a0c16'; g.fillStyle = ink; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = '800 132px Leelawadee UI,Tahoma'; g.fillText('ตำรวจ', 256, 96); g.font = '700 41px Bahnschrift,Arial'; g.fillText(lv.sub, 256, 212, 490); const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+/** the word and the line under it, sized by what the font really measures; the canvas is lv.at[2] wide and .75 of that high, its upper edge at lv.at[1] */
+const letters = lv => { const c = document.createElement('canvas'); c.width = 512; c.height = 384; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'alphabetic'; const fit = (s, font, w) => { g.font = font(100); const px = 100 * w / g.measureText(s).width; g.font = font(px); return g.measureText(s); };
+  g.fillStyle = lv.sty === 1 ? lv.a : '#4a0c16'; const y = fit('ตำรวจ', p => `800 ${p}px Leelawadee UI,Tahoma`, 492).actualBoundingBoxAscent + 4; g.fillText('ตำรวจ', 256, y);
+  const h = fit(lv.sub, p => `700 ${p}px Bahnschrift,Arial`, 492 * lv.sw).actualBoundingBoxAscent; if (lv.sy) g.fillStyle = lv.a; g.fillText(lv.sub, 256, lv.sy ? (lv.at[1] - lv.sy) / lv.at[2] * 512 + h / 2 : y + 17 + h);
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
 /** where the paint goes, by place on the body */
 function livery(lv, n) {
   const p = positionGeometry, k = c => { const q = new THREE.Color(c); return vec3(q.r, q.g, q.b); }, A = k(lv.a), B = k(lv.b), G = k(lv.c), side = smoothstep(.45, .6, abs(n.x)), z = p.z, y = p.y; let c; const [y0, y1] = lv.y;
   if (lv.sty === 1) { const door = smoothstep(y0 - .02, y0 + .02, z).mul(smoothstep(y1 + .02, y1 - .02, z)), roof = smoothstep(1.2, 1.24, y); c = mix(A, B, max(door.mul(side), roof)); c = mix(c, G, side.mul(max(smoothstep(.05, .035, abs(z.sub(y0))), smoothstep(.05, .035, abs(z.sub(y1)))))); }
   else { const lift = z.mul(lv.sty === 2 ? .1 : .055), q = y.sub(lift), band = smoothstep(y0 - .008, y0, q).mul(smoothstep(y1 + .008, y1, q)); c = mix(A, B, max(band, lv.sty === 2 ? smoothstep(-.9, -.96, z.add(y.mul(.6))) : smoothstep(y0 - .07, y0 - .08, q)).mul(side)); c = mix(c, G, smoothstep(.022, .012, abs(q.sub(y1 + .035))).mul(side)); if (lv.sty === 2) c = mix(c, B, smoothstep(.2, .19, abs(p.x)).mul(smoothstep(.16, .17, abs(p.x))).mul(side.oneMinus())); }
-  const w = lv.at[2], u = vec2(float(.5).sub(z.sub(lv.at[0]).div(w).mul(select(p.x.greaterThan(0), float(1), float(-1)))), float(.5).sub(y.sub(lv.at[1] + (lv.sty ? 0 : .06)).div(w * .5))), t = texture(letters(lv), clamp(u, 0, 1)), ins = step(0, u.x).mul(step(u.x, 1)).mul(step(0, u.y)).mul(step(u.y, 1)); return mix(c, t.rgb, t.a.mul(ins).mul(side));
+  const w = lv.at[2], u = vec2(float(.5).sub(z.sub(lv.at[0]).div(w).mul(select(p.x.greaterThan(0), float(1), float(-1)))), float(lv.at[1]).sub(y).div(w * .75)), t = texture(letters(lv), clamp(u, 0, 1)), ins = step(0, u.x).mul(step(u.x, 1)).mul(step(0, u.y)).mul(step(u.y, 1)); return mix(c, t.rgb, t.a.mul(ins).mul(side));
 }
 const bodies = new Map();
 /** geometry of a model; patrol variants get a light bar that sits on their own roof */
