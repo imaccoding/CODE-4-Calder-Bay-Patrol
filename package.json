@@ -1,9 +1,9 @@
 {
   "name": "code-4-patrol",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "type": "module",
-  "description": "CODE 4 — US patrol officer simulator (three.js + WebGPU)",
+  "description": "CODE 4 — Thailand police patrol simulator (three.js + WebGPU)",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
