@@ -19,7 +19,7 @@ export const music = {
     if (S?.arrived && !S.done) { if (HEAVY.test(S.def.id || '')) return 'sad'; if (S.def.pri === 1 || S.hot) return 'tense'; } else if (S && (S.def.pri === 1 || G.drive?.siren)) return 'code3'; const h = G.min / 60 % 24; return h > 6 && h < 18.8 ? 'day' : 'night';
   },
   update(dt) {
-    if (!audio.ready || (tick -= dt) > 0) return; tick = .25; const s = G.set; if (!(s.musicVol > 0) || !(s.vol > 0)) { if (cur) { fadeOut(cur, .5); cur = null; } return; } const m = this.want(); audio.ramp(audio.bus.score.gain, audio.talking ? .5 : 1, .18); /* dips a little while somebody talks */
+    if (!audio.ready || (tick -= dt) > 0) return; tick = .25; const s = G.set; if (!(s.musicVol > 0) || !(s.vol > 0)) { if (cur) { fadeOut(cur, .5); cur = null; } return; } const m = this.want(); audio.ramp(audio.bus.score.gain, G.tunes?.on ? 0 : audio.talking ? .5 : 1, .18); /* dips a little while somebody talks */
     if (m !== mood) { const soft = MOOD[m][3] !== 0; const same = cur && MOOD[m][0].includes(cur.n) && soft && cur.m !== m; mood = m; if (same) { cur.m = m; audio.ramp(cur.g.gain, MOOD[m][1], 1); return; } if (cur) { fadeOut(cur, m === 'pursuit' || m === 'fight' ? 1.6 : 5); cur = null; } wait = m === 'day' || m === 'night' ? rnd.range(6, 25) : m === 'home' || m === 'station' ? 1.5 : 0; }
     if (!cur) { wait -= .25; if (wait <= 0) cur = start(m); }
   },

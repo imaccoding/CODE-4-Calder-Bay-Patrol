@@ -1,8 +1,10 @@
 // Places the game refers to: points of interest, and the police lots of the city the player is posted to
-import { regions, nearRegion } from './region.js'; import { nearestSeg } from './layout.js';
+import { regions, nearRegion } from './region.js'; import { nearestSeg } from './layout.js'; import { G } from '../core/ctx.js';
 /** where calls can happen; { type, x, z, yaw, name, addr, rg }. A city adds its own when it is built and takes them away again */
 export const pois = [];
 export const STATION = {}, HOME = {}, HOSPITAL = {}, DEALER = {}, hub = { r: null };
+/** where the player is on the map. Rooms are built far away from their building, so indoors it is the building that counts */
+export const here = () => { const p = G.player; if (G.place === 'world') return p; const o = G.place === 'home' ? HOME : STATION; return { x: o.x, z: o.z, cy: p.cy, car: null }; };
 const LAY = {
   station: q => { const P = p(q), st = []; for (let i = 0; i < 12; i++) st.push(P(-19.4 + i * 2.95, -23.2, 0)); for (let i = 0; i < 8; i++) st.push(P(-20.4 + i * 2.95, -9.3, Math.PI)); return { door: P(0, -26.6, 0), back: P(0, -26.9, 0), stalls: st, exit: P(14.2, 1, 0), gate: P(14.2, -6, 0), lot: P(0, -16, 0) }; },
   home: q => { const P = p(q); return { door: P(-3.6, -11.2, 0), bays: [P(4.4, -13.6, 0), P(7.7, -13.6, 0), P(4.4, -7.2, 0), P(7.7, -7.2, 0)], exit: P(6, 1, 0), lot: P(0, -8, 0) }; },

@@ -1,7 +1,7 @@
 // Instanced street furniture with distance culling + LOD, traffic-signal lenses
 import * as THREE from 'three/webgpu';
 import { texture, uv, vec3, vec4, float, attribute, positionLocal, sin, mix, uniform, normalLocal, transformNormalToView, normalize, positionWorld, normalView, smoothstep, Fn, positionGeometry, positionPrevious } from 'three/tsl';
-import { GB, C } from './geo.js'; import { UV } from './signs.js'; import { loadProp } from '../core/assets.js'; import { buildTrees } from './trees.js'; import { U, fbm } from './materials.js';
+import { GB, C } from './geo.js'; import { UV } from './signs.js'; import { loadProp } from '../core/assets.js'; import { buildTrees } from './trees.js'; import { U, fbmT } from './materials.js';
 import { Pool, poolMat } from './pool.js';
 import { signal, walkSignal, CURB } from './layout.js';
 /** Small fixed things are baked straight into the city chunks; organic / textured ones go through instance pools */

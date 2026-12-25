@@ -28,6 +28,15 @@ export const SPEC = {
   songthaew:      D(2100, 112, 10600, .9,   42, .62, .85, .95, .76, 'd4old',    [5, 8.5, .34, .55], 0,   [.78, .7, .98, 1, 1.4, .9],        [1.7, .55, 5.6, 2.4]),
   tuktuk:         D(520,  24,  3000,  .9,   24, .72, .5,  .6,  .62, 'two',      [4, 5.6, .24, .66], 0,   [1.25, .85, .94, 1.02, 1.1, .8],   [1.75, .8, 4.6, 1.5]),
   taxi:           D(1720, 122, 9000,  .95,  50, .62, .56, .58, .68, 'i4lpg',    [4, 14, .28, .68],  1,   [.94, .88, .98, 1.05, 1.12, .98],  [1.2, .5, 5, 2.2]),
+  wave:           D(185,  8,   980,   .95,  31, .74, .5,  .34, .72, 'one',      [4, 6, .2, .55],    0,   [1.35, 1, 1, 1.05, .95, .9],       [1.9, .7, 3, 2.2]),
+  scooter:        D(195,  9,   1020,  .95,  29, .74, .5,  .34, .62, 'one',      [0, 5, 0, 1],       0,   [1.35, 1, 1, 1.05, .95, .9],       [1.9, .7, 3, 2.2]),
+  sportbike:      D(265,  92,  2250,  1.14, 78, .5,  .56, .26, .52, 'b4',       [6, 25, .06, .94],  0,   [1.4, 1.35, 1.04, 1.04, .7, .85],  [2.3, .8, 2, 2]),
+  naked:          D(270,  66,  2100,  1.08, 62, .56, .56, .34, .6,  'twin',     [6, 20, .08, .9],   0,   [1.4, 1.25, 1.02, 1.04, .8, .85],  [2.1, .75, 2.4, 2]),
+  cruiser:        D(360,  52,  2350,  .98,  50, .5,  .5,  .42, .58, 'vtwin',    [5, 15, .22, .7],   0,   [1, .9, .97, 1.05, 1.2, 1],        [1.5, .62, 3, 2.4]),
+  adventure:      D(310,  62,  2300,  1.02, 57, .58, .62, .42, .92, 'twin',     [6, 17, .1, .88],   0,   [1.25, 1.1, 1, 1.04, .9, .9],      [1.5, .66, 3.4, 2.8]),
+  van:            D(2550, 112, 11200, .9,   45, .62, .95, 1.05, .7, 'd4van',    [6, 9, .28, .68],   0,   [.78, .7, .97, 1.04, 1.4, 1.1],    [1.4, .6, 5.8, 2.6]),
+  kei:            D(1080, 44,  5200,  .9,   34, .7,  .72, .72, .72, 'i3',       [5, 8, .26, .7],    0,   [1.05, .86, .96, 1.05, 1.15, .95], [1.75, .6, 5, 2.2]),
+  cage:           D(2350, 128, 11600, .91,  44, .6,  .9,  .98, .8,  'd4t',      [6, 9, .28, .7],    0,   [.82, .72, .98, 1, 1.35, .95],     [1.6, .58, 5.6, 2.4]),
   postvan:        D(2250, 118, 10400, .9,   43, .62, .85, 1,   .72, 'd4post',   [6, 8.8, .28, .66], 0,   [.78, .72, .97, 1.03, 1.35, 1.05], [1.55, .6, 5.6, 2.4]),
 };
 const even = (n, b = i => 0) => Array.from({ length: n }, (_, i) => [i / n, b(i)]);
@@ -58,11 +67,14 @@ export const ENGINES = {
   d4old: E({ fire: even(4), idle: 720, red: 4000, rev: 5, tq: [.7, .5], pipe: 2.4, open: .66, rasp: .6, air: .2, low: 1.1, dies: 1.1, tick: .9, rough: .2, lv: 1.5, trim: -0.6 }),
   two: E({ fire: even(2), two: 1, idle: 1150, red: 6200, rev: 12, tq: [.5, .7], pipe: 1.15, open: .8, rasp: .8, air: .5, low: .6, rough: .22, tick: .5, lv: 1, trim: -1.6 }),
   one: E({ fire: even(1), idle: 1500, red: 9000, rev: 12, pipe: .9, open: .55, rasp: .5, air: .3, low: .6, rough: .1, tick: .7, lv: -3, trim: -0.8 }),
+  b4: E({ fire: even(4), idle: 1300, red: 13200, rev: 28, tq: [.46, .78], pipe: .85, open: .8, rasp: .6, air: .75, low: .6, rough: .04, pop: .7, tick: .4, lv: 1, trim: -2.6 }),
+  twin: E({ fire: [[0, 0], [.375, 0]], idle: 1250, red: 9200, rev: 18, tq: [.62, .6], pipe: 1.1, open: .72, rasp: .6, air: .5, low: .9, rough: .1, pop: .4, tick: .45, lv: .5, trim: -2.2 }),
+  vtwin: E({ fire: [[0, 0], [.4375, 1]], idle: 820, red: 5600, rev: 10, tq: [.82, .36], pipe: 1.5, open: .84, rasp: .75, air: .4, low: 1.5, rough: .16, pop: .5, tick: .6, lv: 2, trim: -3 }),
   d6: E({ fire: even(6), idle: 620, red: 2500, rev: 4, tq: [.8, .4], lag: .6, pipe: 4.6, open: .5, rasp: .45, air: .3, low: 1.6, dies: 1, turb: .8, tick: .6, rough: .09, lv: 3, trim: -4.3 }),
   d6bus: E({ fire: even(6), idle: 580, red: 2300, rev: 3.5, tq: [.8, .4], lag: .7, pipe: 5.4, open: .4, rasp: .35, air: .3, low: 1.8, dies: .8, turb: 1, tick: .4, rough: .07, lv: 3, trim: -5.2 }),
 };
 /** vehicles nobody drives but everybody hears: engine, gearbox, top speed */
-const HEARD = { ambulance: ['d4van', [6, 9, .26, .7], 40], citybus: ['d6bus', [6, 5.5, .5, .5], 24], firetruck: ['d6', [6, 5.5, .45, .5], 28], garbage: ['d6', [6, 5, .5, .5], 24], schoolbus: ['d6bus', [6, 5.5, .5, .5], 24], roadservice: ['d4post', [6, 8, .3, .6], 36], towtruck: ['d6', [6, 6, .45, .5], 28], scooter: ['one', [0, 5, 0, 1], 25] };
+const HEARD = { ambulance: ['d4van', [6, 9, .26, .7], 40], citybus: ['d6bus', [6, 5.5, .5, .5], 24], firetruck: ['d6', [6, 5.5, .45, .5], 28], garbage: ['d6', [6, 5, .5, .5], 24], schoolbus: ['d6bus', [6, 5.5, .5, .5], 24], roadservice: ['d4post', [6, 8, .3, .6], 36], towtruck: ['d6', [6, 6, .45, .5], 28], delivery: ['one', [4, 5, .2, .55], 25], sidecar: ['one', [4, 4.6, .25, .5], 17], police_moto: ['twin', [6, 17, .1, .88], 50], truck: ['d6', [6, 6, .4, .55], 25], box: ['d4t', [6, 9, .28, .7], 40] };
 const heard = {}; for (const k in HEARD) { const [en, box, vmax] = HEARD[k]; heard[k] = { en, box, vmax }; }
 /** what a vehicle sounds like and shifts like, whoever drives it */
 export const runs = name => SPEC[name] || heard[name] || SPEC.sedan;

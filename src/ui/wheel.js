@@ -10,5 +10,5 @@ function open() {
 }
 function close(take) { const id = GEAR[w.i].id; w.e.remove(); w = null; input.ui = Math.max(0, input.ui - 1); input.k.clear(); input.h.clear(); if (take && G.player.item !== id) G.player.setItem(id); }
 on('key', c => { if (c === 'Tab' && !w && can()) return open(); const m = w && /^Digit([1-5])$/.exec(c); if (m) { mark(m[1] - 1); close(true); } else if (w && c === 'Escape') close(false); });
-addEventListener('keyup', e => { if (e.code === 'Tab' && w) close(true); }); addEventListener('blur', () => w && close(false)); /* the browser keeps Escape to itself while it holds the mouse */ document.addEventListener('pointerlockchange', () => w && !document.pointerLockElement && close(false));
+on('keyup', c => { if (c === 'Tab' && w) close(true); }); addEventListener('blur', () => w && close(false)); /* the browser keeps Escape to itself while it holds the mouse */ document.addEventListener('pointerlockchange', () => w && !document.pointerLockElement && close(false));
 addEventListener('mousemove', e => { if (!w) return; w.x += e.movementX; w.y += e.movementY; const r = Math.hypot(w.x, w.y); if (r > 90) { w.x *= 90 / r; w.y *= 90 / r; } if (r > 26) mark(Math.round((Math.atan2(w.x, -w.y) + Math.PI * 2) / A) % N); });
