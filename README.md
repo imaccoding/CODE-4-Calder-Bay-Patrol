@@ -92,9 +92,9 @@ npm run app
 3. commit และ push
 4. รัน `npm run release`
 
-คำสั่งนี้สร้างตัวติดตั้งแล้วเผยแพร่ในหน้า Releases เกมที่ติดตั้งไว้ทุกเครื่องจะเห็นปุ่มอัปเดตเมื่อเปิดครั้งถัดไป ต้องมี [GitHub CLI](https://cli.github.com) และเข้าสู่ระบบด้วย `gh auth login` ก่อน
+คำสั่งนี้ตรวจความพร้อมแล้วส่ง tag ขึ้น GitHub จากนั้น [GitHub Actions](.github/workflows/release.yml) จะสร้างตัวติดตั้ง ลองติดตั้งทับเวอร์ชันล่าสุดและเปิดเกม ถ้าผ่านจึงเผยแพร่ในหน้า Releases เกมที่ติดตั้งไว้ทุกเครื่องจะเห็นปุ่มอัปเดตเมื่อเปิดครั้งถัดไป ต้องมี [GitHub CLI](https://cli.github.com) และเข้าสู่ระบบด้วย `gh auth login` ก่อน
 
-ถ้าต้องการแค่ไฟล์ติดตั้งโดยไม่เผยแพร่ ใช้ `npm run dist` จะได้ `release/CODE-4-Setup.exe`
+ถ้าต้องการแค่ไฟล์ติดตั้งโดยไม่เผยแพร่ ใช้ `npm run dist` จะได้ `release/CODE-4-Setup.exe` (ทำไม่ได้ในเครื่องที่เปิด Smart App Control เพราะ Windows บล็อกไฟล์ที่ไม่มีลายเซ็น)
 
 ## โครงสร้าง
 
