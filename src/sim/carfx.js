@@ -1,7 +1,7 @@
 // What tyres and bodywork leave behind: skid marks, tyre smoke, dust, steam and sparks. The processor writes a particle once, when it is born;
 // from then on the graphics card moves it. Everything is stored relative to an anchor near the camera: single precision is too coarse out in the provinces
 import * as THREE from 'three/webgpu';
-import { attribute, positionLocal, uniform, uv, vec2, vec3, vec4, float, texture, mix, mrt, smoothstep, clamp, max, abs, sin, cos, exp, sqrt, pow, select, normalize, varying, cameraViewMatrix, cameraProjectionMatrix } from 'three/tsl';
+import { attribute, positionLocal, uv, vec2, vec3, vec4, float, texture, mix, mrt, smoothstep, clamp, max, abs, sin, cos, exp, sqrt, pow, select, normalize, varying, cameraViewMatrix, cameraProjectionMatrix } from 'three/tsl'; import { uniform } from '../core/shared.js';
 import { clamp as cl, smooth } from '../core/util.js'; import { G } from '../core/ctx.js'; import { U } from '../world/materials.js'; import { skyU as S } from '../world/sky.js';
 const now = uniform(0), LIFE = 75, rand = (a, b) => a + (b - a) * Math.random();
 /** these layers only tint the picture: surface data stays that of the road below, or occlusion and reflections would show holes */

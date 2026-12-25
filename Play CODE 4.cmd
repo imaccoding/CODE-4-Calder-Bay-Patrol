@@ -2,6 +2,7 @@
 chcp 65001 >nul
 title CODE 4
 cd /d "%~dp0"
-where node >nul 2>nul || (echo Node.js is required: https://nodejs.org & pause & exit /b 1)
-node serve.mjs
+if not exist "node_modules\electron\cli.js" (echo Run "npm install" first. & pause & exit /b 1)
+if not exist "dist\index.html" (echo Run "npm run build" first. & pause & exit /b 1)
+call npx electron .
 if errorlevel 1 pause

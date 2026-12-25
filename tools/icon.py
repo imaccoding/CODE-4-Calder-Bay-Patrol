@@ -1,4 +1,4 @@
-"""Draws the shortcut icon: python icon.py code4.ico"""
+"""Draws the shortcut icon: python tools/icon.py desktop/icon.ico"""
 import sys
 from PIL import Image,ImageDraw,ImageFont
 S=1024; im=Image.new('RGBA',(S,S),(0,0,0,0)); d=ImageDraw.Draw(im)

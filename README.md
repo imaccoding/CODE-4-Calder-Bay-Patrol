@@ -1,6 +1,6 @@
 # CODE 4 — Thailand Patrol
 
-เกมจำลองชีวิตและการทำงานของตำรวจสายตรวจในประเทศไทย เล่นบนเบราว์เซอร์ สร้างด้วย three.js และ WebGPU
+เกมจำลองชีวิตและการทำงานของตำรวจสายตรวจในประเทศไทย ติดตั้งเล่นบน Windows สร้างด้วย three.js, WebGPU และ Electron
 หน้าจอและซับเป็นภาษาไทย เสียงพูดและวิทยุเป็นภาษาอังกฤษ
 
 - แผนที่ทั้งประเทศไทย เมืองจริง 18 แห่ง ต่อกันด้วยทางหลวง 20 เส้น เลือกสถานีประจำและขอย้ายได้
@@ -56,38 +56,41 @@
 
 ## ดาวน์โหลดและติดตั้ง (Windows 10/11)
 
-**[ดาวน์โหลด CODE-4-Setup.zip](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases/latest/download/CODE-4-Setup.zip)** หรือดู[ทุกเวอร์ชัน](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases)
+**[ดาวน์โหลด CODE-4-Setup.exe](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases/latest/download/CODE-4-Setup.exe)** หรือดู[ทุกเวอร์ชัน](https://github.com/imaccoding/CODE-4-Calder-Bay-Patrol/releases)
 
-1. คลิกขวาที่ไฟล์ ZIP แล้วเลือก "แยกทั้งหมด" (Extract All)
-2. เปิดโฟลเดอร์ที่แยกออกมา ดับเบิลคลิก `Install CODE 4.cmd` แล้วกด "ติดตั้ง"
-3. เปิดเกมจากไอคอน CODE 4 บนเดสก์ท็อปหรือในเมนู Start
+ดับเบิลคลิกไฟล์ที่ดาวน์โหลด เกมจะติดตั้งและเปิดให้เอง มีไอคอน CODE 4 บนเดสก์ท็อปและในเมนู Start
 
-ต้องมี Edge หรือ Chrome รุ่นล่าสุด และการ์ดจอที่รองรับ DirectX 12 ไม่ต้องลง Node.js และเล่นได้โดยไม่ต้องต่ออินเทอร์เน็ต
+- เป็นโปรแกรมของตัวเอง ไม่ต้องมี Edge, Chrome หรือ Node.js และไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ
+- ต้องมีการ์ดจอที่รองรับ DirectX 12 และพื้นที่ว่างราว 1 GB ระหว่างติดตั้ง
+- เล่นได้โดยไม่ต้องต่ออินเทอร์เน็ต ใช้อินเทอร์เน็ตเฉพาะตอนตรวจหาและดาวน์โหลดอัปเดต
+- ถ้ามีเวอร์ชัน 1.2.1 หรือเก่ากว่า ให้ปิดเกมก่อนติดตั้ง ตัวเก่าจะถูกถอนให้ ส่วนเซฟจะย้ายมาเองตอนเปิดครั้งแรก
+- ตัวติดตั้งไม่มีลายเซ็นดิจิทัล Windows จึงอาจเตือนก่อนเปิด และเครื่องที่เปิด Smart App Control อาจบล็อก
 
-ตัวติดตั้งไม่มีลายเซ็นดิจิทัล Windows จึงอาจเตือนก่อนเปิด และเครื่องที่เปิด Smart App Control อาจบล็อก
+### อัปเดต
+
+เกมตรวจหาเวอร์ชันใหม่ทุกครั้งที่เปิด ถ้ามี จะมีปุ่ม "อัปเดตเกม" ที่หน้าแรก กดแล้วดูได้ว่ามีอะไรใหม่ ดาวน์โหลดระหว่างเล่นได้ แล้วกด "รีสตาร์ทและติดตั้ง" เซฟไม่หาย ตรวจหาเองได้ที่ ตั้งค่า > อัปเดตเกม
 
 ## เล่นจากซอร์สโค้ด
 
-ต้องมี [Node.js](https://nodejs.org) รุ่นปัจจุบัน และ Chrome หรือ Edge รุ่นล่าสุดที่ใช้ WebGPU ได้
+ต้องมี [Node.js](https://nodejs.org) 22.12 ขึ้นไป
 
 ```sh
 npm install
-npm run build
-node serve.mjs
+npm run app
 ```
 
-แล้วเปิด http://localhost:5190 (บน Windows ดับเบิลคลิก `Play CODE 4.cmd` หลัง build ก็ได้)
+`npm run app` จะ build แล้วเปิดเกมในหน้าต่างของตัวเอง ครั้งต่อไปดับเบิลคลิก `Play CODE 4.cmd` ได้เลย ระหว่างพัฒนาใช้ `npm run dev` แล้วเปิด http://localhost:5180 ใน Chrome หรือ Edge
 
-ระหว่างพัฒนาใช้ `npm run dev`
+## ออกเวอร์ชันใหม่
 
-## สร้างไฟล์ติดตั้งสำหรับ Windows
+1. เพิ่มเลข `version` ใน `package.json` เช่น 1.3.0 เป็น 1.3.1
+2. เขียนหัวข้อ `## 1.3.1` ใน `CHANGELOG.md` ข้อความนี้จะแสดงในหน้าอัปเดตของเกม
+3. commit และ push
+4. รัน `npm run release`
 
-```powershell
-npm run build
-powershell -ExecutionPolicy Bypass -File tools/installer/make.ps1
-```
+คำสั่งนี้สร้างตัวติดตั้งแล้วเผยแพร่ในหน้า Releases เกมที่ติดตั้งไว้ทุกเครื่องจะเห็นปุ่มอัปเดตเมื่อเปิดครั้งถัดไป ต้องมี [GitHub CLI](https://cli.github.com) และเข้าสู่ระบบด้วย `gh auth login` ก่อน
 
-ได้ไฟล์ `release/CODE 4 Setup.zip` เครื่องปลายทางไม่ต้องมี Node.js
+ถ้าต้องการแค่ไฟล์ติดตั้งโดยไม่เผยแพร่ ใช้ `npm run dist` จะได้ `release/CODE-4-Setup.exe`
 
 ## โครงสร้าง
 
@@ -97,7 +100,7 @@ powershell -ExecutionPolicy Bypass -File tools/installer/make.ps1
 | `public/assets/` | โมเดล พื้นผิว ท่าทาง เสียง และดนตรี |
 | `public/assets/maps/` | แผนที่ 18 เมืองและแผนที่ประเทศ ดัดแปลงจาก OpenStreetMap และ Natural Earth |
 | `tools/` | เครื่องมือเตรียมไฟล์ภาพ เสียง และแผนที่ (วิธีเพิ่มบทพูดอยู่ใน `tools/vo/README.md`) |
-| `tools/installer/` | ตัวติดตั้งสำหรับ Windows |
+| `desktop/` | โปรแกรม Windows: หน้าต่างเกม ระบบอัปเดต และการย้ายเซฟเดิม |
 
 ## เครดิต
 

@@ -1,13 +1,13 @@
 // City night lighting: every lamp is baked into one top-down irradiance map that all lit materials read
 import * as THREE from 'three/webgpu';
-import { texture, positionWorld, normalWorld, vec2, vec3, float, uniform, smoothstep, clamp, max, mix } from 'three/tsl';
+import { texture, positionWorld, normalWorld, vec2, vec3, float, smoothstep, clamp, max, mix } from 'three/tsl'; import { uniform } from '../core/shared.js'; import { touchAll } from '../core/still.js';
 /** two maps are read at once: where the camera is, and the next nearest */
 export const lampRect = [uniform(new THREE.Vector4(1e6, 1e6, 1, 1)), uniform(new THREE.Vector4(1e6, 1e6, 1, 1))];
 const dk = new THREE.DataTexture(new Uint16Array(16 * 4), 4, 4, THREE.RGBAFormat, THREE.HalfFloatType); dk.minFilter = dk.magFilter = THREE.LinearFilter; dk.needsUpdate = true;
 export const DARK = { tex: dk, x0: 1e6, z0: 1e6, w: 1, h: 1 };
 export class LampMapLight extends THREE.Light { constructor(a, b) { super(0xffffff, 1); this.isLampMapLight = true; this.type = 'LampMapLight'; this.maps = [texture(a), texture(b)]; }
   /** slot k shows map m ({ tex, x0, z0, w, h }), null: dark */
-  show(k, m) { m ||= DARK; if (this['m' + k] === m) return; this['m' + k] = m; this.maps[k].value = m.tex; lampRect[k].value.set(m.x0, m.z0, m.w, m.h); } }
+  show(k, m) { m ||= DARK; if (this['m' + k] === m) return; this['m' + k] = m; this.maps[k].value = m.tex; touchAll(); lampRect[k].value.set(m.x0, m.z0, m.w, m.h); } }
 export const lampPower = uniform(0);
 class LampMapNode extends THREE.AnalyticLightNode {
   static get type() { return 'LampMapNode'; }
