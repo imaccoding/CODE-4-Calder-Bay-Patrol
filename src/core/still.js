@@ -1,7 +1,7 @@
 // Things that never move are recorded once as GPU command bundles and replayed. three.js still walks through every object of a bundle every frame to look for
 // changes; for thousands of walls that costs far more than drawing them, so here one object per shader keeps the shared values fresh and the rest is skipped.
 import * as THREE from 'three/webgpu'; import { release } from './util.js';
-const all = new Set(); let epoch = 0;
+const all = new Set();
 const ORDER = { depth: 0, draw: 1, cast: 2 };
 /** a group of still meshes. kind: 'draw' what is seen, 'depth' drawn first to hide what is behind, 'cast' seen by the sun only */
 export class Still extends THREE.BundleGroup {
@@ -12,8 +12,6 @@ export class Still extends THREE.BundleGroup {
   /** gone for good. The meshes are given back one by one: the renderer ties each of them to its material, and the materials live as long as the game */
   drop() { all.delete(this); release(this); this.removeFromParent(); this.dispatchEvent({ type: 'dispose' }); }
 }
-/** a texture that still things read was swapped for another: record them all again */
-export const touchAll = () => { epoch++; for (const s of all) s.touch(); };
 /** take away a group that holds still parts */
 export const dropStill = g => { for (const c of [...g.children]) if (c.isStill) c.drop(); };
 export const stats = { drawn: 0, culled: 0, recorded: 0, kept: 0 };
@@ -28,12 +26,12 @@ export function cullStill(cam, sunFar) {
   for (const g of all) { const b = g.ball, c = b.center, r = b.radius; if (r < 0) { g.visible = false; continue; } if (g.kind === 'cast') { g.visible = Math.hypot(c.x - X, c.z - Z) - r < sunFar; continue; } let v = true; for (let i = 0; i < nr; i++) { const p = P6[i]; if (p[0] * c.x + p[1] * c.y + p[2] * c.z + p[3] < -r) { v = false; break; } } g.visible = v; }
 }
 export function installStill(r) {
-  const fr = new THREE.Frustum(), pv = new THREE.Matrix4(), fresh = new WeakMap(), nodes = r._nodes, binds = r._bindings, back = r.backend, slow = r._renderBundle; let left = 0, frame = -1; const NF = nodes.nodeFrame;
+  const fr = new THREE.Frustum(), pv = new THREE.Matrix4(), fresh = new WeakMap(), nodes = r._nodes, binds = r._bindings, back = r.backend, slow = r._renderBundle; let left = 0, frame = -1, late = false; const NF = nodes.nodeFrame;
   /* objects outside a bundle that seldom change carry a number in .steady: while it stays the same only the shared values are kept fresh, once per shader and pass */
-  const look = nodes.needsRefresh.bind(nodes), had = new WeakMap(); nodes.needsRefresh = o => { const v = o.object.steady; if (v === undefined) return look(o); const s = o.getNodeBuilderState(), id = NF.renderId, k = v + epoch * 1e6; if (had.get(o) !== k) { look(o); had.set(o, k); fresh.set(s, id); return 2; } if (fresh.get(s) === id) return 0; fresh.set(s, id); return 1; };
+  const look = nodes.needsRefresh.bind(nodes), had = new WeakMap(); nodes.needsRefresh = o => { const v = o.object.steady; if (v === undefined) return look(o); const s = o.getNodeBuilderState(), id = NF.renderId, k = v; if (had.get(o) !== k) { look(o); had.set(o, k); fresh.set(s, id); return 2; } if (fresh.get(s) === id) return 0; fresh.set(s, id); return 1; };
   r._renderBundle = function (B, scene, lights) {
-    const g = B.bundleGroup; if (!g.isStill) return slow.call(this, B, scene, lights); const pass = NF.renderId, ctx = this._currentRenderContext, rb = this._bundles.get(g, B.camera, ctx), d = back.get(rb);
-    if (this._bundleNeedsUpdate(g, d)) { stats.recorded++; slow.call(this, B, scene, lights); const m = new Map(); for (const o of d.renderObjects) { const s = o.getNodeBuilderState(); if (!m.has(s)) m.set(s, o); } d.reps = [...m]; for (const [s] of d.reps) fresh.set(s, pass); return; }
+    const g = B.bundleGroup; if (!g.isStill) return slow.call(this, B, scene, lights); const pass = NF.renderId, old = late, ctx = this._currentRenderContext, rb = this._bundles.get(g, B.camera, ctx), d = back.get(rb);
+    if (!old && this._bundleNeedsUpdate(g, d)) { stats.recorded++; slow.call(this, B, scene, lights); d.seen = g.version; const m = new Map(); for (const o of d.renderObjects) { const s = o.getNodeBuilderState(); if (!m.has(s)) m.set(s, o); } d.reps = [...m]; for (const [s] of d.reps) fresh.set(s, pass); return; }
     for (const [s, o] of d.reps) { if (fresh.get(s) === pass) continue; fresh.set(s, pass); nodes.updateBefore(o); nodes.updateForRender(o); binds.updateSharedForRender(o); nodes.updateAfter(o); }
     back.addBundle(ctx, rb);
   };
@@ -50,7 +48,7 @@ export function installStill(r) {
     const ctx = this._currentRenderContext, f = this.info.frame; if (f !== frame) { frame = f; left = budget.n; stats.drawn = stats.culled = stats.recorded = stats.kept = 0; }
     const cam = L[0].camera, sun = cam.layers.isEnabled(2), e = cam.matrixWorld.elements; pv.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); fr.setFromProjectionMatrix(pv, cam.coordinateSystem, cam.reversedDepth);
     const see = L.filter(B => { const g = B.bundleGroup; if (!g.isStill) return true; if (sun !== (g.kind === 'cast') || g.ball.radius < 0 || !fr.intersectsSphere(g.ball)) return false; const c = g.ball.center; g.d = Math.max(0, Math.hypot(c.x - e[12], c.z - e[14]) - g.ball.radius); return true; }); stats.culled += L.length - see.length; if (!sun) see.sort((a, b) => a.bundleGroup.o - b.bundleGroup.o || a.bundleGroup.d - b.bundleGroup.d);
-    for (const B of see) { const g = B.bundleGroup; if (g.isStill && this._bundleNeedsUpdate(g, back.get(this._bundles.get(g, B.camera, ctx)))) { if (left <= 0) { stats.kept++; continue; } left--; } stats.drawn++; this._renderBundle(B, scene, lights); }
+    for (const B of see) { const g = B.bundleGroup, d = back.get(this._bundles.get(g, B.camera, ctx)); late = false; if (g.isStill && this._bundleNeedsUpdate(g, d)) { /* one that only waits for a shader is shown as it was: what has been seen must not go out */ if (left <= 0) { stats.kept++; if (d.version !== -1 || d.seen !== g.version || d.drawingPipeline !== this.drawingPipeline) continue; late = true; } else left--; } stats.drawn++; this._renderBundle(B, scene, lights); }
     /* play them now: left to the end of the pass they would cover glass, smoke and rain that has been drawn by then */
     const c = back.get(ctx); if (c.renderBundles?.length && c.currentPass?.executeBundles) { c.currentPass.executeBundles(c.renderBundles); c.renderBundles.length = 0; c.currentSets = { attributes: {}, bindingGroups: [], pipeline: null, index: null }; }
   };
