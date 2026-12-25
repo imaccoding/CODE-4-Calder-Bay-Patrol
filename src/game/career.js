@@ -32,7 +32,7 @@ export const career = {
   finish(ot) {
     const s = this.sh, D = this.d, R = this.dorNow(), hrs = Math.max(1, (G.min - s.start) / 60), g = gradeOf(R.avg); const cut = D.cut > 0 ? .8 : 1; if (D.cut > 0) D.cut--; const pay = Math.round(hrs * this.rank.pay * (ot ? 1.5 : 1) * cut / 10) * 10; this.pay(pay, `ค่าแรง ${hrs.toFixed(1)} ชม.${ot ? ' (OT)' : ''}${cut < 1 ? ' หัก 20%' : ''}`, true); if (g[3]) this.pay(g[3], `โบนัสผลงานประจำวัน เกรด ${g[1]}`, true); if (R.avg < 3) this.offend(2, `ผลงานประจำวันไม่ผ่านเกณฑ์ (${R.avg.toFixed(1)} / 7)`);
     D.stats.shifts++; D.stats.km += s.km || 0; D.dor.push({ day: G.day, date: fmtDate(), avg: R.avg, g: g[1], r: R.r, calls: s.inc.length, earn: s.earn + pay + g[3] }); if (D.dor.length > 40) D.dor.shift(); D.life.fatigue = clamp(D.life.fatigue + .42, 0, 1); D.life.hunger = clamp(D.life.hunger + .35, 0, 1);
-    if (!s.off.length && R.avg >= 4 && D.disc.pts) { D.disc.pts = Math.max(0, +(D.disc.pts - 1.5).toFixed(1)); D.disc.act = Math.min(D.disc.act, ACTS.filter(a => D.disc.pts >= a.at).length); } const act = this.judge(); this.sh = null; return { ...R, g, pay, cut, ot, bonus: g[3], earn: s.earn, hrs, km: s.km || 0, marks: s.marks, inc: s.inc, off: s.off, act };
+    if (!s.off.length && R.avg >= 4 && D.disc.pts) { D.disc.pts = Math.max(0, +(D.disc.pts - 1.5).toFixed(1)); D.disc.act = Math.min(D.disc.act, ACTS.filter(a => D.disc.pts >= a.at).length); } const act = this.judge(), duty = G.duty?.close(); this.sh = null; return { ...R, duty, g, pay, cut, ot, bonus: g[3], earn: s.earn, hrs, km: s.km || 0, marks: s.marks, inc: s.inc, off: s.off, act };
   },
   // ------------------------------------------------------------- discipline
   /** a breach of discipline or of the law; fine: taken from the account at once */
@@ -53,5 +53,5 @@ G.career = career;
 /** reward for a finished call: how urgent it was, how well it was handled, a little more with rank */
 const BASE = { 1: 2400, 2: 1500, 3: 900 };
 on('callDone', (S, rec) => {
-  const s = career.sh; if (!s) return; const stop = S.def.id === 'stop', sum = rec.marks.reduce((a, m) => a + m.pts, 0), arr = S.arrests.filter(a => a.ok !== false).length; const base = stop ? 250 + (S.cites.length ? 150 : 0) : BASE[S.def.pri] || 900; const q = clamp(.65 + sum * .035, .1, 1.5); const n = Math.round((base * q * (rec.dispo === 'UTL' ? .4 : 1) + arr * (stop ? 700 : 450) * Math.min(1, q)) * (1 + career.d.rank * .06) / 10) * 10; rec.pay = n; rec.q = q; career.reward(n, `เงินรางวัลปิดเหตุ ${rec.title}`);
+  const s = career.sh; if (!s || S.def.id === 'step') return; const stop = ['stop', 'street'].includes(S.def.id), sum = rec.marks.reduce((a, m) => a + m.pts, 0), arr = S.arrests.filter(a => a.ok !== false).length; const base = stop ? 250 + (S.cites.length ? 150 : 0) : BASE[S.def.pri] || 900; const q = clamp(.65 + sum * .035, .1, 1.5); const n = Math.round((base * q * (rec.dispo === 'UTL' ? .4 : 1) + arr * (stop ? 700 : 450) * Math.min(1, q)) * (1 + career.d.rank * .06) / 10) * 10; rec.pay = n; rec.q = q; career.reward(n, `เงินรางวัลปิดเหตุ ${rec.title}`);
 });
