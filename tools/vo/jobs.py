@@ -1,4 +1,4 @@
-"""Turns the script files into a job list: python jobs.py <lines.json from vo-extract> <project root> <jobs.json> <manifest base json>"""
+"""Turns the script files into a job list: python jobs.py <lines.json from vo-extract> <project root> <jobs.json> <manifest base json> [vo.json: leave out everything that already has a clip]"""
 import json,re,sys,os
 H=os.path.dirname(os.path.abspath(__file__)); L=json.load(open(sys.argv[1],encoding='utf8')); ROOT=sys.argv[2]
 rd=lambda n:[l.rstrip('\n') for l in open(f'{H}/{n}',encoding='utf8') if l.strip() and not l.startswith('#')]
@@ -37,12 +37,12 @@ ST=['Industrial Way','Alder Street','Birch Street','Grand Avenue','Cedar Street'
 SH=['Main','Grand','Harbor','Cedar','Central','Elm','Second','Birch','Ridge','Fir','Third','Dogwood']
 SHOPS=["CellFix","O'Malley's Pub","Cedar Books","Blue Anchor Tavern","Metro Threads","Golden Wok","Pho 88","Mercy Urgent Care","Sunrise Donuts","Thai Basil Kitchen","Bayside Liquor","Lucky Panda","Nori Ramen Bar","City Hardware","Sushi Kiku","Taqueria El Faro","Mesa Auto Parts","Starlite Cinema","Nguyen Nails and Spa","Elm Street Deli","Dollar Depot","Coin Laundry","QuickStop 24","BodyWorks Gym","Pacific Title and Escrow","Vista Optometry","Harbor Pawn and Loan","Tide Smoke Shop","Rosa's Bakery","Bay Dental","RxCare Pharmacy","Calder Coffee Roasters","Tax Pros","First Pacific Bank","Pet Haven","The Rusty Nail","Seabreeze Motel","CalGas","Lincoln Elementary","Calder Bay City Hall"]
 say={'Pho 88':'Pho eighty-eight','QuickStop 24':'QuickStop twenty-four','RxCare Pharmacy':'R X Care Pharmacy','CellFix':'Cell Fix','BodyWorks Gym':'Body Works Gym','CalGas':'Cal Gas','Brandt F-Series 150':'Brandt F Series one fifty','Vantage GT-R':'Vantage G T R','Norden Ridgeline X':'Norden Ridgeline X','Kestrel Mini-S':'Kestrel Mini S','Norden Estate 70':'Norden Estate seventy'}
-RS={'d':'flat, crisp, calm, reading information over a police radio','o':'flat, brisk, talking on a police radio','om':'brisk, clipped, talking on a police radio','of':'brisk, clipped, talking on a police radio','mercer':'firm, brisk, talking on a police radio','brooks':'brisk, talking on a police radio','dawson':'urgent, brisk, talking on a police radio','chen':'brisk, talking on a police radio'}
+RS={'d':'flat, crisp, calm, reading information over a police radio','o':'flat, brisk, talking on a police radio','om':'brisk, clipped, talking on a police radio','of':'brisk, clipped, talking on a police radio','mercer':'firm, brisk, talking on a police radio','brooks':'brisk, talking on a police radio','dawson':'urgent, brisk, talking on a police radio','chen':'brisk, talking on a police radio','f3':'brisk, clear, talking on a police radio'}
 rad={}; words={}
 CALLSAY=lambda s:re.sub(r'6-(Adam|Lincoln|Tom)-(\d+)',lambda m:f'six {m[1]} {num(int(m[2]))}',s).replace('Lincoln-10','Lincoln ten')
 def phrase(v,p,spoken=None):
     s=CALLSAY(spoken or say.get(p,p)); D=rad.setdefault(v,{})
-    if p in D: return
+    if p in D or re.search('[\u0e00-\u0e7f]',p): return  # Thai names are never read out on the radio
     n=len(re.findall(r"[A-Za-z0-9']+",s))
     if n>=4: D[p]=f'rad/{v}/{hid(p)}'; jobs.append(dict(id=D[p],v=v,style=RS[v]+(', out of breath, urgent' if v in('om','of') and p.endswith('!') else ''),text=s[0].upper()+s[1:]+('' if s[-1] in '.!?' else '.'),p=2))
     else: D[p]=None; words.setdefault(v,[]).append((p,s.rstrip('.')))
@@ -68,5 +68,11 @@ for v in ('om','of','d'):
         i=f'rad/{v}/m{k//4}'
         for q,p in enumerate(W[k:k+4]): rad[v][p]=[i,q]
         jobs.append(dict(id=i,v=v,style=RS[v],text=' '.join(p+'.' for p in W[k:k+4]),split=W[k:k+4],p=2.6))
+for v,W in {'om':['parked vehicle','recovered stolen vehicle','parking violation'],'of':['parked vehicle','recovered stolen vehicle','parking violation'],'d':['reported stolen','no record']}.items():
+    i=f'rad/{v}/a0'; jobs.append(dict(id=i,v=v,style=RS[v],text=' '.join(p[0].upper()+p[1:]+'.' for p in W),split=W,p=2.6))
+    for q,p in enumerate(W): rad[v][p]=[i,q]
+if len(sys.argv)>5:
+    M=json.load(open(sys.argv[5],encoding='utf8')); need={r if isinstance(r,str) else r[0] for v,D in rad.items() for p,r in D.items() if p not in M['rad'].get(v,{})}
+    jobs=[j for j in jobs if (j['id'] in need if j['id'].startswith('rad/') else j['id'].split('/')[2] not in M['vo'].get(j['v'],{}))]
 jobs.sort(key=lambda j:j['p']); json.dump(jobs,open(sys.argv[3],'w',encoding='utf8'),ensure_ascii=False,indent=0); json.dump(dict(pats=pats,rad=rad),open(sys.argv[4],'w',encoding='utf8'),ensure_ascii=False)
 from collections import Counter; print(len(jobs),'jobs',Counter(j['v'] for j in jobs),'chars',sum(len(j['text']) for j in jobs))

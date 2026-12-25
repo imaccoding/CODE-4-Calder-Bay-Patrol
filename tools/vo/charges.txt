@@ -1,26 +1,30 @@
-VC 12500(a)|driving without a license
-VC 14601.1(a)|driving on a suspended license
-VC 23152(a)|driving under the influence
-VC 10851(a)|driving a stolen vehicle
-VC 2800.2|felony evading
-VC 20002(a)|hit and run
-PC 484/488|petty theft
-PC 459.5|shoplifting
-PC 459|burglary
-PC 211|robbery
-PC 242|battery
-PC 243(e)(1)|domestic battery
-PC 273.5(a)|domestic violence with injury
-PC 245(a)(1)|assault with a deadly weapon
-PC 415|disturbing the peace
-PC 417(a)(1)|brandishing a weapon
-PC 594|vandalism
-PC 602(o)|trespassing
-PC 647(f)|being drunk in public
-PC 148(a)(1)|resisting a police officer
-PC 148.9|giving a false name to a police officer
-PC 466|possession of burglary tools
-PC 422|criminal threats
-PC 496(a)|receiving stolen property
-HS 11377(a)|possession of a controlled substance
+พ.ร.บ.แอลกอฮอล์ ม.31|drinking alcohol in a prohibited area
+พ.ร.บ.อาวุธปืน ม.7|possession of a firearm without a license
+พ.ร.บ.ศุลกากร ม.246|possession of smuggled vapes
+พ.ร.บ.รถยนต์ ม.42|driving without a license
+พ.ร.บ.รถยนต์ ม.65|driving on a suspended license
+พ.ร.บ.จราจร ม.43(2)|driving under the influence
+ป.อาญา ม.334/357|stealing or receiving a stolen vehicle
+พ.ร.บ.จราจร ม.142|fleeing from the police
+พ.ร.บ.จราจร ม.78|hit and run
+ป.อาญา ม.335(8)|theft from a residence
+ป.อาญา ม.334|theft
+ป.อาญา ม.335(3)|breaking and entering, and theft
+ป.อาญา ม.339|robbery
+ป.อาญา ม.391|simple assault
+พ.ร.บ.ความรุนแรงในครอบครัว ม.4|domestic violence
+ป.อาญา ม.295|assault causing injury
+ป.อาญา ม.297|assault causing serious injury
+ป.อาญา ม.372|fighting in public
+ป.อาญา ม.392|threatening someone with a weapon
+ป.อาญา ม.358|vandalism
+ป.อาญา ม.364|trespassing
+ป.อาญา ม.378|being drunk and disorderly in public
+ป.อาญา ม.138|resisting a police officer
+ป.อาญา ม.367|giving a false name to a police officer
+ป.อาญา ม.335/80|attempted theft, and possession of burglary tools
+ป.อาญา ม.309|criminal threats
+ป.อาญา ม.357|receiving stolen property
+ป.ยาเสพติด ม.145|selling a controlled substance
+ป.ยาเสพติด ม.107|possession of a controlled substance
 WARRANT|an outstanding warrant
