@@ -1,6 +1,6 @@
 // Things that never move are recorded once as GPU command bundles and replayed. three.js still walks through every object of a bundle every frame to look for
 // changes; for thousands of walls that costs far more than drawing them, so here one object per shader keeps the shared values fresh and the rest is skipped.
-import * as THREE from 'three/webgpu';
+import * as THREE from 'three/webgpu'; import { release } from './util.js';
 const all = new Set(); let epoch = 0;
 const ORDER = { depth: 0, draw: 1, cast: 2 };
 /** a group of still meshes. kind: 'draw' what is seen, 'depth' drawn first to hide what is behind, 'cast' seen by the sun only */
@@ -9,7 +9,8 @@ export class Still extends THREE.BundleGroup {
   /** call when everything is inside */
   close() { const b = new THREE.Box3(), q = new THREE.Box3(); this.traverse(o => { if (!o.geometry) return; o.frustumCulled = false; o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }); if (!b.isEmpty()) b.getBoundingSphere(this.ball); this.touch(); return this; }
   touch() { this.needsUpdate = true; }
-  drop() { all.delete(this); this.removeFromParent(); this.dispatchEvent({ type: 'dispose' }); }
+  /** gone for good. The meshes are given back one by one: the renderer ties each of them to its material, and the materials live as long as the game */
+  drop() { all.delete(this); release(this); this.removeFromParent(); this.dispatchEvent({ type: 'dispose' }); }
 }
 /** a texture that still things read was swapped for another: record them all again */
 export const touchAll = () => { epoch++; for (const s of all) s.touch(); };
