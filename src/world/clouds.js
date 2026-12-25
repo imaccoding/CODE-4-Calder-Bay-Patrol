@@ -1,8 +1,10 @@
 // Volumetric cloud layer. Marched into a panorama a strip at a time, so the whole sky costs a fraction of a millisecond a frame
 import * as THREE from 'three/webgpu';
-import { Fn, Loop, If, Break, uv, vec2, vec3, vec4, float, texture, texture3D, dot, max, min, pow, exp, mix, smoothstep, clamp, fract, sin, cos, atan, sqrt } from 'three/tsl'; import { uniform } from '../core/shared.js';
+import { Fn, Loop, If, Break, uv, vec2, vec3, vec4, float, texture, texture3D, dot, normalize, max, min, pow, exp, mix, smoothstep, clamp, fract, sin, cos, atan, sqrt } from 'three/tsl'; import { uniform } from '../core/shared.js';
 import { fbm } from './materials.js';
-export const C = { sun: uniform(new THREE.Vector3(0, 1, 0)), col: uniform(new THREE.Color()), amb: uniform(new THREE.Color()), hor: uniform(new THREE.Color()), glow: uniform(new THREE.Color()), cover: uniform(.3), dark: uniform(0), t: uniform(0) };
+export const C = { sun: uniform(new THREE.Vector3(0, 1, 0)), col: uniform(new THREE.Color()), amb: uniform(new THREE.Color()), hor: uniform(new THREE.Color()), glow: uniform(new THREE.Color()), cover: uniform(.3), dark: uniform(0), t: uniform(0), az: uniform(new THREE.Vector2(0, 1)), side: uniform(new THREE.Color()), near: uniform(new THREE.Color()), far: uniform(new THREE.Color()) };
+/** colour of the air low over the horizon in a direction: bright towards the sun, blue away from it */
+export const air = d => { const c = dot(normalize(d.xz.add(vec2(1e-5, 0))), C.az), a = max(c, 0), b = max(c.negate(), 0); return C.side.add(C.near.sub(C.side).mul(a.mul(a).mul(a))).add(C.far.sub(C.side).mul(b.mul(b))); };
 const B = 1.15, H = 1.7; // cloud base and depth, km
 /** tiling noise volume: r soft lumps, g round billows, b finer billows, a finest */
 function volume() {
@@ -17,36 +19,39 @@ const V = volume(), vol = p => texture3D(V, p, 0);
 /** where each texel starts its march, in sixteenths of a step. Every second column and row adds up to the same (30) and has one start in each quarter,
  *  so the four taps in Clouds.at() average the pattern away wherever they land between texels */
 const START = (() => { const t = new THREE.DataTexture(new Uint8Array([0, 1, 7, 6, 2, 3, 5, 4, 9, 8, 14, 15, 11, 10, 12, 13].map(v => Math.round((v + .5) / 16 * 255))), 4, 4, THREE.RedFormat); t.minFilter = t.magFilter = THREE.NearestFilter; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.unpackAlignment = 1; t.needsUpdate = true; return t; })();
-/** 0..1 how much cloud there is at a point (km east, height 0..1 in the layer, km south): flat bases, heaped tops */
+/** x: 0..1 how much cloud there is at a point (km east, height 0..1 in the layer, km south): flat bases, heaped tops; y: how thick the cloud is here from base to top */
 const shape = Fn(([p]) => {
-  const q = vec2(p.x.add(C.t), p.z.add(C.t.mul(.35))).toVar(), n = vol(vec3(q.x.div(17), q.y.div(17), .31)).r.mul(.72).add(vol(vec3(q.x.div(6.1), q.y.div(6.1), .77)).g.mul(.28)).toVar(); const lo = mix(float(.665), float(.12), pow(C.cover, 1.6)), m = clamp(n.sub(lo).div(.17), 0, 1).toVar();
-  const puff = vol(vec3(q.x.div(3.4), p.y.mul(.5), q.y.div(3.4))).g; const top = sqrt(m).mul(mix(float(.62), float(1), C.cover)); return clamp(top.sub(p.y).add(puff.sub(.5).mul(.55)).mul(3.6), 0, 1).mul(smoothstep(0, .07, p.y)).mul(smoothstep(0, .12, m));
+  const q = vec2(p.x.add(C.t), p.z.add(C.t.mul(.35))).toVar(), n = vol(vec3(q.x.div(19), q.y.div(19), .31)).r.mul(.56).add(vol(vec3(q.x.div(7.3), q.y.div(7.3), .77)).g.mul(.24)).add(vol(vec3(q.x.div(3.1), q.y.div(3.1), .13)).g.mul(.2)).toVar(); const lo = mix(float(.71), float(.08), pow(C.cover, 1.3)), m = clamp(n.sub(lo).div(mix(float(.2), float(.3), C.cover)), 0, 1).toVar();
+  /* towers lean with the wind and swell in heaps; the base is flat, but not a ruler's edge */ const w = vec2(q.x.sub(p.y.mul(.35)), q.y), puff = vol(vec3(w.x.div(2.3), p.y.mul(.62), w.y.div(2.3))).g; const top = sqrt(m).mul(mix(float(.55), float(1), C.cover)), lump = puff.oneMinus().mul(.11); return vec2(clamp(top.sub(p.y).add(puff.sub(.52).mul(.72)).mul(3.2), 0, 1).mul(smoothstep(lump, lump.add(.07), p.y)).mul(smoothstep(0, .16, m)), m);
 });
-const density = Fn(([p]) => { const d = shape(p).toVar(); If(d.greaterThan(.001), () => { const e = vol(vec3(p.x.add(C.t.mul(1.3)).div(1.35), p.y.mul(1.25), p.z.div(1.35))); d.assign(clamp(d.sub(e.b.oneMinus().mul(.62).add(e.a.oneMinus().mul(.3)).mul(d.mul(-.75).add(.95)).mul(.8)), 0, 1)); }); return d; });
+/** the same with its edges eaten into cauliflower heads, wispier near the base */
+const density = Fn(([p, far]) => { const s = shape(p).toVar(), d = s.x.toVar(); If(d.greaterThan(.001), () => { const q = vec3(p.x.add(C.t.mul(1.3)), p.y.mul(H), p.z), e = vol(q.div(1.25)), f = vol(q.div(.47).add(.37)); const heads = e.b.mul(.5).add(e.a.mul(.2)).add(mix(f.b.mul(.62).add(f.a.mul(.38)), float(.5), far).mul(.3)).oneMinus(); const rim = d.mul(-.92).add(1.04); d.assign(clamp(d.sub(heads.mul(rim).mul(1.02)).mul(1.5), 0, 1)); }); return vec2(d, s.y); });
 /** ground covered by the shadow map: x0, z0, size (metres) */
 const G0 = [-5400, -2800, 8000];
-const ground = Fn(() => { const w = uv().mul(G0[2]).add(vec2(G0[0], G0[1])).div(1000), k = C.sun.xz.div(C.sun.y.max(.22)), tau = float(0).toVar(); for (const h of [.18, .42, .7]) { const q = w.add(k.mul(float(B).add(H * h))); tau.addAssign(shape(vec3(q.x, h, q.y))); } return vec4(vec3(exp(tau.mul(-1.7))), 1); });
+const ground = Fn(() => { const w = uv().mul(G0[2]).add(vec2(G0[0], G0[1])).div(1000), k = C.sun.xz.div(C.sun.y.max(.22)), tau = float(0).toVar(); for (const h of [.18, .42, .7]) { const q = w.add(k.mul(float(B).add(H * h))); tau.addAssign(shape(vec3(q.x, h, q.y)).x); } return vec4(vec3(exp(tau.mul(-1.7))), 1); });
 /** panorama coordinates: more rows near the horizon, where the clouds are */
-export const skyUV = d => vec2(atan(d.z, d.x).div(6.2831853).add(.5), sqrt(clamp(d.y, 0, 1)));
+const ROW = .72; export const skyUV = d => vec2(atan(d.z, d.x).div(6.2831853).add(.5), pow(clamp(d.y, 0, 1), ROW));
 const march = SIZE => Fn(() => {
-  const u = uv(), a = u.x.sub(.5).mul(6.2831853), y = u.y.mul(u.y).max(.0004).toVar(), r = sqrt(float(1).sub(y.mul(y)).max(0)), d = vec3(cos(a).mul(r), y, sin(a).mul(r)).toVar(); const k = y.add(.045).toVar(), N = 48, step_ = float(1 / N); const j = texture(START, u.mul(vec2(...SIZE)).div(4)).r; const sd = dot(d, C.sun), T = float(1).toVar(), L = vec3(0).toVar(), D = float(0).toVar();
-  const phase = pow(max(sd, 0), 10).mul(2.2).add(pow(max(sd, 0), 2).mul(.35)).add(.72), S = C.sun, ds = float(.16); const kk = min(float(H).div(k), 9);
-  Loop({ start: 0, end: N, type: 'int' }, ({ i }) => {
-    const h = float(i).add(j).mul(step_), t = float(B).add(h.mul(H)).div(k), p = vec3(d.x.mul(t), h, d.z.mul(t)).toVar(), n = density(p).toVar();
+  const u = uv(), a = u.x.sub(.5).mul(6.2831853), y = pow(u.y, 1 / ROW).max(.0004).toVar(), r = sqrt(float(1).sub(y.mul(y)).max(0)), d = vec3(cos(a).mul(r), y, sin(a).mul(r)).toVar(); const k = y.add(.045).toVar(); const j = texture(START, u.mul(vec2(...SIZE)).div(4)).r; const sd = dot(d, C.sun), T = float(1).toVar(), L = vec3(0).toVar(), D = float(0).toVar();
+  /* droplets throw light forwards: a bright rim round the sun, soft light elsewhere */ const hg = (g, w) => float(w * (1 - g * g)).div(pow(float(1 + g * g).sub(sd.mul(2 * g)), 1.5)); const phase = hg(.78, .22).min(3.2).add(hg(.25, .5)).add(hg(-.3, .3)), S = C.sun, sy = S.y.max(.13).div(H);
+  /* steps grow with distance and never jump over a cloud: far ones used to break up into terraces */ const t = float(B).div(k).toVar(), end = float(B + H).div(k).min(52).toVar(), st = t.mul(.0135).add(.042).toVar(); t.addAssign(st.mul(j));
+  Loop({ start: 0, end: 84, type: 'int' }, () => {
+    If(t.greaterThan(end), () => { Break(); }); const h = t.mul(k).sub(B).div(H).toVar(), p = vec3(d.x.mul(t), h, d.z.mul(t)).toVar(), q = density(p, smoothstep(9, 26, t)).toVar(), n = q.x;
     If(n.greaterThan(.004), () => {
-      const tau = float(0).toVar(); for (const [q, w] of [[.7, 1], [2, 1.6], [4.6, 2.6]]) tau.addAssign(shape(p.add(vec3(S.x, S.y.max(.16).div(H), S.z).mul(ds.mul(q)))).mul(w));
-      const beer = exp(tau.mul(-1.15)).mul(.84).add(exp(tau.mul(-.26)).mul(.3)), powder = float(1).sub(exp(n.mul(-5)).mul(.45)); const lit = C.col.mul(beer).mul(phase).mul(powder).add(C.amb.mul(h.mul(.75).add(.42))).add(C.glow.mul(h.oneMinus()));
-      const al = float(1).sub(exp(n.mul(kk).mul(step_).mul(-26))); L.addAssign(lit.mul(al).mul(T)); D.addAssign(t.mul(al).mul(T)); T.mulAssign(al.oneMinus()); If(T.lessThan(.015), () => { Break(); });
+      const tau = float(0).toVar(); for (const [g, w] of [[.07, .07], [.2, .16], [.5, .36], [1.15, .8]]) tau.addAssign(shape(p.add(vec3(S.x, sy, S.z).mul(g))).x.mul(w));
+      const beer = exp(tau.mul(-7)).mul(.8).add(exp(tau.mul(-1.7)).mul(.3)).add(exp(tau.mul(-.45)).mul(.07)), powder = float(1.28).sub(exp(n.mul(-6)).mul(.4)); /* skylight reaches the tops and thin places; the middle of a thick base stays dark */ const sky = mix(float(1), float(.46), q.y.mul(h.oneMinus())).mul(h.mul(.62).add(.5)); const lit = C.col.mul(beer).mul(phase).mul(powder).add(C.amb.mul(sky)).add(C.glow.mul(h.oneMinus().mul(.8).add(.2)).mul(q.y.mul(.6).add(.4)));
+      const al = float(1).sub(exp(n.mul(st).mul(-13))); L.addAssign(lit.mul(al).mul(T)); D.addAssign(t.mul(al).mul(T)); T.mulAssign(al.oneMinus()); If(T.lessThan(.015), () => { Break(); });
     });
+    t.addAssign(st); st.assign(t.mul(.0135).add(.042));
   });
   // a veil of high cirrus above
   const a0 = T.oneMinus(), pc = d.xz.div(y.add(.09)).add(vec2(C.t.mul(.6), 0)), w = fbm(vec2(pc.x.mul(.55), pc.y.mul(1.9)).add(fbm(pc.mul(.7)).mul(1.4))), ci = smoothstep(.46, .86, w).mul(smoothstep(.02, .3, y)).mul(mix(float(.34), float(.1), C.dark)); L.addAssign(C.col.mul(.62).add(C.amb.mul(.9)).mul(ci).mul(T)); const A = a0.add(T.mul(ci)).toVar();
   // distance haze
-  const f = float(1).sub(exp(D.div(a0.max(.001)).mul(-.05))).mul(a0); L.assign(mix(L, C.hor.mul(A), f.div(A.max(.001)).clamp(0, 1))); const fade = smoothstep(.0, .035, y); return vec4(L.mul(fade), A.mul(fade));
+  const f = float(1).sub(exp(D.div(a0.max(.001)).mul(-.05))).mul(a0); L.assign(mix(L, air(d).mul(A), f.div(A.max(.001)).clamp(0, 1))); const fade = smoothstep(.0, .035, y); return vec4(L.mul(fade), A.mul(fade));
 });
 export class Clouds {
   constructor(renderer, q) {
-    this.r = renderer; const w = this.w = q.ao ? 3072 : 1536, h = this.h = q.ao ? 640 : 320; this.n = q.ao ? 64 : 32; const rt = this.rt = new THREE.RenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.name = 'clouds';
+    this.r = renderer; const w = this.w = q.ssr ? 4096 : q.ao ? 3072 : 1792, h = this.h = q.ssr ? 1152 : q.ao ? 864 : 512; this.n = q.ssr ? 128 : q.ao ? 96 : 56; const rt = this.rt = new THREE.RenderTarget(w, h, { type: THREE.HalfFloatType, depthBuffer: false, generateMipmaps: false }); rt.texture.wrapS = THREE.RepeatWrapping; rt.texture.name = 'clouds';
     const m = new THREE.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false }); m.colorNode = march([w, h])(); m.blending = THREE.NoBlending; this.quad = new THREE.QuadMesh(m); this.i = 0; this.key = null;
     const g = this.gt = new THREE.RenderTarget(384, 384, { depthBuffer: false, generateMipmaps: false }), gm = new THREE.MeshBasicNodeMaterial({ depthTest: false, depthWrite: false, fog: false, toneMapped: false }); g.texture.name = 'cloudShade'; gm.colorNode = ground(); gm.blending = THREE.NoBlending; this.gq = new THREE.QuadMesh(gm);
   }
@@ -57,5 +62,5 @@ export class Clouds {
   drawShade() { const r = this.r, T = r.getRenderTarget(); r.setRenderTarget(this.gt); this.gq.render(r); r.setRenderTarget(T); }
   draw(x, w) { const r = this.r, rt = this.rt, T = r.getRenderTarget(), ac = r.autoClear; rt.scissorTest = w < this.w; rt.scissor.set(x, 0, w, this.h); r.setRenderTarget(rt); r.autoClear = w >= this.w; this.quad.render(r); r.setRenderTarget(T); r.autoClear = ac; }
   /** one strip a frame; all of it when the light has jumped */
-  update(dt, key) { C.t.value += dt * .0045; if (this.key == null || Math.abs(key - this.key) > 1.1) { this.key = key; this.i = 0; this.draw(0, this.w); this.drawShade(); return; } this.key += (key - this.key) * Math.min(1, 2 / this.n); const s = this.w / this.n; this.draw(this.i * s, s); this.i = (this.i + 1) % this.n; if (this.i % 16 === 0) this.drawShade(); }
+  update(dt, key) { C.t.value += dt * .0045; if (this.key == null || Math.abs(key - this.key) > 1.1) { this.key = key; this.i = 0; this.draw(0, this.w); this.drawShade(); return; } this.key += (key - this.key) * Math.min(1, 4 / this.n); const s = this.w / this.n; this.draw(this.i * s, s); this.i = (this.i + 1) % this.n; if (this.i % 16 === 0) this.drawShade(); }
 }

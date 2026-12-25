@@ -81,8 +81,14 @@ export function buildNetwork({ plan, J }) {
   J.forEach((j, i) => regions.push(new Region(j, plan.cities[i]))); for (const r of regions) r.network(); const by = id => regions.find(r => r.id === id);
   for (const l of plan.links) { const pts = []; for (let i = 0; i < l.pts.length; i += 2) pts.push([l.pts[i], l.pts[i + 1]]); const A = by(l.a), B = by(l.b); links.push(new Link({ en: l.en, th: l.th, no: l.no, from: A, to: B, a: A.nodes[l.na], b: B.nodes[l.nb], pts })); }
   for (const l of links) addWay(l); buildByways();
-  /* all byways answer as one area, so that asking for a height does not get slower with their number */ areas.push({ x0: -1e6, z0: -1e6, x1: 1e6, z1: 1e6, h: (x, z) => { for (const l of roadsAt(x, z)) if (l.way) { const h = l.h(x, z); if (h != null) return h; } return null; } });
-  const joint = new Set(); for (const w of byways) { w.network(); joint.add(w.a); joint.add(w.b); for (const n of w.nodes) joint.add(n); } for (const l of links) { l.network(); areas.push(l); joint.add(l.a); joint.add(l.b); for (const n of l.nodes) joint.add(n); } for (const r of regions) { areas.push(r); for (const n of r.nodes) joint.add(n); } for (const n of joint) joinNode(n);
+  /* all country roads answer as one area, so that asking for a height does not get slower with their number. Tarmac comes before the bank of the road next to it, or a car would drop off the edge at every junction */ areas.push({ x0: -1e6, z0: -1e6, x1: 1e6, z1: 1e6, h: roadH });
+  const joint = new Set(); for (const w of byways) { w.network(); joint.add(w.a); joint.add(w.b); for (const n of w.nodes) joint.add(n); } for (const l of links) { l.network(); joint.add(l.a); joint.add(l.b); for (const n of l.nodes) joint.add(n); } for (const r of regions) { areas.push(r); for (const n of r.nodes) joint.add(n); } for (const n of joint) joinNode(n);
+}
+/** height of the road, or of the bank beside it, null when there is none */
+function roadH(x, z) {
+  const R = roadsAt(x, z); if (!R.length || country.inCity(x, z)) return null; let deck = null, bank = null, g = null;
+  for (const l of R) { const q = l.near(x, z); if (!q) continue; const e = l.hw + l.sh, y = l.top(q.s); if (q.d < e) deck = deck == null ? y : Math.max(deck, y); else if (deck == null && q.d <= e + 3.4 && y <= 1.2) { g ??= country.h(x, z); const h = y + (g - y) * (q.d - e) / 3.4; bank = bank == null ? h : Math.max(bank, h); } }
+  return deck ?? bank;
 }
 /** the city a point belongs to */
 let last = null; export const regionOf = (x, z) => last?.in(x, z) ? last : (last = regions.find(r => r.in(x, z)) || null) ;

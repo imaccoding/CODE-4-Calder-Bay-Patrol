@@ -34,7 +34,8 @@ export function wetGround(p, col, rgh, nxz, bias) {
   const film = U.wet.mul(.85);
   col.mulAssign(mix(float(1), float(.5), film)); col.mulAssign(mix(float(1), float(.62), pud));
   rgh.assign(mix(mix(rgh, rgh.mul(.42), film), float(.035), pud));
-  nxz.assign(mix(nxz.mul(mix(float(1), float(.55), film)), vec2(0), pud).add(ripples(p).mul(U.rain).mul(mix(float(.05), float(.22), pud))));
+  /* rings only where they can be made out: further off they would crawl in every reflection, so there the water is just a little rougher */ const near = smoothstep(30, 8, length(positionWorld.sub(cameraPosition)));
+  rgh.assign(max(rgh, U.rain.mul(near.oneMinus()).mul(.13))); nxz.assign(mix(nxz.mul(mix(float(1), float(.55), film)), vec2(0), pud).add(ripples(p).mul(U.rain).mul(near).mul(mix(float(.07), float(.26), pud))));
   return pud;
 }
 /** a lit sign: pale plates are dimmed so that the lettering stays readable */

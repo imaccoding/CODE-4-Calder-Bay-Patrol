@@ -65,16 +65,16 @@ const puffTex = puff();
 
 export class CarFx {
   constructor(scene, q) {
-    const k = q?.ao === false ? .4 : 1; this.root = new THREE.Group(); this.root.name = 'carfx'; this.marks = new Marks(2600 * k | 0); this.smoke = new Particles(150 * k | 0, smokeMat()); this.spark = new Particles(260 * k | 0, sparkMat()); this.smoke.mesh.renderOrder = 6; this.spark.mesh.renderOrder = 7; this.marks.mesh.position.set(0, 0, 0); this.root.add(this.marks.mesh, this.smoke.mesh, this.spark.mesh); scene.add(this.root); this.ax = this.az = 0; this.k = k; this.T = new WeakMap(); this.hitT = 0;
+    const k = q?.ao === false ? .4 : 1; this.root = new THREE.Group(); this.root.name = 'carfx'; this.marks = new Marks(2600 * k | 0); this.smoke = new Particles(150 * k | 0, smokeMat()); this.spark = new Particles(260 * k | 0, sparkMat()); this.spray = new Particles(520 * k | 0, smokeMat()); this.spray.mesh.renderOrder = 5; this.smoke.mesh.renderOrder = 6; this.spark.mesh.renderOrder = 7; this.marks.mesh.position.set(0, 0, 0); this.root.add(this.marks.mesh, this.smoke.mesh, this.spark.mesh, this.spray.mesh); scene.add(this.root); this.ax = this.az = 0; this.k = k; this.T = new WeakMap(); this.hitT = 0;
   }
   /** ribbons and emitters of one car, a set per wheel */
   of(car, n = 4) { let t = this.T.get(car); if (!t) this.T.set(car, t = Array.from({ length: n }, () => ({ on: 0, em: Math.random() }))); return t; }
   puffs(T, rate, dt, f) { T.em += rate * this.k * dt; for (let i = 0; T.em > 1 && i < 4; i++) { T.em--; f(); } T.em = Math.min(T.em, 1); }
   update(dt) {
     const out = G.place === 'world', V = G.drive; this.root.visible = out; now.value += dt; if (!out || !V) return; const cx = G.cam.position.x, cz = G.cam.position.z;
-    if (Math.abs(cx - this.ax) + Math.abs(cz - this.az) > 500) { const dx = cx - this.ax, dz = cz - this.az; this.ax = cx; this.az = cz; org.value.set(cx, 0, cz); for (const p of [this.marks, this.smoke, this.spark]) p.shift(dx, dz); this.marks.mesh.position.set(cx, 0, cz); this.T = new WeakMap(); }
-    if (dt > 0) { this.car(V, dt); for (const c of G.traffic?.cars || []) if (c.mode === 'free' && c.mesh.h.wheels?.length) this.slide(c); if (V.con) this.contact(V, V.con, dt); }
-    this.marks.update(); const warm = !G.started; this.smoke.update(warm); this.spark.update(warm);
+    if (Math.abs(cx - this.ax) + Math.abs(cz - this.az) > 500) { const dx = cx - this.ax, dz = cz - this.az; this.ax = cx; this.az = cz; org.value.set(cx, 0, cz); for (const p of [this.marks, this.smoke, this.spark, this.spray]) p.shift(dx, dz); this.marks.mesh.position.set(cx, 0, cz); this.T = new WeakMap(); }
+    if (dt > 0) { this.car(V, dt); for (const c of G.traffic?.cars || []) if (c.mode === 'free' && c.mesh.h.wheels?.length) this.slide(c); if (V.con) this.contact(V, V.con, dt); const wet = G.sky?.weather.wet || 0; if (wet > .3) { this.water(V, V.v, wet, dt); for (const c of G.traffic?.cars || []) if (c.v > 5 && c.camD < 60 && c.mode !== 'free') this.water(c, c.v, wet, dt); } }
+    this.marks.update(); const warm = !G.started; this.smoke.update(warm); this.spark.update(warm); this.spray.update(warm);
   }
   /** the player's car, wheel by wheel */
   car(V, dt) {
@@ -86,6 +86,11 @@ export class CarFx {
       else { const r = Math.max(smooth(4, 20, V.v), smooth(.4, 1, s)) * dry; if (r > .03) this.puffs(t, r * 13, dt, () => this.smoke.born(X, y + .1, Z, vx + rand(-.6, .6), rand(.4, 1.1), vz + rand(-.6, .6), rand(1, 2.2), .22, rand(1.1, 2.3), .24 + r * .34, 1)); }
     });
     if (V.dmg > .5 && V.engine) { const [x, z] = V.at(rand(-.35, .35), V.hl - .5); this.puffs(T[4], (V.dmg - .4) * 14, dt, () => this.smoke.born(x - ox, V.y + .95, z - oz, V.vx * .55, rand(.7, 1.3), V.vz * .55, rand(1.2, 2.2), .14, rand(.7, 1.3), .1 + V.dmg * .16, 2)); }
+  }
+  /** tyres throw water up behind the car, more the faster it goes */
+  water(c, v, wet, dt) {
+    const k = smooth(4, 24, v) * wet; if (k < .02) return; const T = this.of(c, 5), s = Math.sin(c.yaw), q = Math.cos(c.yaw), w = c.mesh?.h?.wheels, hw = c.bike ? 0 : w?.[2] ? Math.abs(w[2][0]) : (c.hw || .9) - .2, lz = w?.[2] ? w[2][2] : -(c.hl || 2) * .62;
+    for (const sd of c.bike ? [0] : [-1, 1]) this.puffs(T[sd > 0 ? 3 : 2].sp ||= { em: Math.random() }, 5 + k * 17, dt, () => { const [x, z] = c.at(sd * hw + rand(-.1, .1), lz - rand(.1, .5)), b = v * rand(.42, .7); this.spray.born(x - this.ax, c.y + rand(.08, .25), z - this.az, s * b + rand(-.5, .5), rand(.4, 1) + k * .9, q * b + rand(-.5, .5), rand(.45, .75) + k * .5, .14, rand(.7, 1.1) + k * 1.1, (.05 + k * .13) * (c.bike ? .6 : 1), 2); });
   }
   /** a car that was knocked off its line leaves four marks */
   slide(c) { const T = this.of(c), s = Math.hypot(c.vx, c.vz), a = smooth(2, 7, s) * .55; c.mesh.h.wheels.forEach((w, i) => { if (!T[i]) return; const [x, z] = c.at(w[0], w[2]); this.marks.lay(T[i], x - this.ax, c.y + .012, z - this.az, .1, a); }); }
