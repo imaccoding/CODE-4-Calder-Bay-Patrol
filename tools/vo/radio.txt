@@ -260,3 +260,7 @@ mercer|6-Lincoln-10, en route.
 mercer|6-Lincoln-10, en route, Code 3.
 mercer|6-Lincoln-10, on scene.
 mercer|Lincoln-10, risk is outweighing the need. Terminate the pursuit, terminate.
+u|out with a pedestrian
+u|show me on a follow-up investigation
+mercer|Lincoln-10 to 6-Adam-14, return to the station and see me.
+f3|Henry-12 to 6-Adam-14, sending you a case file. Check your terminal. => Henry twelve to 6-Adam-14, sending you a case file. Check your terminal.

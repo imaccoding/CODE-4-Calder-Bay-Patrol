@@ -146,3 +146,117 @@ Priority 1 เปิดไฟ (Q) และไซเรน (G) ชะลอท�
 สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะคุณถือโทรศัพท์ขณะขับรถ|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you had your phone in your hand while you were driving.
 สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะรถคุณส่ายคร่อมเลน|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, you were drifting in and out of your lane.
 สวัสดีครับ เจ้าหน้าที่ตำรวจ Calder Bay มีกล้องบันทึกภาพและเสียงอยู่นะครับ ที่เรียกให้จอดเพราะต้องขอตรวจสอบรถคันนี้|O|friendly, professional, brisk|Hi there. Officer with the Calder Bay Police. Just so you know, you're being recorded. The reason I stopped you is, I need to check on this vehicle.
+# 1.5.0: patrol duties, pavement offences, parking, vehicle searches and the three cases
+ก่อนแบ่งเขต บอกผมมาว่ากะนี้คุณจะเน้นงานด้านไหน|MERCER|brisk, dry|Before I hand out beats, tell me what you're going to focus on this shift.
+เขาจอดแล้ว เข้าหาทางฝั่งทางเท้าเสมอ อย่าหันหลังให้รถที่วิ่งมา ดูเบาะหลัง ดูมือคนขับ แจ้งเหตุที่หยุดก่อนถามอะไรทั้งนั้น|BROOKS|calm, instructive|He's stopped. Always walk up on the sidewalk side, and never turn your back on traffic. Check the back seat, watch the driver's hands, and tell them why you stopped them before you ask anything.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ คุณข้ามถนนตรงที่ไม่มีทางม้าลาย|O|polite, professional|Hi there, police. You just crossed the street where there's no crosswalk.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ ผมเห็นคุณทิ้งขยะลงบนทางเท้า|O|polite, professional|Hi there, police. I just saw you drop your trash on the sidewalk.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ บริเวณนี้กฎหมายห้ามดื่มแอลกอฮอล์ครับ|O|polite, professional|Hi there, police. You're not allowed to drink alcohol in this area.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ ที่อยู่ในมือคุณคือบุหรี่ไฟฟ้าใช่ไหมครับ|O|polite, professional|Hi there, police. Is that a vape you've got in your hand?
+สวัสดีครับ เจ้าหน้าที่ตำรวจ ผมเห็นคุณพ่นสีบนกำแพงนี้|O|firm, professional|Hi there, police. I just saw you spray paint on this wall.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ ผมเห็นคุณส่งของให้คนเมื่อครู่ แล้วทิ้งซองลงพื้น|O|firm, professional|Hi there, police. I just saw you hand something to that person, and then drop a packet on the ground.
+สวัสดีครับ เจ้าหน้าที่ตำรวจ ผมเห็นคุณหยิบกระเป๋าสตางค์ของคนนั้น|O|firm, professional|Hi there, police. I just saw you take that person's wallet.
+แล้วไง… มีอะไรอีก{q}|C|irritated, defiant|So what? Is there anything else?
+อ๋อ… {k}|C|sheepish, quiet|Oh. Uh, yeah.
+เอ่อ เห็นด้วยเหรอ{q}|C|nervous, embarrassed|Uh, you saw that, huh?
+ขอโทษ{k}|C|apologetic|I'm sorry about that.
+ทำไมถึงทำแบบนั้นครับ|O|calm, neutral|Why did you do that?
+ก็มันใกล้กว่า{k} ทางม้าลายอยู่ตั้งไกล|C|casual, defensive|Because it's closer. The crosswalk is way down there.
+รีบไปทำงาน{k} ไม่ทันคิด|C|rushed, apologetic|I'm late for work. I just didn't think about it.
+มองแล้วว่าไม่มีรถ{k}|C|casual, defensive|I looked. There weren't any cars coming.
+มันหลุดมือ{k} ไม่ได้ตั้งใจ|C|embarrassed|It slipped out of my hand. I didn't mean to.
+หาถังขยะไม่เจอ{k}|C|sheepish|I couldn't find a trash can.
+เดี๋ยวก็มีคนมากวาด{k} ไม่ใช่เหรอ|C|careless, casual|Somebody's going to come and sweep it up, right?
+ขวดเดียวเอง{k} ไม่ได้รบกวนใคร|C|casual, defensive|It's just one bottle. I'm not bothering anybody.
+ไม่รู้ว่าตรงนี้ห้าม{k}|C|surprised|I didn't know you couldn't do that here.
+วันหยุดทั้งที{k} ขอหน่อย|C|friendly, pleading|Come on, it's my day off. Give me a break.
+เพื่อนให้มาลอง{k}|C|nervous|A friend gave it to me to try.
+ไม่รู้ว่าผิดกฎหมาย{k} เห็นขายกันทั่ว|C|surprised, defensive|I didn't know it was illegal. They sell them everywhere.
+มันไม่มีกลิ่นนะ{k}|C|defensive|It doesn't even smell, though.
+มันคือศิลปะ{k} ดูดีกว่าเดิมอีก|C|proud, defiant|It's art. It looks better than it did before.
+กำแพงร้างอยู่แล้ว{k} ไม่มีใครว่า|C|casual, dismissive|It's an abandoned wall. Nobody cares.
+แค่ลายเซ็น{k}|C|dismissive|It's just my signature.
+ของอะไร{q} {me}ไม่รู้เรื่อง|C|nervous, evasive|What stuff? I don't know what you're talking about.
+แค่คืนเงินเพื่อน{k}|C|nervous, evasive|I was just paying a friend back.
+ซองนั้นไม่ใช่ของ{me}|C|nervous, defensive|That packet's not mine.
+เปล่านะ{k} แค่เดินชน|C|nervous, defensive|No, I didn't. I just bumped into them.
+เก็บได้{k} กำลังจะคืน|C|nervous, evasive|I found it. I was just about to give it back.
+แยกนี้มีคนถูกรถชนบ่อย เดินไปข้ามที่ทางม้าลายปลอดภัยกว่านะครับ|O|kind, sincere|A lot of people get hit at this intersection. It's a lot safer to walk down and use the crosswalk.
+ขยะพวกนี้ไหลลงท่อ พอฝนตกน้ำก็ท่วมถนนเส้นนี้ครับ|O|kind, sincere|This trash washes down into the drains, and then when it rains, this whole street floods.
+ตรงนี้มีเด็กและครอบครัวใช้ร่วมกัน ดื่มที่บ้านหรือในร้านได้ครับ|O|kind, sincere|Kids and families use this place too. You can drink at home, or at a bar.
+บุหรี่ไฟฟ้าเป็นของที่ห้ามนำเข้า มีไว้ก็ผิดครับ ไม่ใช่แค่สูบ|O|calm, serious|Vapes are banned from import. Just having one is against the law, not only smoking it.
+เจ้าของอาคารต้องเสียเงินทาสีใหม่ทุกครั้งครับ|O|calm, serious|The owner has to pay to repaint this wall every single time.
+ผมจะพูดกับคุณตรงๆ เห็นอะไรผมก็บันทึกตามนั้นครับ|O|calm, serious|I'm going to be straight with you. Whatever I saw is what goes in my report.
+ตอนนี้มีผู้เสียหายและมีคนเห็นเหตุการณ์ครับ|O|calm, serious|We've got a victim here, and we've got people who saw it happen.
+จบยัง{q}|C|irritated, impatient|Are you done yet?
+เข้าใจแล้ว{k} ไม่ได้นึกถึงเลย|C|sincere, thoughtful|I get it. I never even thought about that.
+ช่วยเก็บขึ้นมาแล้วเอาไปทิ้งในถังด้วยครับ|O|polite, firm|Please pick that up, and put it in a trash can.
+ได้{k}… ขอโทษ{k}|C|sheepish, apologetic|Okay. I'm sorry.
+รบกวนเทส่วนที่เหลือทิ้ง แล้วเก็บขวดด้วยครับ|O|polite, firm|Please pour out the rest of it, and take the bottle with you.
+เสียดายจัง… ได้{k}|C|disappointed, resigned|What a waste. Okay, fine.
+ขอเครื่องนั้นด้วยครับ ผมต้องยึดไว้เป็นของกลาง|O|firm, professional|I need you to hand me that vape. I have to take it as evidence.
+โห… ก็ได้{k}|C|disappointed, resigned|Oh, man. Alright, fine.
+ขอกระป๋องสีด้วยครับ|O|firm, professional|Hand me the spray can, please.
+…เอาไป{k}|C|sulky, quiet|Fine. Take it.
+ซองนี้คุณเพิ่งทิ้งต่อหน้าผมเลยนะครับ|O|firm, serious|You dropped this packet right in front of me.
+ไม่เคยเห็น{k} มันอยู่ตรงนั้นก่อนแล้ว|C|nervous, defensive|I've never seen that before. It was already there.
+อีกแล้วเหรอครับ ทาสีใหม่ก็ 4,800 บาท ผมขอแจ้งความเลย|M2|tired, annoyed, talking on the phone|Again? It costs me forty-eight hundred to repaint that wall. I want to press charges.
+ครั้งนี้ผมเตือนไว้ก่อนนะครับ คราวหน้าจะเป็นค่าปรับ|O|polite, firm|I'm letting you off with a warning this time. Next time, it's a fine.
+ขอบคุณ{k} จะไม่ทำอีก|C|relieved, grateful|Thank you. I won't do it again.
+เขาล้วงกระเป๋า{me}{k}! กระเป๋าสตางค์หายไปเลย คนนั้นแหละ{k}|C|upset, urgent|He picked my pocket! My wallet's gone! It was that guy, right there!
+ของคุณอยู่ครบไหมครับ ช่วยตรวจดูด้วย|O|kind, helpful|Is everything still in there? Take a look and check for me, please.
+ขอบคุณมาก{k}! ของอยู่ครบเลย|C|happy, relieved|Thank you so much! It's all here!
+กระเป๋าสตางค์หาย! คนนั้นแหละ!|C|shouting, upset|My wallet's gone! That's the guy!
+เดี๋ยวๆๆ {k}! {me}แวะซื้อของแป๊บเดียวเอง ไม่ถึงห้านาที!|C|rushed, pleading|Wait, wait, wait! I only stopped to grab something! It wasn't even five minutes!
+เข้าใจครับ แต่จุดนี้ห้ามจอดแม้แค่ครู่เดียว ชำระค่าปรับผ่านแอปธนาคารได้ภายใน 7 วันนะครับ|O|polite, patient|I understand, but you can't park here, not even for a minute. You can pay the fine in your banking app within seven days.
+โอเค{k} คราวหน้าจะหาที่จอดดีๆ|C|resigned|Okay. Next time I'll find a proper spot.
+งั้นรอบนี้ผมยกให้ ฉีกทิ้งเลย|O|casual, friendly|Alright, I'll let it go this time. Just tear it up.
+อ่านป้ายไม่ออกหรือไง|O|rude, annoyed|What, you can't read a sign?
+พูดแบบนี้ก็ได้เหรอ… ขอชื่อหน่อย{k}|C|offended, cold|Is that how you talk to people? I want your name.
+ตำรวจจ้องแต่จะจับคนหาเช้ากินค่ำใช่ไหม! โจรเต็มเมืองไม่ไปจับ!|C|angry, loud|So the police just go after working people, huh? This town is full of thieves! Go catch them!
+ผมเข้าใจว่าหงุดหงิดครับ รถที่จอดตรงนี้ทำให้รถดับเพลิงกับคนเดินเท้าลำบาก ถ้าไม่เห็นด้วยโต้แย้งได้ตามช่องทางหลังใบสั่งครับ|O|calm, patient|I understand you're frustrated. Parking here makes it hard for fire trucks, and for people walking. If you disagree, the back of the ticket tells you how to contest it.
+…ก็ได้ จะลองทำเรื่องดู|C|grumbling, calmer|Fine. I'll look into it.
+ถ้าโวยวายอีกผมจะยกรถไปโรงพัก|O|threatening, annoyed|Keep yelling, and I'll have your car towed to the station.
+ขู่กันเหรอ! ถ่ายคลิปไว้แล้วนะ!|C|outraged, loud|Are you threatening me? I got that on video!
+ขอโทษจริงๆ {k} {me}พาแม่มาหาหมอ ท่านเดินไม่ไหว เลยจอดส่งตรงนี้|C|worried, apologetic|I'm really sorry. I'm taking my mom to the doctor. She can't walk very far, so I stopped here to drop her off.
+ผมเปลี่ยนเป็นตักเตือนให้ครับ รบกวนเลื่อนรถไปจอดที่ลานโรงพยาบาลหลังส่งคุณแม่เสร็จนะครับ|O|kind, warm|I'll change this to a warning. Once your mom's inside, please move the car to the hospital lot.
+ขอบคุณมากๆ {k} จะรีบเลื่อนเลย|C|grateful, relieved|Thank you so much. I'll move it right away.
+เข้าใจครับ แต่ใบสั่งออกไปแล้ว โต้แย้งพร้อมใบรับรองแพทย์ได้ครับ|O|polite, patient|I understand, but the ticket's already been issued. You can contest it with a note from the doctor.
+ได้{k}… จะลองดู|C|disappointed, quiet|Okay. I'll give it a try.
+รบกวนลงจากรถ แล้วยืนรอด้านหลังรถนะครับ|O|polite, firm|Please step out of the car, and wait behind it for me.
+ในรถมีของผิดกฎหมายไหมครับ ผมขอค้นรถได้ไหม คุณมีสิทธิ์ปฏิเสธ|O|calm, professional|Is there anything illegal in the car? Would you mind if I searched it? You have the right to say no.
+ได้{k} เชิญเลย ไม่มีอะไร|C|relaxed|Sure, go ahead. There's nothing in there.
+ไม่{k}! ไม่มีเหตุอะไรต้องค้น|C|nervous, defensive|No! You've got no reason to search my car.
+ไม่สะดวก{k} ขอไม่ให้ค้น|C|polite, firm|I'd rather you didn't. I don't consent to a search.
+ขอชื่อและเบอร์ติดต่อไว้ในสำนวนครับ|O|polite, professional|Can I get your name and phone number for the case file?
+ได้{k} ยินดีเป็นพยาน|C|willing, helpful|Sure. I'm happy to be a witness.
+จอดลงไปซื้อของไม่ถึงยี่สิบนาที กลับมากระจกแตก กล้องกับแท็บเล็ตหายไปแล้ว{k}|C|upset, tired|I parked to do some shopping. It wasn't even twenty minutes. I came back, the window was smashed, and my camera and my tablet were gone.
+ผมจะเก็บหลักฐานให้ครบ และแจ้งความคืบหน้าให้ทราบครับ|O|calm, reassuring|I'm going to collect all the evidence, and I'll keep you posted on how it's going.
+พี่เห็นใครอยู่ใกล้รถคันนี้บ้างครับ|O|polite, curious|Did you see anybody near this car?
+เห็นผู้ชายใส่หมวกก้มอยู่ข้างรถ แล้วขี่มอเตอร์ไซค์ออกไป จำท้ายป้ายได้{k}|F|eager, certain|I saw a man in a cap, bent down next to the car. Then he rode off on a motorcycle. I remember the end of the plate.
+ผมขอดูภาพจากกล้องหน้าร้านได้ไหมครับ ใช้ในคดีงัดรถ|O|polite, professional|Could I take a look at the footage from your front camera? It's for a car break-in case.
+ได้เลย{k} เครื่องอยู่ตรงนี้ {me}เองก็กลัวจะโดนเหมือนกัน|C|willing, worried|Go ahead. The machine's right here. I'm scared I'll be next, too.
+ช่วงนี้มีอะไรผิดปกติแถวนี้ไหมครับ|O|calm, curious|Have you noticed anything unusual around here lately?
+มีคนมาเดินวนดูรถช่วงบ่ายแก่ๆ สองสามวันก่อน{k}|C|thoughtful|A couple of days ago, late in the afternoon, there was somebody walking around looking into cars.
+ใครสั่งให้มาทำแบบนี้|O|firm, serious|Who told you to do this?
+ไม่รู้{k} ไม่มีใครสั่ง|M|nervous, evasive|I don't know. Nobody told me anything.
+เล่าเรื่องใบสั่งให้ฟังหน่อยครับ|O|calm, curious|Tell me about these tickets.
+ได้มาหกใบ{k} แต่ละใบอยู่คนละจังหวัด วันนั้น{me}ทำงานอยู่ที่นี่ มีบันทึกเวลาเข้างาน|C|frustrated, tired|I got six of them, and every one's from a different province. I was here at work those days. I've got the time sheets to prove it.
+เคยเห็นใครใช้ทะเบียนเดียวกับคุณไหมครับ|O|calm, curious|Have you ever seen anybody else using your plate number?
+เพื่อนส่งประกาศขายรถมาให้ดู รุ่นเดียวกัน สีเดียวกัน ป้ายเดียวกันเลย{k} มีเบอร์โทรด้วย|C|eager, certain|A friend sent me an ad for a car. Same model, same color, same plate. There's a phone number on it, too.
+ผมจะออกหนังสือยืนยันให้ เพื่อใช้โต้แย้งใบสั่งทั้งหกใบครับ|O|kind, helpful|I'll write you an official letter, so you can contest all six of those tickets.
+โล่งใจมาก{k} ขอบคุณ{k}|C|relieved, grateful|That's such a relief. Thank you.
+คุณโอนเงินค่ารถให้ใคร|O|firm, serious|Who did you send the money for the car to?
+{me}แค่คนขับ{k} โอนเข้าบัญชีที่เขาส่งมาให้ นี่สลิป{k}|M|nervous, cooperative|I'm just the driver. I sent it to the account they gave me. Here's the receipt.
+คุณรู้ไหมว่ารถพวกนี้เป็นรถโจรกรรม|O|firm, serious|Did you know these cars are stolen?
+ไม่รู้จริงๆ{k} เขาจ้างขับเที่ยวละห้าร้อย|M|scared, sincere|I really didn't know. They pay me five hundred a trip to drive them.
+ใครเป็นคนพบกล่องครับ|O|calm, curious|Who found the box?
+ครูพบเองตอนตรวจเวร{k} ยังไม่มีเด็กคนไหนแตะ|F|worried, clear|I found it myself, on my rounds. None of the kids have touched it.
+เห็นคนที่เอามาส่งไหมครับ|O|calm, curious|Did you see who dropped it off?
+เห็นหลายครั้งแล้ว ครูจดวันไว้ด้วย{k} มาวันเดียวกันทุกอาทิตย์|F|certain, serious|Lots of times. I wrote down the dates, too. It's the same day every week.
+ผมเข้าใจความกังวลครับ เราจะดูแลไม่ให้เด็กคนไหนถูกตราหน้า|O|kind, sincere|I understand why you're worried. We'll make sure none of the kids get labeled over this.
+ขอให้จับตัวการให้ได้นะ{k} ไม่ใช่แค่เด็กเดินของ|MOM|angry, pleading|Please, catch the one who's really behind this. Not just the kids running packages for him.
+เคยเห็นคนแปลกหน้าแถวนี้ไหมครับ|O|calm, curious|Have you seen any strangers around here?
+มีผู้ชายยืนใต้ต้นไม้ตอนเลิกเรียน ไม่ได้มารับลูก{k}|MOM|worried, certain|There's a man who stands under that tree when school lets out. He's not there to pick up a kid.
+เจ้าหน้าที่ตำรวจครับ! มีหมายจับและหมายค้น เปิดประตูด้วย|O|shouting, commanding|Police! We have an arrest warrant and a search warrant! Open the door!
+ก็ได้… ของพวกนั้นผมเป็นคนสั่งเอง|M|defeated, quiet|Alright. That stuff was all me. I gave the orders.

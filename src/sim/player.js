@@ -1,6 +1,6 @@
 // The officer you play: on-foot movement, camera rig, driving input, gear in hand
 import * as THREE from 'three/webgpu';
-import { Actor } from './actor.js'; import { clamp, damp, dampAngle, wrapPi, smooth, dist2, rnd } from '../core/util.js'; import { G, emit } from '../core/ctx.js'; import { input } from '../core/input.js'; import { audio } from '../core/audio.js'; import { groundH, CURB, land, nearestLane, lanePos } from '../world/layout.js'; import { easy } from './vehicle.js'; import { post } from '../core/renderer.js'; import { flash } from './carmesh.js'; import { U } from '../world/materials.js';
+import { Actor } from './actor.js'; import { clamp, damp, dampAngle, wrapPi, smooth, dist2, rnd } from '../core/util.js'; import { G, emit } from '../core/ctx.js'; import { input } from '../core/input.js'; import { audio } from '../core/audio.js'; import { groundH, CURB, land, nearestLane, lanePos } from '../world/layout.js'; import { roomBy } from '../world/kerbside.js'; import { easy } from './vehicle.js'; import { post } from '../core/renderer.js'; import { flash } from './carmesh.js'; import { U } from '../world/materials.js';
 export const GEAR = [{ id: 'hands', th: 'มือเปล่า', key: '1' }, { id: 'baton', th: 'กระบอง', key: '2' }, { id: 'spray', th: 'สเปรย์พริกไทย OC', key: '3' }, { id: 'taser', th: 'เทเซอร์', key: '4' }, { id: 'pistol', th: 'ปืนพก', key: '5' }];
 export const LOOKS = [
   { id: 'm0', th: 'ชาย · แบบ 1', def: { body: 'Police_Male_01', mats: { body: { map: 'chars/CBPD_P0_body_color' } }, head: 'Police_Male_06', hide: ['head'] } }, { id: 'm1', th: 'ชาย · แบบ 2', def: { body: 'Police_Male_01', mats: { body: { map: 'chars/CBPD_P1_body_color' } }, head: 'Police_Male_07', hide: ['head'] } },
@@ -40,7 +40,7 @@ export class Player {
   }
   /** easy driving: with the hands off the wheel the car follows the bends of the lane it is in */
   keepLane(c, dt) {
-    if (!easy() || G.set.lane === false || c.v < 6 || c.rev || c.ind || !c.engine) { this.lnK = 0; return 0; } if ((this.lnT = (this.lnT || 0) - dt) <= 0) { this.lnT = .07; this.ln = null; const n = nearestLane(c.x, c.z, c.yaw), L = n?.L; if (L && n.d < 2.4) { const ah = n.s + 5 + c.v * .62; if (ah < L.len + 2) { const p = lanePos(L, Math.min(L.len, ah)), a = wrapPi(Math.atan2(p[0] - c.x, p[1] - c.z) - c.yaw); if (Math.abs(a) < .38 && Math.abs(wrapPi(p[2] - c.yaw)) < .7) this.ln = clamp(a * 2.1, -.5, .5); } } }
+    if (!easy() || G.set.lane === false || c.v < 6 || c.rev || c.ind || !c.engine) { this.lnK = 0; return 0; } if ((this.lnT = (this.lnT || 0) - dt) <= 0) { this.lnT = .07; this.ln = null; const n = nearestLane(c.x, c.z, c.yaw), L = n?.L; if (L && n.d < 2.4) { const ah = n.s + 5 + c.v * .62; if (ah < L.len + 2) { const p = lanePos(L, Math.min(L.len, ah)), q = Math.min(0, roomBy(L, n.s - 3, ah + 6, c.hw) ?? 0) * L.sd; p[0] -= Math.cos(p[2]) * q; p[1] += Math.sin(p[2]) * q; /* room for the cars parked along here */ const a = wrapPi(Math.atan2(p[0] - c.x, p[1] - c.z) - c.yaw); if (Math.abs(a) < .38 && Math.abs(wrapPi(p[2] - c.yaw)) < .7) this.ln = clamp(a * 2.1, -.5, .5); } } }
     this.lnK = damp(this.lnK || 0, this.ln == null ? 0 : 1, 2.2, dt); return (this.ln || 0) * this.lnK;
   }
   /** override: {pos,look,fov} used by conversations and cut-ins */

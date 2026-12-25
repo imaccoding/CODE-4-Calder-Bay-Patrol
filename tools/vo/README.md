@@ -7,10 +7,12 @@ silent, with its Thai subtitle still shown, until these steps are run again.
 2. Set up Python 3.12 with PyTorch (CUDA), `voxcpm`, `transformers`, `librosa`, `soundfile`, `resemblyzer`, and download
    `openbmb/VoxCPM2` and `openai/whisper-large-v3-turbo` into one Hugging Face folder (`VO_MODELS`).
 3. Convert `refs/*.flac` to wav in `<out>/refs`, so everybody keeps the voice they have now.
-4. `python jobs.py lines.json <project folder> jobs.json base.json`. Use the `lines.json` in this folder: `lines.txt`
+4. `python jobs.py lines.json <project folder> jobs.json base.json <project folder>/public/assets/vo/vo.json` lists only
+   what has no clip yet. Leave out the last argument to list everything. Use the `lines.json` in this folder: `lines.txt`
    refers to its numbering.
-5. `python gen.py jobs.json <out> all`. Remove jobs from `jobs.json` that already have a clip.
-6. `python build.py <out> base.json ../../public/assets/vo` rebuilds the whole folder from `<out>`. For a few new lines,
-   use a separate target folder, then copy the new clips and add their entries to `vo.json`.
+5. `python gen.py jobs.json <out> all`. On Windows set `PYTHONUTF8=1`.
+6. `python build.py <out> base.json ../../public/assets/vo add` puts the new clips in and keeps the rest. New radio
+   phrases go into a further file (`rad_<voice>_1.ogg`). Without `add` the whole folder is rebuilt from `<out>`, and every
+   clip that is not in `<out>` is deleted.
 
 Never insert words into the middle of the word lists in `jobs.py`: the numbered groups would shift.
