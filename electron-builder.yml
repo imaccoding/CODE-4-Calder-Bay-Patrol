@@ -1,0 +1,22 @@
+# Windows installer and update files, made by "npm run dist" into release/
+appId: io.github.imaccoding.code4
+productName: CODE 4
+copyright: CODE 4
+directories: { output: release, buildResources: desktop }
+# the game is bundled into dist/, so three.js itself does not have to come along
+files: ['desktop/*.js', 'desktop/*.cjs', 'desktop/icon.ico', 'dist/**', 'CREDITS.md', '!node_modules/three/**']
+asar: true
+electronLanguages: [en-US, th]
+win: { target: [{ target: nsis, arch: [x64] }], icon: desktop/icon.ico }
+nsis:
+  # one click, for this Windows account only: no administrator rights, now or at an update
+  oneClick: true
+  perMachine: false
+  # no version in the name: the download link in the README always gives the newest one
+  artifactName: CODE-4-Setup.${ext}
+  shortcutName: CODE 4
+  createDesktopShortcut: true
+  uninstallDisplayName: CODE 4 — Thailand Patrol
+  deleteAppDataOnUninstall: false
+  include: desktop/installer.nsh
+publish: { provider: github, owner: imaccoding, repo: CODE-4-Calder-Bay-Patrol, releaseType: release }
