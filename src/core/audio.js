@@ -80,7 +80,8 @@ export const audio = {
   /** bass of a house party through the walls */
   thump(x, z) { this.tone({ f: 78, f2: 44, d: .2, v: .42, x, z }); this.burst({ f: 150, type: 'lowpass', d: .1, v: .16, x, z }); if ((this.thK = (this.thK || 0) + 1) % 2) this.burst({ f: 2600, q: .6, d: .04, v: .02, x, z, when: .26 }); this.near('crowd', x, z, .16, 1.2); },
   /** shop burglar alarm: a two-tone piezo siren on the wall */
-  whistle(x, z) { for (const [w, d] of [[0, .16], [.24, .42]]) { this.tone({ f: 2950, f2: 3080, type: 'triangle', a: .012, d, v: .11, x, z, when: w }); this.tone({ f: 3120, f2: 2990, type: 'sine', a: .012, d, v: .08, x, z, when: w }); this.burst({ f: 3100, q: 9, d, v: .05, x, z, when: w }); } },
+  /** k: 'stop' one long blast, 'go' two short ones (s.25); without it a call for attention */
+  whistle(x, z, k) { for (const [w, d] of k === 'stop' ? [[0, .95]] : k === 'go' ? [[0, .17], [.27, .17]] : [[0, .16], [.24, .42]]) { this.tone({ f: 2950, f2: 3080, type: 'triangle', a: .012, d, v: .11, x, z, when: w }); this.tone({ f: 3120, f2: 2990, type: 'sine', a: .012, d, v: .08, x, z, when: w }); this.burst({ f: 3100, q: 9, d, v: .05, x, z, when: w }); } },
   alarm(x, z) { for (const [a, b, w] of [[940, 1320, 0], [1320, 900, .34]]) this.tone({ f: a, f2: b, type: 'square', a: .01, d: .3, v: .1, x, z, when: w, lp: 5200 }); },
   /** keep a looping sound alive at a place; it fades by itself when no longer asked for */
   near(n, x, z, v = 1, hold = .3, ref = 9) { if (!ac) return; const k = n + (x | 0) + ',' + (z | 0), s = this.spots[k] ||= (() => { const p = pan(0, cab), f = filt('lowpass', 8000, .4, p); return { p, f, l: new Loop(n, f) }; })(); s.x = x; s.z = z; s.v = v; s.ref = ref; s.till = G.t + hold; },

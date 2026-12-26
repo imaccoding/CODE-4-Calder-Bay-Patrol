@@ -84,11 +84,11 @@ export const street = {
   update(dt) {
     if (!dt || !G.world) return; const P = G.player, on = G.onDuty && G.place === 'world' && G.shift?.phase === 'patrol';
     for (const o of [...this.list]) {
-      const a = o.a; o.t += dt; if (o.S) { if (o.S.done) this.end(o); else if (o.S.v.fin && !dlg.open && !G.input.ui && !G.busy) { const S = o.S, c = S.v.fin; S.v.fin = null; if (G.cad.active === S) G.cad.finish(c); } continue; } if (a.dead || o.over || !on || o.t > o.life || dist2(a.x, a.z, P.x, P.z) > 105 || a.fear > 0) { this.end(o); continue; } o.tick?.(dt);
+      const a = o.a; o.t += dt; if (o.S) { if (o.S.done) this.end(o); else if (o.S.v.fin && !dlg.open && !G.input.ui && !G.busy) { const S = o.S, c = S.v.fin; S.v.fin = null; if (G.cad.active === S) G.cad.finish(c); } continue; } if (a.dead || o.over || !on || G.tp?.cur?.stage === 'run' /* a traffic job has both hands full */ || o.t > o.life || dist2(a.x, a.z, P.x, P.z) > 105 || a.fear > 0) { this.end(o); continue; } o.tick?.(dt);
       if (o.done && !o.seen) { const d = dist2(a.x, a.z, P.x, P.z), c = G.cam.position; if (d < 36 && (!P.car || P.car.v < 11) && G.traffic.inView(a.x, a.z) && !G.world.col.ray(c.x, c.z, a.x, a.z, 1.6, s => !(s.r < .4))) { o.look = (o.look || 0) + dt; if (o.look > .5) this.notice(o); } }
     }
     for (const m of [...this.left]) if (dist2(m.position.x, m.position.z, P.x, P.z) > 160) { this.left.splice(this.left.indexOf(m), 1); lift(m); }
-    if (!on || G.cad.active || G.pur || G.shift.ending || this.busy || G.busy) return; if (!P.car || P.car.v < 9) this.t -= dt; if (this.t > 0 || this.list.length > 1) return; this.t = rnd.range(20, 42) * (G.duty?.street || 1); this.start().catch(e => { console.error('street', e); this.busy = 0; });
+    if (!on || G.tp?.cur || G.cad.active || G.pur || G.shift.ending || this.busy || G.busy) return; if (!P.car || P.car.v < 9) this.t -= dt; if (this.t > 0 || this.list.length > 1) return; this.t = rnd.range(20, 42) * (G.duty?.street || 1); this.start().catch(e => { console.error('street', e); this.busy = 0; });
   },
 };
 G.beat = street;
