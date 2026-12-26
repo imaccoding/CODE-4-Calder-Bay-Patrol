@@ -3,9 +3,9 @@
 import * as THREE from 'three/webgpu'; import { release } from './util.js';
 const all = new Set();
 const ORDER = { depth: 0, draw: 1, cast: 2 };
-/** a group of still meshes. kind: 'draw' what is seen, 'depth' drawn first to hide what is behind, 'cast' seen by the sun only */
+/** a group of still meshes. kind: 'draw' what is seen, 'depth' drawn first to hide what is behind, 'cast' seen by the sun only; far: how many metres away it ends */
 export class Still extends THREE.BundleGroup {
-  constructor(kind = 'draw') { super(); this.isStill = true; this.kind = kind; this.o = ORDER[kind]; this.ball = new THREE.Sphere(new THREE.Vector3(), -1); this.matrixAutoUpdate = this.matrixWorldAutoUpdate = false; all.add(this); }
+  constructor(kind = 'draw', far = Infinity) { super(); this.isStill = true; this.kind = kind; this.far = far; this.o = ORDER[kind]; this.ball = new THREE.Sphere(new THREE.Vector3(), -1); this.matrixAutoUpdate = this.matrixWorldAutoUpdate = false; all.add(this); }
   /** call when everything is inside */
   close() { const b = new THREE.Box3(), q = new THREE.Box3(); this.traverse(o => { if (!o.geometry) return; o.frustumCulled = false; o.geometry.boundingBox || o.geometry.computeBoundingBox(); b.union(q.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld)); }); if (!b.isEmpty()) b.getBoundingSphere(this.ball); this.touch(); return this; }
   touch() { this.needsUpdate = true; }
@@ -21,18 +21,50 @@ export const budget = { n: 1e9, shaders: 1e9, async: false, scene: null, pending
 export const settled = async () => { while (budget.pending.size) await Promise.all([...budget.pending]); };
 /** hide what neither the eye nor the sun can use this picture, before the renderer has to look at it */
 const P6 = Array.from({ length: 6 }, () => new Float64Array(4)), vp = new THREE.Matrix4(); let nr = 0;
-export function cullStill(cam, sunFar) {
+export function cullStill(cam, sunFar, reach = 1) {
   const e = vp.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse).elements, X = cam.position.x, Y = cam.position.y, Z = cam.position.z; for (let i = 0; i < 6; i++) { const k = i >> 1, s = i & 1 ? -1 : 1, p = P6[i]; for (let j = 0; j < 4; j++) p[j] = i === 4 ? e[j * 4 + 2] : e[j * 4 + 3] + s * e[j * 4 + k]; const l = Math.hypot(p[0], p[1], p[2]) || 1; for (let j = 0; j < 4; j++) p[j] /= l; } nr = 5; /* the far plane never cuts: distance is handled by the streaming */
-  for (const g of all) { const b = g.ball, c = b.center, r = b.radius; if (r < 0) { g.visible = false; continue; } if (g.kind === 'cast') { g.visible = Math.hypot(c.x - X, c.z - Z) - r < sunFar; continue; } let v = true; for (let i = 0; i < nr; i++) { const p = P6[i]; if (p[0] * c.x + p[1] * c.y + p[2] * c.z + p[3] < -r) { v = false; break; } } g.visible = v; }
+  for (const g of all) { const b = g.ball, c = b.center, r = b.radius; if (r < 0) { g.visible = false; continue; } if (g.kind === 'cast') { g.visible = Math.hypot(c.x - X, c.z - Z) - r < Math.min(sunFar, g.far); continue; } let v = g.far === Infinity || Math.hypot(c.x - X, c.z - Z) - r < g.far * reach; if (!v) { g.visible = false; continue; } for (let i = 0; i < nr; i++) { const p = P6[i]; if (p[0] * c.x + p[1] * c.y + p[2] * c.z + p[3] < -r) { v = false; break; } } g.visible = v; }
+}
+/* A shader nobody uses at the moment (the last person with hair of that kind went round the corner) is normally thrown away, and writing it again stops the picture for 20 to 40 ms. Here it waits in a list; only the longest unused of a long list goes */
+function keepShaders(r) {
+  const N = r._nodes.nodeBuilderCache, P = r._pipelines, drop = N.delete.bind(N), pipe = P._releasePipeline.bind(P), prog = P._releaseProgram.bind(P);
+  const list = (max, used, gone) => { const L = new Map(); return (k, v) => { L.delete(k); L.set(k, v); if (L.size > max) for (const [a, b] of L) { L.delete(a); if (!used(a, b)) gone(a, b); if (L.size <= max) break; } }; };
+  const idleN = list(240, (k, s) => N.get(k) !== s || s.usedTimes > 0, k => drop(k)); N.delete = k => { const s = N.get(k); if (s) idleN(k, s); return !!s; };
+  const idleP = list(360, p => p.usedTimes > 0, p => { if (P.caches.get(p.cacheKey) === p) pipe(p); }); P._releasePipeline = p => idleP(p, 1);
+  const idleS = list(480, s => s.usedTimes > 0, s => { if (P.programs[s.stage].get(s.code) === s) prog(s); }); P._releaseProgram = s => idleS(s, 1);
+}
+/* The scene tree is gone through once a picture: matrices are brought up to date, and what can be drawn goes into a plain list. three.js goes through the whole tree, bones and hidden people included, for the eye, for the depth and for every sun map */
+const flat = { on: false, n: 0, L: [] }, native = THREE.Object3D.prototype.updateMatrixWorld, ball = new THREE.Sphere();
+const take = (o, order) => { const q = flat.L[flat.n] ||= { o: null, order: 0, kind: 0, x: 0, y: 0, z: 0, r: 0, cx: 0, cy: 0, cz: 0 }; flat.n++; q.o = o; q.order = order; q.kind = o.isBundleGroup ? 1 : o.isLight ? 2 : 0; if (q.kind) return; const g = o.geometry; if (g.boundingSphere === null) g.computeBoundingSphere(); const c = ball.center.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld); q.cx = c.x; q.cy = c.y; q.cz = c.z; if (!o.frustumCulled) { q.r = Infinity; return; } let s = g.boundingSphere; if (o.boundingSphere !== undefined) { if (o.boundingSphere === null) o.computeBoundingSphere(); s = o.boundingSphere; } ball.copy(s).applyMatrix4(o.matrixWorld); q.x = c.x; q.y = c.y; q.z = c.z; q.r = ball.radius; };
+function sweep(o, force, order, done, cam) {
+  if (!o.visible) { /* found again by itself when it is shown: only what is not worked out afresh each time must not miss a move */ if (!done && !o.matrixAutoUpdate && (force || o.matrixWorldNeedsUpdate)) o.updateMatrixWorld(force); return; }
+  if (!done) { if (o.isStill) { /* put in its place when it was closed */ } else if (o.updateMatrixWorld !== native && !o.isSkinnedMesh) { o.updateMatrixWorld(force); done = true; } else { if (o.matrixAutoUpdate) o.updateMatrix(); if (o.matrixWorldNeedsUpdate || force) { if (o.matrixWorldAutoUpdate || !o.parent) { if (o.parent) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix); else o.matrixWorld.copy(o.matrix); } o.matrixWorldNeedsUpdate = false; force = true; } if (o.isSkinnedMesh) o.bindMode === THREE.AttachedBindMode ? o.bindMatrixInverse.copy(o.matrixWorld).invert() : o.bindMatrixInverse.copy(o.bindMatrix).invert(); } }
+  if (o.isGroup) order = o.renderOrder; if (o.isBundleGroup) { take(o, order); return; } if (o.isMesh || o.isLight || o.isLine || o.isPoints) take(o, order); else if (o.isLOD && o.autoUpdate) o.update(cam);
+  const C = o.children; for (let i = 0, l = C.length; i < l; i++) sweep(C[i], force, order, done, cam);
+}
+/** draw one picture with f, going through the scene only once */
+export function picture(scene, cam, f) { flat.n = 0; flat.scene = scene; sweep(scene, false, 0, false, cam); flat.on = true; try { return f(); } finally { flat.on = false; for (let i = flat.n; i < flat.L.length && flat.L[i].o; i++) flat.L[i].o = null; } }
+const meets = (P, b) => { const c = b.center; if (b.radius < 0) return false; for (let k = 0; k < 6; k++) { const p = P[k], a = p.normal; if (a.x * c.x + a.y * c.y + a.z * c.z + p.constant < -b.radius) return false; } return true; };
+function flatten(r) {
+  const D = r.drawingPipeline, slow = D.project;
+  D.project = function (o, cam, order, L, clip) {
+    if (!flat.on || o !== flat.scene) return slow.call(this, o, cam, order, L, clip); const P = this._frustum.planes, sun = cam.layers.isEnabled(2), M = this._projScreenMatrix.elements;
+    for (let i = 0; i < flat.n; i++) {
+      const q = flat.L[i], m = q.o; if (q.kind === 1) { if (m.isStill && (sun !== (m.kind === 'cast') || !meets(P, m.ball))) { stats.culled++; continue; } slow.call(this, m, cam, q.order, L, clip); continue; } if (!m.layers.test(cam.layers)) continue; if (q.kind === 2) { L.pushLight(m); continue; } if (sun && !m.castShadow) continue;
+      if (q.r !== Infinity) { let out = false; for (let k = 0; k < 6; k++) { const p = P[k], a = p.normal; if (a.x * q.x + a.y * q.y + a.z * q.z + p.constant < -q.r) { out = true; break; } } if (out) continue; }
+      const z = M[2] * q.cx + M[6] * q.cy + M[10] * q.cz + M[14], g = m.geometry, A = m.material; if (Array.isArray(A)) { for (const s of g.groups) { const a = A[s.materialIndex]; if (a?.visible) this.pushRenderItem(L, m, g, a, q.order, z, s, clip); } } else if (A.visible) this.pushRenderItem(L, m, g, A, q.order, z, null, clip);
+    }
+  };
 }
 export function installStill(r) {
+  flatten(r); keepShaders(r);
   const fr = new THREE.Frustum(), pv = new THREE.Matrix4(), fresh = new WeakMap(), nodes = r._nodes, binds = r._bindings, back = r.backend, slow = r._renderBundle; let left = 0, frame = -1, late = false; const NF = nodes.nodeFrame;
   /* objects outside a bundle that seldom change carry a number in .steady: while it stays the same only the shared values are kept fresh, once per shader and pass */
   const look = nodes.needsRefresh.bind(nodes), had = new WeakMap(); nodes.needsRefresh = o => { const v = o.object.steady; if (v === undefined) return look(o); const s = o.getNodeBuilderState(), id = NF.renderId, k = v; if (had.get(o) !== k) { look(o); had.set(o, k); fresh.set(s, id); return 2; } if (fresh.get(s) === id) return 0; fresh.set(s, id); return 1; };
   r._renderBundle = function (B, scene, lights) {
     const g = B.bundleGroup; if (!g.isStill) return slow.call(this, B, scene, lights); const pass = NF.renderId, old = late, ctx = this._currentRenderContext, rb = this._bundles.get(g, B.camera, ctx), d = back.get(rb);
     if (!old && this._bundleNeedsUpdate(g, d)) { stats.recorded++; slow.call(this, B, scene, lights); d.seen = g.version; const m = new Map(); for (const o of d.renderObjects) { const s = o.getNodeBuilderState(); if (!m.has(s)) m.set(s, o); } d.reps = [...m]; for (const [s] of d.reps) fresh.set(s, pass); return; }
-    for (const [s, o] of d.reps) { if (fresh.get(s) === pass) continue; fresh.set(s, pass); nodes.updateBefore(o); nodes.updateForRender(o); binds.updateSharedForRender(o); nodes.updateAfter(o); }
+    for (const [s, o] of d.reps) { if (fresh.get(s) === pass) continue; fresh.set(s, pass); o.camera = B.camera; /* all sun maps share these objects: without this the near one is drawn as the far one sees it */ nodes.updateBefore(o); nodes.updateForRender(o); binds.updateSharedForRender(o); nodes.updateAfter(o); }
     back.addBundle(ctx, rb);
   };
   /* a shader that is new in play: at most one is written per picture, and the graphics driver compiles it on the side; the object appears a moment later instead of stopping the game */

@@ -32,8 +32,10 @@ export const baht = n => (n < 0 ? '−' : '') + Math.abs(Math.round(n)).toLocale
 export const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 /** place names as the maps give them: English -> Thai, plus the status words of the records system. The radio is spoken in English, the screen is Thai. */
 export const TH = new Map(Object.entries({ VALID: 'ใช้ได้', SUSPENDED: 'ถูกพักใช้', EXPIRED: 'หมดอายุ', UNLICENSED: 'ไม่มีใบขับขี่', NONE: 'ไม่มี', STOLEN: 'รถหาย' }));
+/** what else is done to a text on its way to the screen: keys.js puts the player's own keys in */
+export const say = { keys: s => s };
 /** text for the screen: every known place name in it turned into Thai */
-export const thp = s => { if (!s || !/[A-Za-z]{3}/.test(s)) return s; return String(s).replace(/[A-Z][\w.'’()-]*(?: (?:\/ )?[\w.'’()-]+)*/g, run => { const W = run.split(' '), out = []; for (let i = 0; i < W.length;) { let j = W.length, h; for (; j > i; j--) if ((h = TH.get(W.slice(i, j).join(' ')))) break; if (h) { out.push(h); i = j; } else out.push(W[i++]); } return out.join(' '); }); };
+export const thp = s => { s = say.keys(s); if (!s || !/[A-Za-z]{3}/.test(s)) return s; return String(s).replace(/[A-Z][\w.'’()-]*(?: (?:\/ )?[\w.'’()-]+)*/g, run => { const W = run.split(' '), out = []; for (let i = 0; i < W.length;) { let j = W.length, h; for (; j > i; j--) if ((h = TH.get(W.slice(i, j).join(' ')))) break; if (h) { out.push(h); i = j; } else out.push(W[i++]); } return out.join(' '); }); };
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 /** tell the renderer an object is gone for good: shared materials otherwise keep every mesh ever drawn, with its geometry, alive */
 export const release = root => root?.traverse?.(o => { if (o.material) o.dispatchEvent({ type: 'dispose' }); });

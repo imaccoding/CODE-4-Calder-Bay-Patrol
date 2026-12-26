@@ -13,9 +13,17 @@ async function bitmap(url, flip = false) {
   const r = await fetch(url); if (!r.ok) throw new Error('missing ' + url);
   return createImageBitmap(await r.blob(), { imageOrientation: flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
 }
-export function tex(path, { srgb = false, repeat = true, flip = false } = {}) {
-  return once('t:' + path + srgb + flip, () => track((async () => {
-    const t = new THREE.Texture(await bitmap(BASE + path, flip));
+/** a tiling square of value noise, 64 cells wide: one octave, or four stacked. Read from a picture it costs one look-up instead of dozens of sums per pixel */
+function noiseTile(n, oct) {
+  const a = new Float32Array(n * n); let tot = 0, seed = 7; const rnd = () => { seed = seed * 16807 % 2147483647; return seed / 2147483647; };
+  for (let o = 0, k = .5; o < oct; o++, k *= .5) { const c = 64 << o, L = new Float32Array(c * c); for (let i = 0; i < L.length; i++) L[i] = rnd(); tot += k; const X = new Int32Array(n), X1 = new Int32Array(n), F = new Float32Array(n); for (let i = 0; i < n; i++) { const p = i * c / n, f = p % 1; X[i] = p | 0; X1[i] = (X[i] + 1) % c; F[i] = f * f * (3 - 2 * f); } for (let y = 0; y < n; y++) { const r = X[y] * c, r1 = X1[y] * c, v = F[y]; for (let x = 0; x < n; x++) { const i = X[x], j = X1[x], u = F[x], p = L[r + i] + (L[r + j] - L[r + i]) * u, q = L[r1 + i] + (L[r1 + j] - L[r1 + i]) * u; a[y * n + x] += (p + (q - p) * v) * k; } } }
+  return a.map(v => v / tot * 255);
+}
+/** noise: 1 or 4 octaves of noise in the picture's unused fourth channel */
+export function tex(path, { srgb = false, repeat = true, flip = false, noise = 0 } = {}) {
+  return once('t:' + path + srgb + flip + noise, () => track((async () => {
+    let im = await bitmap(BASE + path, flip); if (noise) { const n = im.width, cx = new OffscreenCanvas(n, n).getContext('2d', { willReadFrequently: true }); cx.drawImage(im, 0, 0, n, n); im.close(); const d = new Uint8Array(cx.getImageData(0, 0, n, n).data.buffer), a = noiseTile(n, noise); for (let i = 0; i < a.length; i++) d[i * 4 + 3] = a[i] + .5; im = { data: d, width: n, height: n }; }
+    const t = noise ? new THREE.DataTexture(im.data, im.width, im.height) : new THREE.Texture(im); t.magFilter = THREE.LinearFilter;
     t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
@@ -46,7 +54,7 @@ export const loadChar = name => once('c:' + name, () => track((async () => {
   g.setAttribute('position', new THREE.BufferAttribute(take(Float32Array, 3), 3));
   g.setAttribute('normal', new THREE.BufferAttribute(take(Int8Array, 4), 4, true));
   g.setAttribute('uv', new THREE.BufferAttribute(take(Float32Array, 2), 2));
-  g.setAttribute('skinIndex', new THREE.BufferAttribute(take(Uint8Array, 4), 4));
+  g.setAttribute('skinIndex', new THREE.BufferAttribute(new Uint32Array(take(Uint8Array, 4)), 4)); // the renderer widens bytes when it first draws them, and would then write the shader a second time
   g.setAttribute('skinWeight', new THREE.BufferAttribute(take(Uint8Array, 4), 4, true));
   g.setIndex(new THREE.BufferAttribute(new Uint16Array(b.slice(o, o + h.ni * 2)), 1));
   h.groups.forEach(x => { x.m = x.m.replace('equpiment', 'equipment'); });

@@ -1,5 +1,7 @@
 // Drivable car: slip-angle tyres on a body that moves in the plane, wheel loads and body movement from four sprung wheels, engine and gearbox. What sets one car apart is in cars.js
 import { clamp, damp, lerp, smooth, wrapPi } from '../core/util.js'; import { G } from '../core/ctx.js'; import { groundH, land, regionAt } from '../world/layout.js'; import { obb } from './collision.js'; import { Suspension } from './suspension.js'; import { SPEC, engineOf, gears, turn } from './cars.js'; export { SPEC };
+/** where the driver looks from in vehicles built in code (x left, y up, z ahead) */
+const EYES = { wave: [0, 1.56, .12], scooter: [0, 1.56, .12], sportbike: [0, 1.42, .3], naked: [0, 1.56, .2], cruiser: [0, 1.48, -.1], adventure: [0, 1.7, .16], van: [.4, 1.68, 1.5], kei: [.34, 1.42, .92], tuktuk: [0, 1.46, .4] };
 /** forgiving handling, unless the driver asks for the real thing in the settings */
 export const easy = () => G.set.drive !== 'real';
 export class Vehicle {
@@ -9,8 +11,8 @@ export class Vehicle {
   }
   /** put the running gear under another body (patrol cars are swapped at the station, own cars in the garage) */
   fit(mesh, spec) {
-    this.mesh = mesh; const h = mesh.h, S = this.sp = spec || SPEC[mesh.name] || SPEC.sedan; this.en = engineOf(S); this.gv = gears(S); this.gear = 1; this.rpm = this.engine ? this.en.idle : 0; this.bst = 0; const W = h.wheels?.length ? h.wheels : [[h.size[0] * .4, .28, h.size[2] * .31], [-h.size[0] * .4, .28, h.size[2] * .31], [h.size[0] * .4, .28, -h.size[2] * .31], [-h.size[0] * .4, .28, -h.size[2] * .31]]; const zf = Math.max(...W.map(w => w[2])), zr = Math.min(...W.map(w => w[2])); this.a = zf; this.b = -zr; this.L = zf - zr; this.tw = Math.abs(W[0][0]); this.wr = h.wr; this.len = h.size[2]; this.hl = this.len / 2; this.hw = Math.min(h.size[0] / 2, 1.02); this.I = S.m * (this.len * this.len + 4) / 12 * 1.05; this.name = mesh.name; this.police = /^police/.test(mesh.name);
-    const g = h.geo?.glass; if (g && !g.boundingBox) g.computeBoundingBox(); const b = g?.boundingBox; this.eye = mesh.name === 'police' || !b ? mesh.name === 'tuktuk' ? [0, 1.46, .4] : [.4, 1.4, .18] : [.38, b.max.y - .05, Math.min(b.max.z, zf - .1) - .84]; this.sus.fit(this); if (this.x !== undefined) this.settle(); return this;
+    this.mesh = mesh; const h = mesh.h, S = this.sp = spec || SPEC[mesh.name] || SPEC.sedan; this.en = engineOf(S); this.gv = gears(S); this.gear = 1; this.rpm = this.engine ? this.en.idle : 0; this.bst = 0; const W = h.wheels?.length ? h.wheels : [[h.size[0] * .4, .28, h.size[2] * .31], [-h.size[0] * .4, .28, h.size[2] * .31], [h.size[0] * .4, .28, -h.size[2] * .31], [-h.size[0] * .4, .28, -h.size[2] * .31]]; const zf = Math.max(...W.map(w => w[2])), zr = Math.min(...W.map(w => w[2])); this.a = zf; this.b = -zr; this.L = zf - zr; this.tw = Math.abs(W[0][0]); this.wr = h.wr; this.len = h.size[2]; this.hl = this.len / 2; this.hw = Math.min(h.size[0] / 2, 1.02); this.I = S.m * (this.len * this.len + 4) / 12 * 1.05; this.name = mesh.name; this.bike = !!mesh.bike; this.police = /^police/.test(mesh.name);
+    const g = h.geo?.glass; if (g && !g.boundingBox) g.computeBoundingBox(); const b = g?.boundingBox; this.eye = EYES[mesh.name] || (mesh.name === 'police' || !b ? [.4, 1.4, .18] : [.38, b.max.y - .05, Math.min(b.max.z, zf - .1) - .84]); this.sus.fit(this); if (this.x !== undefined) this.settle(); return this;
   }
   place(x, z, yaw) { Object.assign(this, { x, z, yaw, vx: 0, vz: 0, w: 0, st: 0, spd: 0, v: 0 }); this.ax = this.ay = 0; this.settle(); this.ok = [x, z]; this.sw = 0; this.sync(0, 0); return this; }
   /** stand still on the ground below */
@@ -70,8 +72,10 @@ export class Vehicle {
   struck(h, j, by) { const m = by?.mass || by?.sp?.m || 1500, k = Math.min(9, j * 1.1 * m / (m + this.sp.m)); this.vx -= h.nx * k; this.vz -= h.nz * k; this.sus.kick(-(h.nx * this.s + h.nz * this.c) * k, -(h.nx * this.c - h.nz * this.s) * k, k * .05); this.hitT = 1.2; if (j > 3) this.dmg = clamp(this.dmg + (j - 3) * .006, 0, 1); }
   /** local -> world */
   at(lx, lz) { return [this.x + lx * this.c + lz * this.s, this.z - lx * this.s + lz * this.c]; }
+  /** a motorcycle leans as far as the bend asks for; standing empty it rests on its side stand */
+  tipOver() { const M = this.mesh; return clamp(-Math.atan(this.spd * this.w / 9.81) * 1.05 - (this.v < 2.5 ? this.st * .1 * this.v : 0), -.86, .86) - (M.on ? 0 : .17); }
   sync(dt, camD) {
-    const M = this.mesh, o = M.obj; o.position.set(this.x, this.y, this.z); o.rotation.set((this.gp || 0), this.yaw, (this.gr || 0), 'YXZ'); M.tilt.rotation.set(this.pitch, 0, this.roll); M.tilt.position.y = this.heave; M.wheelsUpdate(this.spd * dt, this.st, this.sus.W, dt); M.setLod(camD); this.bt += dt; const on = this.engine || this.head; const night = G.sky ? (G.sky.lampsOn > .4 || G.sky.weather.rain > .25) : 0; this.bk = this.ind ? (this.bk || 0) + dt * 1.45 : 0; const blink = this.ind && this.bk % 1 < .52 ? 1 : 0; this.lampOn = blink;
+    const M = this.mesh, o = M.obj; o.position.set(this.x, this.y, this.z); o.rotation.set((this.gp || 0), this.yaw, (this.gr || 0), 'YXZ'); M.tilt.rotation.set(this.pitch, 0, this.roll); M.tilt.position.y = this.heave; M.wheelsUpdate(this.spd * dt, this.st, this.sus.W, dt, this.bike ? this.tipOver() : 0); M.setLod(camD); this.bt += dt; const on = this.engine || this.head; const night = G.sky ? (G.sky.lampsOn > .4 || G.sky.weather.rain > .25) : 0; this.bk = this.ind ? (this.bk || 0) + dt * 1.45 : 0; const blink = this.ind && this.bk % 1 < .52 ? 1 : 0; this.lampOn = blink;
     M.u.lights.set(on && (this.head === 1 || (this.head === 0 && night)) ? 1 : this.head === 2 ? 1.5 : 0, on && night ? 1 : 0, this.bl = damp(this.bl || 0, this.brake > .05 ? 1 : 0, 22, dt), this.rev && this.engine ? 1 : 0); M.u.ind.set(this.ind & 1 ? blink : 0, this.ind & 2 ? blink : 0, this.bt, this.beacon ? 1 : 0);
   }
 }

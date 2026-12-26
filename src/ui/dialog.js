@@ -4,8 +4,8 @@ const TABS = [['talk', 'สนทนา'], ['check', 'ตรวจสอบ'], [
 /** the menu itself. rows: { t text, s second line, r right side, n number, c classes }; go(i) is called for the chosen row */
 const menu = (id, go) => ({
   el: root.appendChild(Object.assign(el('div', 'mnu'), { id })), at: 0,
-  paint({ title, sub = '', head = '', tabs = '', lead = '', rows, keys }) {
-    this.n = rows.length; this.at = clamp(this.at, 0, Math.max(0, this.n - 1)); const y = this.el.querySelector('.ml')?.scrollTop || 0; this.el.innerHTML = `<header><h3>${esc(title)}</h3>${head}</header><div class="mt">${tabs || `<b>${esc(sub)}</b>`}<span class="ct"></span></div>${lead ? `<p class="mp">${esc(lead)}</p>` : ''}<div class="ml">${rows.map((r, i) => `<button data-i="${i}" class="mi ${r.c || ''}"><span class="n">${r.n ?? ''}</span><span class="t">${esc(r.t)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</span>${r.r ? `<span class="r">${esc(r.r)}</span>` : ''}</button>`).join('')}</div><footer>${keys}</footer>`;
+  paint({ title, sub = '', head = '', tabs = '', lead = '', list = [], rows, keys }) {
+    this.n = rows.length; this.at = clamp(this.at, 0, Math.max(0, this.n - 1)); const y = this.el.querySelector('.ml')?.scrollTop || 0; this.el.innerHTML = `<header><h3>${esc(title)}</h3>${head}</header><div class="mt">${tabs || `<b>${esc(sub)}</b>`}<span class="ct"></span></div>${lead ? `<p class="mp">${esc(lead)}${list.map(([c, t]) => `<span class="cd ${c}">${esc(t)}</span>`).join('')}</p>` : ''}<div class="ml">${rows.map((r, i) => `<button data-i="${i}" class="mi ${r.c || ''}"><span class="n">${r.n ?? ''}</span><span class="t">${esc(r.t)}${r.s ? `<small>${esc(r.s)}</small>` : ''}</span>${r.r ? `<span class="r">${esc(r.r)}</span>` : ''}</button>`).join('')}</div><footer>${keys}</footer>`;
     this.b = [...this.el.querySelectorAll('.mi')]; this.b.forEach((b, i) => { b.onclick = () => { this.at = i; go(i); }; b.onmousemove = () => { if (this.at !== i) this.move(i, 1); }; }); this.el.querySelector('.ml').scrollTop = y; this.el.classList.toggle('tall', this.el.offsetHeight > innerHeight * .5); this.move(this.at, 1);
   },
   move(i, quiet) { if (!this.n) return; this.at = (i + this.n) % this.n; this.b.forEach((b, k) => b.classList.toggle('sel', k === this.at)); this.el.querySelector('.ct').textContent = `${this.at + 1} / ${this.n}`; if (!quiet) { this.b[this.at].scrollIntoView({ block: 'nearest' }); audio.ui('tick'); } },
@@ -32,13 +32,13 @@ export const radioMenu = {
   choose(i) { const o = this.L[i]; if (!o) return; audio.ui('tick'); if (o.sub) { this.sub = this.title; this.title = o.th; this.get = o.sub; this.m.at = 0; return this.paint(); } this.end(); o.fn(); }, end() { if (!this.open) return; this.open = false; this.m.off(); input.close(); },
   key(c) { if (!this.open) return false; if (c === 'Escape' || c === 'KeyR') this.end(); else if (/^(Digit|Numpad)[0-9]$/.test(c)) this.choose((+c.slice(-1) + 9) % 10); else this.m.key(c); return true; },
 };
-on('key', c => { dlg.key(c) || radioMenu.key(c) || (c === 'KeyR' && !input.ui && !G.busy && (G.onDuty ? G.cad.open() : G.free?.phone())); });
+on('key', c => { dlg.key(c) || radioMenu.key(c) || (c === 'KeyR' && !input.ui && !G.busy && (G.onDuty ? G.cad.open() : G.phone.toggle())); });
 /** modal single- or multi-choice list; resolves to id, array of ids, or null */
 export function pick(title, items, o = {}) {
   return new Promise(res => {
     input.open(); const sel = new Set(o.sel || []), N = items.length; const done = v => { removeEventListener('keydown', kd, true); m.off(); input.close(); res(v); };
     const go = i => { if (i >= N) return done(o.multi && i === N ? [...sel] : null); const t = items[i]; audio.ui('tick'); if (!o.multi) return done(t.id); sel.has(t.id) ? sel.delete(t.id) : sel.add(t.id); paint(); };
-    const m = menu('pk', go), paint = () => m.paint({ title, sub: o.multi ? `เลือกแล้ว ${sel.size} ข้อ` : 'เลือกหนึ่งข้อ', lead: o.lead, rows: [...items.map((t, i) => ({ n: i < 9 ? i + 1 : '', t: t.t, s: t.s, c: o.multi ? 'ck ' + (sel.has(t.id) ? 'on' : '') : '' })), ...(o.multi ? [{ t: 'ยืนยัน', c: 'end ok' }] : []), ...(o.noCancel ? [] : [{ t: 'ยกเลิก', c: 'end' }])], keys: kb('↑↓', 'เลือก') + kb('Enter', o.multi ? 'ติ๊ก / ยืนยัน' : 'ตกลง') + (o.noCancel ? '' : kb('Esc', 'ยกเลิก')) });
+    const m = menu('pk', go), paint = () => m.paint({ title, sub: o.multi ? `เลือกแล้ว ${sel.size} ข้อ` : 'เลือกหนึ่งข้อ', lead: o.lead, list: o.list, rows: [...items.map((t, i) => ({ n: i < 9 ? i + 1 : '', t: t.t, s: t.s, c: o.multi ? 'ck ' + (sel.has(t.id) ? 'on' : '') : '' })), ...(o.multi ? [{ t: 'ยืนยัน', c: 'end ok' }] : []), ...(o.noCancel ? [] : [{ t: 'ยกเลิก', c: 'end' }])], keys: kb('↑↓', 'เลือก') + kb('Enter', o.multi ? 'ติ๊ก / ยืนยัน' : 'ตกลง') + (o.noCancel ? '' : kb('Esc', 'ยกเลิก')) });
     const kd = k => { const c = k.code, d = /^(Digit|Numpad)([1-9])$/.exec(c); if (c === 'Escape') { if (!o.noCancel) done(null); } else if (d) { if (items[+d[2] - 1]) { m.at = +d[2] - 1; go(m.at); } } else if (!m.key(c)) return; k.stopPropagation(); k.preventDefault(); };
     addEventListener('keydown', kd, true); paint(); G.auto?.(title, items, o, done);
   });
