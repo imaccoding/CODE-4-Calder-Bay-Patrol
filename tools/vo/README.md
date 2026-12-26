@@ -1,7 +1,18 @@
 # Adding or changing a spoken line
 
 The finished clips are in `public/assets/vo`. The models that made them are not kept (about 7 GB), so a new line stays
-silent, with its Thai subtitle still shown, until these steps are run again.
+silent, with its Thai subtitle still shown, until it is spoken.
+
+## On GitHub
+
+1. Add the line to `extra.txt`: `Thai text exactly as in the game|speaker|style|English`. A line with a changing name or
+   number goes into `patterns.txt`, a radio phrase into `radio.txt`.
+2. Push the change on a branch named `voices-...`, or start the workflow "voices" by hand. Ten machines speak what has no
+   clip yet, listen to it with Whisper and try again where the words are wrong; the last job puts the clips together.
+3. Download the artifact `voices` and copy its `public/assets/vo` over the one in the project. `log.jsonl` has the score of
+   every clip: listen to the low ones.
+
+## On a computer with a graphics card
 
 1. Add the line to `extra.txt`: `Thai text exactly as in the game|speaker|style|English`.
 2. Set up Python 3.12 with PyTorch (CUDA), `voxcpm`, `transformers`, `librosa`, `soundfile`, `resemblyzer`, and download

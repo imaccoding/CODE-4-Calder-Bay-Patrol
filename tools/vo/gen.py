@@ -1,20 +1,28 @@
-"""Speaks every job with VoxCPM2 (Apache-2.0) and checks each clip with Whisper. python gen.py <jobs.json> <out dir> [refs|all]  (resumable)"""
+"""Speaks every job with VoxCPM2 (Apache-2.0) and checks each clip with Whisper. python gen.py <jobs.json> <out dir> [refs|all]  (resumable)
+Without a graphics card it runs on the processor, slowly and with a smaller Whisper. VO_SHARD=2/8 does the third of eight equal parts, so that several machines can share the work."""
 import os,sys,json,time,glob,re,difflib,random
 W=os.environ.get('VO_MODELS','hf'); os.environ['HF_HOME']=os.path.abspath(W); os.environ['HF_HUB_OFFLINE']='1'
 import warnings; warnings.filterwarnings('ignore')
 import numpy as np,torch,soundfile as sf,librosa
 H=os.path.dirname(os.path.abspath(__file__)); jobs=json.load(open(sys.argv[1],encoding='utf8')); OUT=sys.argv[2]; mode=sys.argv[3] if len(sys.argv)>3 else 'all'
+if os.environ.get('VO_SHARD'):
+    a,b=map(int,os.environ['VO_SHARD'].split('/')); jobs.sort(key=lambda j:(j['v'],'split' in j,len(j['text']))); T=sum(len(j['text'])+25 for j in jobs); at=0; mine=[]
+    for j in jobs:
+        if int(at*b/T)==a: mine.append(j)
+        at+=len(j['text'])+25
+    jobs=mine
 sys.path.insert(0,H)
-from voxcpm import VoxCPM; from batch import Batch; from spk import Spk,pitch; from itertools import groupby
+from voxcpm import VoxCPM; from batch import Batch,DEV; from spk import Spk,pitch; from itertools import groupby
 m=VoxCPM.from_pretrained(glob.glob(f'{W}/hub/models--openbmb--VoxCPM2/snapshots/*')[0],load_denoiser=False,optimize=False); SR=m.tts_model.sample_rate; G=Batch(m)
 from transformers import WhisperProcessor,WhisperForConditionalGeneration
-wp=glob.glob(f'{W}/hub/models--openai--whisper-large-v3-turbo/snapshots/*')[0]; P=WhisperProcessor.from_pretrained(wp); A=WhisperForConditionalGeneration.from_pretrained(wp,dtype=torch.float16).to('cuda').eval()
+GPU=DEV=='cuda'; WT=torch.float16 if GPU else torch.float32; LANG=dict(language='en',task='transcribe') if GPU else {}
+wp=glob.glob(f"{W}/hub/models--openai--whisper-{'large-v3-turbo' if GPU else 'small.en'}/snapshots/*")[0]; P=WhisperProcessor.from_pretrained(wp); A=WhisperForConditionalGeneration.from_pretrained(wp,dtype=WT).to(DEV).eval()
 import logging; logging.disable(logging.WARNING)
 def hear(Y):
     x=[librosa.resample(y,orig_sr=SR,target_sr=16000) for y in Y]; r=[]
     for i in range(0,len(x),16):
-        f=P(x[i:i+16],sampling_rate=16000,return_tensors='pt').input_features.to('cuda',torch.float16)
-        with torch.no_grad(): r+=P.batch_decode(A.generate(f,language='en',task='transcribe',max_new_tokens=160),skip_special_tokens=True)
+        f=P(x[i:i+16],sampling_rate=16000,return_tensors='pt').input_features.to(DEV,WT)
+        with torch.no_grad(): r+=P.batch_decode(A.generate(f,max_new_tokens=160,**LANG),skip_special_tokens=True)
     return r
 one='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(); tens='x x twenty thirty forty fifty sixty seventy eighty ninety'.split()
 def num(n): n=int(n); return one[n] if n<20 else tens[n//10]+(one[n%10] if n%10 else '') if n<100 else ''.join(num(d) for d in str(n))
@@ -48,7 +56,7 @@ for l in open(f'{H}/voices.txt',encoding='utf8'):
 if mode=='refs': sys.exit()
 log=open(f'{OUT}/log.jsonl','a',encoding='utf8'); T=time.time(); n=0; todo=[j for j in jobs if not os.path.exists(f"{OUT}/{j['id']}.wav") and not os.path.exists(f"{OUT}/{j['id']}_0.wav")]; print(len(todo),'to do',flush=True)
 for j in jobs: os.makedirs(os.path.dirname(f"{OUT}/{j['id']}"),exist_ok=True)
-BS=24; S=Spk(); E={v:S(*sf.read(f'{OUT}/refs/{v}.wav')) for v in V}; LOUD=re.compile('shout|yell|scream|cry|sob|panic|excit|laugh|furious|playful|cheer|loud|hyster|shock|begg',re.I)
+BS=24 if GPU else 10; S=Spk(); E={v:S(*sf.read(f'{OUT}/refs/{v}.wav')) for v in V}; LOUD=re.compile('shout|yell|scream|cry|sob|panic|excit|laugh|furious|playful|cheer|loud|hyster|shock|begg',re.I)
 def same(j,y):
     """penalty when a clip drifts away from its own voice"""
     v=V[j['v']]; p=pitch(y,SR); s=float(S(y,SR)@E[j['v']]); wild=bool(LOUD.search(j['style'])); top=v['hi']*(2 if wild else 1.3); w=0

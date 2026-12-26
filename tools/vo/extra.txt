@@ -260,3 +260,187 @@ Priority 1 เปิดไฟ (Q) และไซเรน (G) ชะลอท�
 มีผู้ชายยืนใต้ต้นไม้ตอนเลิกเรียน ไม่ได้มารับลูก{k}|MOM|worried, certain|There's a man who stands under that tree when school lets out. He's not there to pick up a kid.
 เจ้าหน้าที่ตำรวจครับ! มีหมายจับและหมายค้น เปิดประตูด้วย|O|shouting, commanding|Police! We have an arrest warrant and a search warrant! Open the door!
 ก็ได้… ของพวกนั้นผมเป็นคนสั่งเอง|M|defeated, quiet|Alright. That stuff was all me. I gave the orders.
+# ---- 1.8.0: fellow officers, partners, armed suspects, requests to the captain, traffic work. COP: everybody who can be met in uniform, MATE: those who can be a partner, COPS: COP and the captain
+กำลังเดินตรวจแถวร้านทอง เมื่อเช้ามีคนมาด้อม ๆ มอง ๆ|COPS|relaxed, matter-of-fact|I'm walking the gold shops. Somebody was casing the place this morning.
+พักขาแป๊บเดียว เดี๋ยวไปต่ออีกสองซอย|COPS|relaxed, a little tired|Just resting my legs for a second. I've got two more streets to go.
+รอรถยกอยู่ จอดขวางหน้าโรงเรียนเต็มเลย|COPS|mildly annoyed|I'm waiting on a tow truck. They're parked all over the front of the school.
+ดูแลความเรียบร้อยทั่วไป ยังไม่มีเหตุ|COPS|relaxed|Just keeping an eye on things. It's been quiet so far.
+ช่วงนี้พวกวิ่งราวใช้มอเตอร์ไซค์สองคน คนซ้อนลงมือ มองคนซ้อนไว้|COPS|serious, informative|The snatchers are working in pairs on motorbikes these days. The one on the back does the grabbing, so watch the passenger.
+ร้านทองโทรมาว่ามีคนใส่หมวกกันน็อกเดินวน เห็นแล้วเข้าไปทักเลย|COPS|serious, informative|The gold shop called about somebody walking around in a motorcycle helmet. If you see them, go say hello.
+พวกงัดรถชอบลานจอดที่ไฟเสีย ลองเดินดูตอนหัวค่ำ|COPS|informative|The car burglars like parking lots where the lights are out. Try walking through one early in the evening.
+มีแก๊งพกมีดนัดตีกันแถวสะพาน ถ้าเจอให้เรียกกำลังก่อน อย่าเข้าไปคนเดียว|COPS|serious, warning|There's a gang with knives planning a fight down by the bridge. If you find them, call for backup first. Don't go in alone.
+เมาแล้วขับจะเริ่มเยอะหลังสี่ทุ่ม ดูรถที่เบรกโดยไม่มีเหตุ|COPS|informative|The drunk drivers start coming out after ten. Look for cars that brake for no reason.
+คนร้ายที่มีปืนมักเอามือแตะเอวตลอด สังเกตไว้|COPS|serious, informative|People carrying a gun keep touching their waistband. Keep an eye out for that.
+สวัสดีครับ สายตรวจ 14 ใช่ไหมครับ|OTHER|friendly|Hey there. You're unit fourteen, right?
+สวัสดีครับ วันนี้เรียบร้อยดีไหมครับ|OTHER|friendly|Hi. Everything going okay today?
+ว่าไงน้อง กินข้าวเช้ามาหรือยัง|BROOKS|warm, friendly|Hey, kid. Did you eat breakfast yet?
+มาแล้วเหรอ เช็กอุปกรณ์ก่อนนะ อย่าให้ต้องเตือน|BROOKS|warm, gruff|There you are. Check your gear first. Don't make me remind you.
+พี่อยู่มา 22 ปี เรื่องที่จำได้ไม่ใช่ตอนจับโจร แต่เป็นคุณยายที่เอาขนมมาให้เพราะเราช่วยหาแมวเจอ|BROOKS|warm, reflective|Twenty-two years on the job, and what I remember isn't the arrests. It's the old lady who brought us cookies because we found her cat.
+ขับรถให้ถึงก่อน แล้วค่อยเป็นฮีโร่|BROOKS|warm, dry|Get there in one piece first. Then you can be a hero.
+คนส่วนใหญ่ที่เจอเรา เขากำลังเจอวันที่แย่ที่สุดของเดือน พูดดี ๆ ไว้ก่อน|BROOKS|warm, patient|Most people who meet us are having the worst day of their month. Start with a kind word.
+เฮ้ เพื่อน วันนี้ท่าทางฟิตนะ|M3|cheerful, friendly|Hey, buddy. You're looking sharp today.
+สวัสดีครับ ออกแถวไหนมา|M3|friendly|Hey there. Where have you been working?
+ผมชกมา 40 ไฟต์ ชนะ 31 แต่ที่นี่ไม่มีกรรมการห้ามมวย ต้องห้ามเอง|M3|proud, relaxed|I had forty fights and won thirty-one. But out here there's no referee. You have to stop it yourself.
+ถ้าเจอคนเมาตัวใหญ่ เรียกผม อย่าเพิ่งเข้าไปคนเดียว|M3|friendly, serious|If you run into a big drunk guy, call me. Don't go in alone.
+เฮ้ย! ดีใจที่เจอ เมื่อเช้าผมลืมถ่านวิทยุอีกแล้ว|M1|cheerful, sheepish|Hey! Good to see you. I forgot my radio battery again this morning.
+หวัดดี ๆ วันนี้คุณได้เขตไหน|M1|cheerful|Hey, hey. Which beat did you get today?
+เมื่อคืนผมนั่งอ่าน ป.วิ.อ. จนหลับคาโต๊ะ แม่นึกว่าผมเป็นลม|M1|amused, sheepish|I fell asleep at my desk last night reading criminal procedure. My mom thought I'd passed out.
+คุณว่าผู้กองเคยยิ้มไหม ผมมีพนันกับธีรเดชอยู่|M1|playful, quiet|Do you think the captain ever smiles? I've got a bet going with Dawson.
+อ้าว มาแล้ว ๆ คนขยันของสถานี|DAWSON|playful, friendly|Well, well, here comes the hardest worker in the station.
+ว่าไง มีกาแฟติดมือมาไหม|DAWSON|playful, friendly|What's up? Did you bring any coffee?
+เมื่อวานมีคนโทร 191 ถามว่าพิซซ่าร้านไหนอร่อย ผมก็ตอบไปนะ เผื่อช่วยชีวิตได้|DAWSON|amused|Somebody called the emergency line yesterday to ask where to get a good pizza. I told them. You never know, might've saved a life.
+ผมจะลดน้ำหนัก เริ่มพรุ่งนี้ พูดแบบนี้มาสามปีแล้ว|DAWSON|dry, amused|I'm going on a diet. Starting tomorrow. I've been saying that for three years.
+สวัสดีค่ะ ถนนวันนี้แน่นหน่อยนะคะ|F3|friendly|Hi there. The roads are pretty packed today.
+สวัสดีค่ะ ขับรถระวังด้วยนะคะ|F3|friendly, warm|Hi. Drive safe out there, okay?
+ยืนโบกรถชั่วโมงเดียว รู้เลยว่าใครใจร้อน ใครรีบไปรับลูก|F3|amused, reflective|Stand out there directing traffic for an hour, and you can tell who's hot-headed and who's just late picking up their kid.
+หมวกกันน็อกใบละไม่กี่ร้อย ดีกว่าไปบอกข่าวร้ายกับแม่เขาค่ะ|F3|sincere, serious|A helmet costs next to nothing. It beats having to bring bad news to somebody's mother.
+สวัสดีค่ะ คืนนี้เงียบดีนะคะ อย่าเพิ่งพูดดังไป|CHEN|playful, quiet|Hi. Nice and quiet tonight. Just don't say it too loud.
+สวัสดีค่ะ มีอะไรให้ช่วยไหมคะ|CHEN|warm|Hey. Anything I can help with?
+ฟังก่อนสามประโยค แล้วค่อยพูดหนึ่งประโยค ใช้ได้กับทุกบ้านที่ทะเลาะกัน|CHEN|warm, thoughtful|Listen to three sentences before you say one. It works in every family argument there is.
+กะดึกเห็นเมืองอีกแบบหนึ่ง คนเก็บของเก่า พยาบาล คนขับแท็กซี่ พวกเราทั้งนั้น|CHEN|warm, reflective|You see a different city on the night shift. Scrap collectors, nurses, taxi drivers. They're all our people.
+สวัสดี ระวังลื่นนะ เมื่อกี้มีน้ำมันบนถนน|M2|friendly, casual|Hey. Watch your step, there was oil on the road back there.
+หวัดดีน้อง เติมน้ำมันเต็มถังแล้วใช่ไหม|M2|friendly, casual|Hey, kid. You filled up the tank, right?
+สองล้อไปได้ทุกซอย รถเก๋งของคุณติดอยู่ปากซอย ผมจับเสร็จแล้ว|M2|proud, amused|Two wheels can go down any alley. Your car's still stuck at the corner, and I've already made the arrest.
+ผมมีลูกสาวสองคน เลยใส่หมวกทุกครั้ง|M2|sincere|I've got two daughters. So I wear the helmet, every time.
+สวัสดี มีอะไรจะรายงานไหม|MERCER|calm, brisk|Morning. Anything to report?
+ว่ามา|MERCER|calm, brisk|Go ahead.
+ผมอ่านรายงานทุกฉบับ ทุกฉบับนะ|MERCER|dry, serious|I read every single report. Every one of them.
+อ่านรายงานเมื่อคืนอยู่ มีคนสะกดชื่อผู้ต้องหาผิดสามฉบับ|MERCER|dry, unimpressed|Reading last night's reports. Somebody misspelled the suspect's name in three of them.
+คุณคิดว่าไงกับกะนี้|O|casual, friendly|So, what do you think of this shift?
+กำลังทำอะไรอยู่|O|casual, friendly|What are you up to?
+มีข่าวอะไรในพื้นที่บ้าง|O|casual, curious|Heard anything going on in the area?
+เป็นยังไงบ้างช่วงนี้|O|casual, warm|How have you been lately?
+วันนี้ไปคันเดียวกันไหม|O|casual, friendly|Want to ride together today?
+ขับรถอีกคันตามกันไปตรวจ|O|casual, friendly|How about you take a second car and we patrol together?
+กะนี้เป็นคู่หูกันไหม|O|casual, friendly|Want to be partners this shift?
+ขอแลกกะด้วยได้ไหม|O|casual, hopeful|Any chance we could swap shifts?
+มีเรื่องจะขอครับ|O|respectful|Sir, I'd like to ask you for something.
+ตามมาได้เลย|O|casual|Okay, come with me.
+รออยู่ตรงนี้ก่อน|O|calm|Wait here for now.
+แยกกันตรงนี้ ขอบคุณมาก|O|warm|Let's split up here. Thanks a lot.
+คุ้มกันให้ระหว่างตรวจรถ|O|casual, helpful|I'll cover you while you check the car.
+เดินตรวจด้วยกันสักรอบ|O|casual, friendly|Let's walk a round together.
+ช่วยตั้งด่าน 20 นาที|O|casual, helpful|I can help with the checkpoint for twenty minutes.
+ช่วยโบกรถที่แยกนี้|O|casual, helpful|Let me help you direct traffic here.
+ยังไหว สบายมาก ไปต่อกันเลย|MATE|cheerful|I'm good. No problem at all. Let's keep going.
+ถ้าได้กาแฟสักแก้วจะดีมาก|MATE|amused, tired|A cup of coffee would be really nice.
+คุณขับดีขึ้นเยอะนะ ผมไม่ต้องจับที่จับแล้ว|MATE|playful|Your driving's gotten a lot better. I don't have to hang on to the handle anymore.
+ผมอยู่คนละกะครับ ถ้าแลกกะกันได้ค่อยว่ากัน|MATE|friendly, apologetic|I'm on a different shift. If we can swap, we'll talk.
+ติดงานตรงนี้อยู่ครับ เสร็จแล้วค่อยวิทยุเรียก|MATE|friendly, busy|I'm tied up here right now. Call me on the radio when I'm done.
+เรายังไม่ค่อยรู้จักกันเลยนะครับ ไว้โอกาสหน้า|MATE|polite, reserved|We hardly know each other yet. Maybe next time.
+ได้เลยครับ เดี๋ยวฝากรถไว้ก่อน ไปกัน|MATE|cheerful|Sure thing. I'll leave my car here. Let's go.
+วันนี้ไม่สะดวกครับ|MATE|polite, apologetic|Sorry, I can't today.
+จัดไปครับ นำเลย เดี๋ยวขับตาม|MATE|cheerful|You got it. Lead the way, I'll be right behind you.
+ได้เลยครับ เจอกันที่รถนะ|MATE|cheerful|Sure. I'll meet you at the car.
+ได้ครับ ระวังตัวด้วย มีอะไรวิทยุมา|MATE|warm|Okay. Stay safe. Radio me if you need anything.
+คุณสลับกะไว้แล้วนี่ ทีละครั้งก็พอครับ|MATE|friendly|You've already got a swap set up. One at a time.
+เราอยู่กะเดียวกันอยู่แล้วนะครับ|MATE|amused|We're already on the same shift.
+ยังเจ็บอยู่เลยครับ ขอพักก่อน|MATE|tired, apologetic|I'm still hurt. I need to rest first.
+บอกไปแล้วว่าวันนี้ไม่ได้ครับ|MATE|firm, mildly annoyed|I already told you, not today.
+เรายังไม่ค่อยสนิทกัน ขอไม่ดีกว่าครับ|MATE|polite, reserved|We're not that close yet. I'd rather not.
+วันนั้นติดธุระพอดี ขอโทษด้วยครับ|MATE|apologetic|I've got something on that day. Sorry about that.
+คราวก่อนคุณช่วยไว้ คราวนี้ตาฉันบ้าง ได้เลยครับ|MATE|warm|You helped me out last time. Now it's my turn. You got it.
+ได้ครับ เดี๋ยวเข้าแทนให้ แล้วบอกผู้กองให้ด้วย|MATE|friendly|Okay. I'll cover for you, and I'll let the captain know, too.
+รับทราบ รอตรงนี้|MATE|brisk|Copy. I'll wait here.
+โอเค เฝ้าตรงนี้ให้|MATE|brisk|Okay. I'll keep watch here.
+ไปกันเลย|MATE|brisk, cheerful|Let's go.
+ตามอยู่ข้างหลัง|MATE|brisk|I'm right behind you.
+เดี๋ยวผมคุยให้|MATE|calm|I'll talk to them.
+ให้ผมลองคุยดู|MATE|calm|Let me try talking to them.
+ผมเฝ้าคนนี้ให้|MATE|calm, firm|I'll watch this one.
+ไม่ให้ไปไหนแน่|MATE|firm|They're not going anywhere.
+รับทราบ ใส่กุญแจมือให้|MATE|brisk|Copy. I'll put the cuffs on.
+จัดการเอง|MATE|brisk, confident|I've got this.
+ถอยหน่อยครับ ขอพื้นที่เจ้าหน้าที่ทำงาน|MATE|loud, polite, commanding|Step back, please! Give us some room to work!
+ผมไปดูรอบ ๆ ก่อน|MATE|brisk|I'll take a look around.
+เดี๋ยวเดินดูให้|MATE|brisk|I'll go check it out.
+ได้เลย!|MATE|brisk|You got it!
+มาแล้ว ไปกันเลย|MATE|cheerful|I'm here. Let's go.
+ขอโทษที่ให้รอ พร้อมแล้ว|MATE|friendly, slightly out of breath|Sorry to keep you waiting. I'm ready.
+ใจเย็น ๆ ก่อนนะ หายใจลึก ๆ เราอยู่ตรงนี้เพื่อช่วย|MATE|soothing, calm|Take it easy. Deep breaths. We're here to help.
+รอบ ๆ เรียบร้อย ไม่มีใครเพิ่ม|MATE|brisk|It's all clear around here. Nobody else.
+ดูแล้ว ไม่มีของตกหรือคนซ่อน|MATE|brisk|I checked. Nothing dropped, nobody hiding.
+คุณคุยเลย ผมดูข้างหลังให้|MATE|quiet, focused|You do the talking. I'll watch your back.
+ถึงแล้ว ระวังมือเขาด้วย|MATE|quiet, serious|We're here. Watch their hands.
+ผมคุมด้านขวา คุณเข้าไปได้|MATE|quiet, focused|I've got the right side. You can go in.
+มันมีปืน! หาที่กำบัง!|MATE|shouting, urgent|Gun! He's got a gun! Get to cover!
+ระวังมีด! ถอยมา!|MATE|shouting, urgent|Knife! Get back!
+ระวัง! มันถือไม้!|MATE|shouting, urgent|Look out! He's got a bat!
+มันวิ่งแล้ว! ตาม!|MATE|shouting, urgent|He's running! Go, go!
+เฮ้! หยุดนะ!|MATE|shouting, angry|Hey! Stop that!
+เรียบร้อย คุณโอเคไหม|MATE|relieved, out of breath|All done. Are you okay?
+ได้ตัวแล้ว เยี่ยมมาก|MATE|relieved, pleased|Got him. Great work.
+อยู่กับผมนะ หายใจไว้ รถพยาบาลกำลังมา!|O|urgent, reassuring|Stay with me. Keep breathing. The ambulance is on its way!
+ขับเร็วเกินกำหนด 40 กว่า ๆ กำลังออกใบสั่ง|COP|matter-of-fact|He was more than forty over the limit. I'm writing the ticket now.
+ฝ่าไฟแดงเต็ม ๆ ตรวจใบขับขี่อยู่|COP|matter-of-fact|Went straight through a red light. I'm checking the license.
+ภาษีขาดมาปีหนึ่ง กำลังคุยกันอยู่|COP|matter-of-fact|The road tax ran out a year ago. We're talking about it.
+ไม่คาดเข็มขัด เตือนก่อนแล้วค่อยว่ากัน|COP|relaxed|No seat belt. I'll start with a warning, and we'll see.
+เดินตรวจแถวร้านค้า คุยกับเจ้าของร้านไปเรื่อย ๆ|COP|relaxed|Walking past the shops, having a chat with the owners.
+เดินตรวจป้องกันวิ่งราว ช่วงนี้มีบ่อย|COP|matter-of-fact|Foot patrol, to keep the snatchers away. There's been a lot of that lately.
+แจกใบปลิวระวังแก๊งคอลเซ็นเตอร์อยู่|COP|relaxed|I'm handing out flyers about phone scams.
+จับวิ่งราวได้คาหนังคาเขา รอรถมารับตัว|COP|pleased, slightly out of breath|Caught a purse snatcher red-handed. I'm waiting for a car to pick him up.
+ตั้งด่านตรวจแอลกอฮอล์ คืนนี้เป่าไปสามสิบกว่าคนแล้ว|COP|matter-of-fact, a little tired|Sobriety checkpoint. We've tested more than thirty people tonight.
+ตรวจหมวกกันน็อก ใบขับขี่ และภาษีรถ|COP|matter-of-fact|We're checking helmets, licenses and road tax.
+โบกรถชั่วโมงเร่งด่วน ไฟแดงอย่างเดียวเอาไม่อยู่|COP|a little tired|Directing rush hour traffic. The lights can't handle it on their own.
+ตั้งจุดตรวจวัดแอลกอฮอล์|COP|matter-of-fact|We're running a sobriety checkpoint.
+ตั้งจุดกวดขันวินัยจราจร|COP|matter-of-fact|We're running a traffic safety checkpoint.
+หาแม่กุญแจล็อกเกอร์อยู่ ใครเอาไปวะ|COP|mildly annoyed|I'm looking for the padlock to my locker. Who took it?
+เช็กเข็มขัดกับซองปืนก่อนออก|COP|matter-of-fact|Checking my belt and holster before I head out.
+ชงกาแฟแก้วที่สาม อย่าบอกหมอ|COP|playful|Making my third cup of coffee. Don't tell my doctor.
+พิมพ์รายงานค้างให้เสร็จก่อนผู้กองเดินผ่านมา|COP|quiet, hurried|I'm trying to finish these late reports before the captain walks by.
+เอาแฟ้มไปส่งห้องสืบสวน|COP|matter-of-fact|I'm taking a file over to the detectives.
+ขอบใจมาก! ถ้าไม่ได้คุณ มันหลุดแน่|COP|relieved, grateful, out of breath|Thanks a lot! He would've gotten away without you.
+อยู่นิ่ง ๆ จบแล้ว ไปโรงพักกัน|COP|firm, out of breath|Hold still. It's over. We're going to the station.
+หยุด! ตำรวจ! สกัดมันไว้!|COP|shouting, urgent|Stop! Police! Cut him off!
+ขอดูแฟ้มคุณก่อน…|MERCER|calm, thoughtful|Let me take a look at your file.
+กะนั้นคนเต็มแล้ว แต่เหตุผลของคุณจำเป็น|MERCER|calm, understanding|That shift is full, but you've got a good reason.
+กะนั้นคนเต็มแล้ว แต่ผลงานคุณดีจนผมอยากให้|MERCER|calm, approving|That shift is full, but with work like yours, I want you to have it.
+ผมเซ็นให้ ไปทำชื่อเสียงให้ที่นี่ด้วย เก็บของแล้วเดินทางได้เลย|MERCER|calm, warm|I'll sign it. Make us look good over there. Pack your things, you can go any time.
+ยังให้ไม่ได้ตอนนี้|MERCER|calm, firm|I can't give you that right now.
+ผมเข้าใจ แต่คราวนี้ไม่ได้|MERCER|calm, sympathetic|I understand. But not this time.
+อยู่นิ่ง ๆ นะครับ รถพยาบาลกำลังมา เจ็บตรงไหนบ้าง|O|urgent, reassuring|Stay still. The ambulance is on its way. Where are you hurt?
+แขน{k} มันฟัน{me}… เลือดไม่หยุดเลย|C|in pain, breathless|My arm. He cut me. It won't stop bleeding.
+ใครเป็นคนทำครับ|O|calm, serious|Who did this to you?
+คนถือสปาร์ตานั่นแหละ{k} จำหน้าได้|C|in pain, certain|The one with the machete. I know his face.
+มีเรื่องอะไรกันมาก่อนครับ|O|calm, curious|What was this about?
+มันโพสต์ท้า{me}ในเฟซ… {me}ไม่คิดว่ามันจะมาจริง|C|regretful, in pain|He called me out online. I didn't think he'd really show up.
+มันท้าก่อน… ผมก็แค่ไปตามนัด|M|defeated, quiet|He started it. I just showed up.
+ปลอดภัยแล้วครับ มีใครบาดเจ็บไหม|O|calm, reassuring|You're safe now. Is anybody hurt?
+ไม่มี{k} แต่มือยังสั่นอยู่เลย|C|shaken, breathless|No. But my hands are still shaking.
+ช่วยเล่าตั้งแต่ต้นครับ|O|calm, patient|Tell me what happened, from the beginning.
+เขาเอาปืนจ่อ แล้วอีกคนทุบตู้กระจก กวาดทองใส่กระเป๋า ไม่ถึงนาที{k}|C|shaken, scared|One pointed a gun at us, and the other one smashed the glass and swept the gold into a bag. It took less than a minute.
+ผมเป็นหนี้… ไม่ได้ตั้งใจจะยิงใคร|M|defeated, quiet|I owe people money. I never meant to shoot anybody.
+สวัสดีครับ จุดตรวจวัดแอลกอฮอล์ครับ มีกล้องบันทึกภาพอยู่นะครับ ขอความร่วมมือสักครู่|O|friendly, professional|Good evening. This is a sobriety checkpoint. You're being recorded. This will only take a moment.
+สวัสดีครับ จุดกวดขันวินัยจราจรครับ มีกล้องบันทึกภาพอยู่นะครับ ขอตรวจสักครู่|O|friendly, professional|Hello there. This is a traffic safety checkpoint. You're being recorded. I just need a quick look.
+รีบ ๆ หน่อย จะรีบกลับบ้าน|C|impatient, slurred|Make it quick. I want to get home.
+สวัสดี{k} เชิญ{k}|C|friendly|Hi, officer. Go right ahead.
+{k} ดึกแล้วยังทำงานกันอยู่เลย|C|friendly, tired|Sure. You're still working this late, huh?
+{k} ร้อน ๆ แบบนี้ยังทำงานกันอยู่เลย|C|friendly|Sure. You're out here working in this heat, huh?
+ไม่ได้ดื่มเลย{k} เพิ่งบ้วนปากด้วยน้ำยามาเมื่อกี้เอง|C|worried, sincere|I haven't had a drop. I just used some mouthwash a minute ago.
+นิดหน่อย{k} แก้วเดียวเอง|C|nervous, slurred|Just a little. Only one glass.
+ขอดูใบอนุญาตขับขี่ครับ|O|polite, professional|Can I see your driver's license, please?
+เอ่อ… ยังไม่ได้ไปสอบเลย{k}|C|nervous, embarrassed|Um, I haven't taken the test yet.
+ขอให้พูดหรือเป่าใส่เครื่องคัดกรองเบา ๆ ครับ|O|polite, professional|Please talk, or blow gently, into the screening device.
+แกะหลอดใหม่ให้ดูนะครับ สูดลึก ๆ แล้วเป่ายาว ๆ จนเครื่องร้อง|O|clear, professional|I'm opening a new mouthpiece in front of you. Take a deep breath, then blow until it beeps.
+ไม่เป่า! มีสิทธิ์อะไรมาบังคับ|C|angry, slurred|I'm not blowing into that! What gives you the right to make me?
+ครบ 15 นาทีแล้วครับ เป่าอีกครั้งด้วยหลอดใหม่|O|clear, professional|That's fifteen minutes. One more time, please, with a new mouthpiece.
+เมื่อกี้เพิ่งบ้วนปากมาจริง ๆ นะ{k} ขอเป่าใหม่ได้ไหม|C|worried, pleading|I really did just use mouthwash. Can I try again?
+ถ้าไม่ยอมให้ทดสอบโดยไม่มีเหตุอันสมควร กฎหมายให้สันนิษฐานไว้ก่อนว่าขับขณะเมาสุราครับ โทษเท่ากัน|O|calm, firm|If you refuse without a good reason, the law presumes you were driving drunk. The penalty is the same.
+…ก็ได้ เป่าก็เป่า|C|reluctant, grumbling|Fine. I'll do it.
+จะยังไงก็ไม่เป่า!|C|angry, shouting|I don't care! I'm not doing it!
+งั้นพักดื่มน้ำก่อน 15 นาทีนะครับ แล้วค่อยเป่าใหม่ ให้แน่ใจว่าไม่ใช่แอลกอฮอล์ในปาก|O|kind, professional|Have some water and rest for fifteen minutes, and then we'll test again. That way we know it's not just alcohol in your mouth.
+เรียบร้อยครับ ขอบคุณที่ให้ความร่วมมือ เดินทางปลอดภัยครับ|O|friendly|You're all set. Thanks for your cooperation. Drive safe.
+ครั้งนี้ตักเตือนก่อนนะครับ รบกวนแก้ไขให้เรียบร้อย เพื่อความปลอดภัยของตัวเอง|O|kind, firm|I'm giving you a warning this time. Please get it fixed, for your own safety.
+ได้{k} จะรีบจัดการ|C|relieved|Okay. I'll take care of it right away.
+ผมออกใบสั่งให้นะครับ ชำระผ่านแอปธนาคารหรือที่สถานีได้ภายใน 7 วัน โต้แย้งได้ตามช่องทางหลังใบสั่งครับ|O|polite, professional|I'm writing you a ticket. You can pay with your bank app or at the station within seven days. How to contest it is on the back.
+ผลตรวจเกินกฎหมายกำหนด ผมขอแจ้งข้อกล่าวหาขับรถขณะเมาสุรา มีสิทธิให้การหรือไม่ให้การก็ได้ และพบทนายได้ครับ|O|serious, professional|You're over the legal limit. I'm charging you with driving under the influence. You have the right to remain silent, and the right to a lawyer.
+ข้ามได้แล้วครับ เดินติดกันนะเด็ก ๆ|O|cheerful, clear, kind|Okay, you can cross now. Stay close together, kids.
+ไปได้เลยครับ ดูรถด้วยนะ|O|cheerful, clear, kind|Go ahead. Watch out for cars.
+จับมือกันไว้ เดินครับ อย่าวิ่ง|O|cheerful, clear, kind|Hold hands, everybody. Walk, don't run.
+ไม่เป็นไรนะครับ มีใครเจ็บไหม รถเป็นอะไรครับ|O|calm, friendly|Are you all right? Is anybody hurt? What's wrong with the car?
+ขับมาดี ๆ เครื่องก็ดับไปเลย{k} สตาร์ตไม่ติด เกียร์ยังเข้าว่างได้อยู่|C|stressed, apologetic|I was driving along just fine, and the engine died. It won't start, but I can still put it in neutral.
+ยางแตก{k} ตกหลุมเมื่อกี้ เข็นช้า ๆ น่าจะพอได้|C|stressed|I've got a flat. I hit a pothole back there. We could probably push it if we go slow.
+เกียร์มันค้าง{k} ล้อล็อกเลย เข็นแล้วไม่ขยับสักนิด|C|stressed, frustrated|The gearbox is stuck. The wheels are locked. I tried pushing, and it won't move at all.
+เพลาขาด{k} ของเต็มคันรถ เข็นไม่ไหวแน่|C|stressed, tired|The axle broke. The truck's fully loaded. There's no way we can push it.
+ลองเข็นแล้ว{k} ไม่ขยับเลย|C|frustrated|I tried pushing it. It won't budge.
+ขอบคุณมากครับ ทันเวลาพอดี คนไข้ปลอดภัยแล้ว|M3|relieved, grateful|Thank you so much. We made it just in time. The patient's going to be okay.

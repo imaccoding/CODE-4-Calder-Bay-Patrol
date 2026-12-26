@@ -9,14 +9,15 @@ def hid(s):
     h=0x811c9dc5
     for c in s: h=((h^ord(c))*0x01000193)&0xffffffff
     return f'{h:08x}'
-VO={'O':['om','of'],'C':['m1','f1','m2','f2','m3','f3'],'M':['m1','m2','m3'],'F':['f1','f2','f3'],'M2':['m2'],'E':['eld'],'K':['kid'],'KID':['kid'],'MOM':['mom']}
+VO={'O':['om','of'],'C':['m1','f1','m2','f2','m3','f3'],'M':['m1','m2','m3'],'F':['f1','f2','f3'],'M2':['m2'],'E':['eld'],'K':['kid'],'KID':['kid'],'MOM':['mom'],
+    'MATE':['brooks','dawson','chen','m1','m2','m3','f3'],'COP':['brooks','dawson','chen','m1','m2','m3','f3','f1'],'COPS':['brooks','dawson','chen','m1','m2','m3','f3','f1','mercer'],'OTHER':['m1','m2','m3','f1','f3']}
 uniq=[]; [uniq.append(x['t']) for x in L if x['t'] not in uniq]
 jobs=[]; seen={}; pats=[]
 def add(key,sp,style,en,pr):
     for i,v in enumerate(VO.get(sp,[sp.lower()])):
         k=(v,key)
         if k in seen: continue
-        seen[k]=en; jobs.append(dict(id=f'vo/{v}/{key}',v=v,style=style,text=en,p=pr+i*.1+(2 if i>3 else 0)))
+        seen[k]=en; jobs.append(dict(id=f'vo/{v}/{key}',v=v,style=style,text=en,p=pr+i*.1+(2 if i>3 and sp=='C' else 0)))
 for l in rd('lines.txt'):
     i,sp,st,en=l.split('|',3); t=uniq[int(i)]
     if '${' in t: continue
@@ -37,9 +38,9 @@ ST=['Industrial Way','Alder Street','Birch Street','Grand Avenue','Cedar Street'
 SH=['Main','Grand','Harbor','Cedar','Central','Elm','Second','Birch','Ridge','Fir','Third','Dogwood']
 SHOPS=["CellFix","O'Malley's Pub","Cedar Books","Blue Anchor Tavern","Metro Threads","Golden Wok","Pho 88","Mercy Urgent Care","Sunrise Donuts","Thai Basil Kitchen","Bayside Liquor","Lucky Panda","Nori Ramen Bar","City Hardware","Sushi Kiku","Taqueria El Faro","Mesa Auto Parts","Starlite Cinema","Nguyen Nails and Spa","Elm Street Deli","Dollar Depot","Coin Laundry","QuickStop 24","BodyWorks Gym","Pacific Title and Escrow","Vista Optometry","Harbor Pawn and Loan","Tide Smoke Shop","Rosa's Bakery","Bay Dental","RxCare Pharmacy","Calder Coffee Roasters","Tax Pros","First Pacific Bank","Pet Haven","The Rusty Nail","Seabreeze Motel","CalGas","Lincoln Elementary","Calder Bay City Hall"]
 say={'Pho 88':'Pho eighty-eight','QuickStop 24':'QuickStop twenty-four','RxCare Pharmacy':'R X Care Pharmacy','CellFix':'Cell Fix','BodyWorks Gym':'Body Works Gym','CalGas':'Cal Gas','Brandt F-Series 150':'Brandt F Series one fifty','Vantage GT-R':'Vantage G T R','Norden Ridgeline X':'Norden Ridgeline X','Kestrel Mini-S':'Kestrel Mini S','Norden Estate 70':'Norden Estate seventy'}
-RS={'d':'flat, crisp, calm, reading information over a police radio','o':'flat, brisk, talking on a police radio','om':'brisk, clipped, talking on a police radio','of':'brisk, clipped, talking on a police radio','mercer':'firm, brisk, talking on a police radio','brooks':'brisk, talking on a police radio','dawson':'urgent, brisk, talking on a police radio','chen':'brisk, talking on a police radio','f3':'brisk, clear, talking on a police radio'}
+RS={'d':'flat, crisp, calm, reading information over a police radio','o':'flat, brisk, talking on a police radio','om':'brisk, clipped, talking on a police radio','of':'brisk, clipped, talking on a police radio','mercer':'firm, brisk, talking on a police radio','brooks':'brisk, talking on a police radio','dawson':'urgent, brisk, talking on a police radio','chen':'brisk, talking on a police radio','f3':'brisk, clear, talking on a police radio','m1':'brisk, talking on a police radio','m2':'brisk, talking on a police radio','m3':'brisk, talking on a police radio'}
 rad={}; words={}
-CALLSAY=lambda s:re.sub(r'6-(Adam|Lincoln|Tom)-(\d+)',lambda m:f'six {m[1]} {num(int(m[2]))}',s).replace('Lincoln-10','Lincoln ten')
+CALLSAY=lambda s:re.sub(r'6-(Adam|Lincoln|Tom|Mary)-(\d+)',lambda m:f'six {m[1]} {num(int(m[2]))}',s).replace('Lincoln-10','Lincoln ten')
 def phrase(v,p,spoken=None):
     s=CALLSAY(spoken or say.get(p,p)); D=rad.setdefault(v,{})
     if p in D or re.search('[\u0e00-\u0e7f]',p): return  # Thai names are never read out on the radio
@@ -48,7 +49,7 @@ def phrase(v,p,spoken=None):
     else: D[p]=None; words.setdefault(v,[]).append((p,s.rstrip('.')))
 for l in rd('radio.txt'):
     vs,p=l.split('|',1); p,_,sp=p.partition(' => ')
-    for v in (['om','of'] if vs=='u' else [vs]): phrase(v,p,sp or None)
+    for v in (['om','of'] if vs=='u' else ['d','om','of'] if vs=='du' else vs.split('+')): phrase(v,p,sp or None)
 for v in ('d','om','of'):
     for G in (NUM,PH,ST,['and','at','near','plate'],LN,FM,FF,COL,MAKES): [phrase(v,x) for x in G]
     [phrase(v,x) for x in LOOK]
@@ -71,6 +72,10 @@ for v in ('om','of','d'):
 for v,W in {'om':['parked vehicle','recovered stolen vehicle','parking violation'],'of':['parked vehicle','recovered stolen vehicle','parking violation'],'d':['reported stolen','no record']}.items():
     i=f'rad/{v}/a0'; jobs.append(dict(id=i,v=v,style=RS[v],text=' '.join(p[0].upper()+p[1:]+'.' for p in W),split=W,p=2.6))
     for q,p in enumerate(W): rad[v][p]=[i,q]
+# 1.8.0: the motorcycles, the van and the small pickup
+for v in ('d','om','of'):
+    W=[('Halcyon Commuter','Halcyon Commuter'),('Kestrel Carry','Kestrel Carry'),('Vantage RR','Vantage R R'),('Trailhawk Phantom','Trailhawk Phantom'),('Trailhawk GS','Trailhawk G S')]; i=f'rad/{v}/b0'; jobs.append(dict(id=i,v=v,style=RS[v],text=' '.join(s+'.' for p,s in W),split=[s for p,s in W],p=2.6))
+    for q,(p,s) in enumerate(W): rad[v][p]=[i,q]
 if len(sys.argv)>5:
     M=json.load(open(sys.argv[5],encoding='utf8')); need={r if isinstance(r,str) else r[0] for v,D in rad.items() for p,r in D.items() if p not in M['rad'].get(v,{})}
     jobs=[j for j in jobs if (j['id'] in need if j['id'].startswith('rad/') else j['id'].split('/')[2] not in M['vo'].get(j['v'],{}))]

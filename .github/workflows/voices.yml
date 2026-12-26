@@ -1,0 +1,63 @@
+# Speaks the lines in tools/vo that have no recording yet, on GitHub's own machines (no graphics card needed). Starts by hand from the Actions
+# page, or when a branch called voices-... is pushed. The result is an artifact with the new clips and vo.json: unpack it into public/assets/vo.
+# It only reads the repository; nothing is committed or published from here.
+name: voices
+on:
+  workflow_dispatch:
+  push:
+    branches: ['voices-*']
+permissions: { contents: read }
+concurrency: { group: voices, cancel-in-progress: true }
+
+jobs:
+  speak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy: { fail-fast: false, matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] } }
+    env: { VO_MODELS: hf, OMP_NUM_THREADS: 4 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - name: Install the tools
+        run: |
+          python3 -m venv venv
+          venv/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchaudio==2.9.1
+          venv/bin/pip install -q transformers==4.57.6 einops pydantic librosa soundfile safetensors tqdm huggingface_hub
+          venv/bin/pip install -q --no-deps voxcpm==2.0.3 resemblyzer==0.1.4
+      - name: Fetch the models
+        run: |
+          export HF_HOME=$PWD/hf
+          venv/bin/python - <<'PY'
+          from huggingface_hub import snapshot_download as get
+          get('openbmb/VoxCPM2', revision='7936080b41163874f38610f46f438e2c0757f9fd')
+          get('openai/whisper-small.en', revision='e8727524f962ee844a7319d92be39ac1bd25655a', allow_patterns=['*.json', '*.txt', 'model.safetensors'])
+          PY
+      - name: Speak what is missing
+        run: |
+          mkdir -p out/refs
+          venv/bin/python -c "import glob, os, soundfile as sf; [sf.write('out/refs/' + os.path.basename(f)[:-5] + '.wav', *sf.read(f)) for f in glob.glob('tools/vo/refs/*.flac')]"
+          venv/bin/python tools/vo/jobs.py tools/vo/lines.json . jobs.json base.json public/assets/vo/vo.json
+          venv/bin/python tools/vo/gen.py jobs.json out all
+        env: { VO_SHARD: '${{ matrix.part }}/10', PYTHONUTF8: 1 }
+      - run: mv out/log.jsonl out/log-${{ matrix.part }}.jsonl && rm -r out/refs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: 'part-${{ matrix.part }}', path: out, retention-days: 3 }
+
+  pack:
+    needs: speak
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { pattern: 'part-*', path: out, merge-multiple: true }
+      - name: Level and encode the clips
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q ffmpeg
+          python3 -m venv venv && venv/bin/pip install -q numpy
+          venv/bin/python tools/vo/jobs.py tools/vo/lines.json . jobs.json base.json public/assets/vo/vo.json
+          venv/bin/python tools/vo/build.py out base.json public/assets/vo add
+          mkdir new && git status --porcelain -uall public/assets/vo | cut -c4- | xargs -I{} cp --parents {} new/ && cat out/log-*.jsonl > new/log.jsonl && cp jobs.json new/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: voices, path: new, retention-days: 7 }
