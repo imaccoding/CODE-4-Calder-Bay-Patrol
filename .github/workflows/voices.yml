@@ -21,7 +21,7 @@ jobs:
       - name: Install the tools
         run: |
           python3 -m venv venv
-          venv/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.8.0 torchaudio==2.8.0
+          venv/bin/pip install -q --index-url https://download.pytorch.org/whl/cpu torch==2.9.1 torchaudio==2.9.1
           venv/bin/pip install -q transformers==4.57.6 einops pydantic librosa soundfile safetensors tqdm huggingface_hub
           venv/bin/pip install -q --no-deps voxcpm==2.0.3 resemblyzer==0.1.4
       - name: Fetch the models
