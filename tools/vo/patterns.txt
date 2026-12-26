@@ -16,3 +16,9 @@
 ^รองเท้าวิ่ง|C|annoyed|Running shoes. They were just delivered this morning.
 ^ไม่ได้พกมา.*ชื่อ|C|nervous, evasive|I don't have it on me. But I can tell you my name.
 ฝากนำตัวไปส่งที่สถานีด้วย|O|professional|Can you transport this one to the station for me? Thanks.
+ผู้กอง.*ขอเปลี่ยนไป.*ต้องดูแลพ่อแม่|O|respectful, sincere|Sir, I'd like to change my shift. I have to take care of my parents at home.
+ผู้กอง.*ขอเปลี่ยนไป.*หมอแนะนำ|O|respectful, sincere|Sir, I'd like to change my shift. My doctor says I need different sleeping hours.
+ผู้กอง.*ขอเปลี่ยนไป.*ลงเรียน|O|respectful, sincere|Sir, I'd like to change my shift. I'm taking classes, and they overlap with this one.
+ผู้กอง.*ขอเปลี่ยนไป.*อยากเรียนรู้|O|respectful, sincere|Sir, I'd like to change my shift. I want to learn how that one works.
+ผู้กอง.*ขอย้ายไปประจำที่|O|respectful, sincere|Sir, I'd like to request a transfer to another station.
+^อนุมัติ เริ่ม.*ตั้งแต่กะหน้า|MERCER|calm, dry|Approved. You start with the next shift. Don't be late.

@@ -264,3 +264,95 @@ u|out with a pedestrian
 u|show me on a follow-up investigation
 mercer|Lincoln-10 to 6-Adam-14, return to the station and see me.
 f3|Henry-12 to 6-Adam-14, sending you a case file. Check your terminal. => Henry twelve to 6-Adam-14, sending you a case file. Check your terminal.
+# ---- 1.8.0: partners, armed suspects, traffic work (du: the dispatcher and the player's officer). Four words or more, so that the word groups of jobs.py keep their numbers
+u|show me two-man with Adam-26. => Show me two-man with Adam twenty-six.
+u|6-Adam-14 to 6-Adam-26, want to double up?
+u|6-Adam-14 to 6-Adam-26, follow me on patrol.
+u|show me two-man with Mary-3. => Show me two-man with Mary three.
+u|6-Adam-14 to 6-Mary-3, want to double up?
+u|6-Adam-14 to 6-Mary-3, follow me on patrol.
+u|show me two-man with Adam-34. => Show me two-man with Adam thirty-four.
+u|6-Adam-14 to 6-Adam-34, want to double up?
+u|6-Adam-14 to 6-Adam-34, follow me on patrol.
+u|show me two-man with Adam-18. => Show me two-man with Adam eighteen.
+u|6-Adam-14 to 6-Adam-18, want to double up?
+u|6-Adam-14 to 6-Adam-18, follow me on patrol.
+u|show me two-man with Adam-22. => Show me two-man with Adam twenty-two.
+u|6-Adam-14 to 6-Adam-22, want to double up?
+u|6-Adam-14 to 6-Adam-22, follow me on patrol.
+u|show me two-man with Adam-12. => Show me two-man with Adam twelve.
+u|6-Adam-14 to 6-Adam-12, want to double up?
+u|6-Adam-14 to 6-Adam-12, follow me on patrol.
+u|show me two-man with Adam-30. => Show me two-man with Adam thirty.
+u|6-Adam-14 to 6-Adam-30, want to double up?
+u|6-Adam-14 to 6-Adam-30, follow me on patrol.
+m3|Negative, tied up at the moment.
+m3|Copy, on my way to you.
+m3|6-Adam-26 copy, right behind you.
+m3|6-Adam-26, on scene.
+m3|6-Adam-26, en route.
+m3|6-Adam-26, en route, Code 3.
+m2|Negative, tied up at the moment.
+m2|Copy, on my way to you.
+m2|6-Mary-3 copy, right behind you.
+m2|6-Mary-3, on scene.
+m2|6-Mary-3, en route.
+m2|6-Mary-3, en route, Code 3.
+m1|Negative, tied up at the moment.
+m1|Copy, on my way to you.
+m1|6-Adam-34 copy, right behind you.
+m1|6-Adam-34, on scene.
+m1|6-Adam-34, en route.
+m1|6-Adam-34, en route, Code 3.
+f3|Negative, tied up at the moment.
+f3|Copy, on my way to you.
+f3|6-Adam-18 copy, right behind you.
+f3|6-Adam-18, on scene.
+f3|6-Adam-18, en route.
+f3|6-Adam-18, en route, Code 3.
+dawson|Negative, tied up at the moment.
+dawson|Copy, on my way to you.
+dawson|6-Adam-22 copy, right behind you.
+brooks|Negative, tied up at the moment.
+brooks|Copy, on my way to you.
+brooks|6-Adam-12 copy, right behind you.
+chen|Negative, tied up at the moment.
+chen|Copy, on my way to you.
+chen|6-Adam-30 copy, right behind you.
+u|officer down, roll medics Code 3!
+u|disabled vehicle blocking the lane.
+u|escorting the ambulance, Code 3.
+u|setting up for speed enforcement.
+u|reckless driver, high speed.
+u|traffic detail complete, back in service.
+u|the checkpoint is open.
+o|6-Tom-81, copy.
+o|6-Adam-14, copy.
+d|ambulance approaching your junction, clear the way.
+u|show me on traffic duty, traffic discipline checkpoint.
+d|traffic detail, traffic discipline checkpoint, when available.
+u|show me on traffic duty, sobriety checkpoint.
+d|traffic detail, sobriety checkpoint, when available.
+u|show me on traffic duty, manual traffic control.
+d|traffic detail, manual traffic control, when available.
+u|show me on traffic duty, manual signal control.
+d|traffic detail, manual signal control, when available.
+u|show me on traffic duty, school crossing.
+d|traffic detail, school crossing, when available.
+u|show me on traffic duty, disabled vehicle, lane blocked.
+d|traffic detail, disabled vehicle, lane blocked, when available.
+u|show me on traffic duty, ambulance escort.
+d|traffic detail, ambulance escort, when available.
+u|show me on traffic duty, parking enforcement.
+d|traffic detail, parking enforcement, when available.
+u|show me on traffic duty, speed enforcement.
+d|traffic detail, speed enforcement, when available.
+d|large fight, subjects armed with machetes and a bat,
+d|One victim down. Handle Code 3, two units are backing.
+d|two eleven in progress, two suspects, one with a handgun,
+d|Code 3, use caution, two units are backing.
+d|large fight with weapons
+d|armed robbery in progress
+du|Kestrel Wave 125 => Kestrel Wave one twenty-five
+du|Kestrel Click 125 => Kestrel Click one twenty-five
+du|Vantage Street 650 => Vantage Street six fifty
