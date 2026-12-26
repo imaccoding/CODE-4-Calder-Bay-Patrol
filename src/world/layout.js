@@ -95,5 +95,5 @@ export function joinNode(n) {
   }
 }
 /** signal state for a lane (or an x heading) entering a node: returns 'g' | 'y' | 'r' */
-export function signal(n, u, t) { const T = 44, p = (t + n.phase) % T; const ew = typeof u === 'object' ? u.ph === 0 : Math.abs(u) > .5; const q = ew ? p : (p + T / 2) % T; return q < 17 ? 'g' : q < 20.5 ? 'y' : 'r'; }
-export const walkSignal = (n, crossingEW, t) => { const T = 44, p = (t + n.phase) % T, q = crossingEW ? p : (p + T / 2) % T; return q < 8 ? 'walk' : q < 17 ? 'flash' : 'dont'; };
+export function signal(n, u, t) { if (n.hand) return n.hand(u, t); /* an officer or the control box decides */ const T = 44, p = (t + n.phase) % T; const ew = typeof u === 'object' ? u.ph === 0 : Math.abs(u) > .5; const q = ew ? p : (p + T / 2) % T; return q < 17 ? 'g' : q < 20.5 ? 'y' : 'r'; }
+export const walkSignal = (n, crossingEW, t) => { if (n.hand) return 'dont'; const T = 44, p = (t + n.phase) % T, q = crossingEW ? p : (p + T / 2) % T; return q < 8 ? 'walk' : q < 17 ? 'flash' : 'dont'; };
