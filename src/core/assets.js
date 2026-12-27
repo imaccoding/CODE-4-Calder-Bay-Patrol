@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { parseAuto } from './autofile.js';
 
 const BASE = import.meta.env.BASE_URL + 'assets/';
 const cache = new Map();
@@ -75,7 +75,10 @@ export const loadAnims = () => once('anims', () => track(Promise.all([0, 1, 2, 3
 }))));
 
 // ------------------------------------------------------------------ vehicles
+/** made by tools/autos.mjs from models of real vehicles; the others are of the older kind */
+export const AUTOS = new Set(['sedan', 'saloon', 'compact', 'hatch', 'wagon', 'suv', 'minivan', 'offroad', 'coupe', 'sport', 'pickup', 'oldpickup', 'cab', 'kei', 'van', 'truck', 'citybus', 'tuktuk', 'wave', 'delivery', 'scooter', 'sportbike', 'naked', 'cruiser', 'adventure', 'police_moto']);
 export const loadCar = name => once('v:' + name, () => track((async () => {
+  if (AUTOS.has(name)) { const b = await bin(`autos/${name}.car`), [h, o] = head(b); return parseAuto(b, h, o); }
   const b = await bin(`cars/${name}.car`); const [h, o0] = head(b); h.geo = {};
   for (const [k, p] of Object.entries(h.parts)) {
     let o = o0 + p.off; const g = new THREE.BufferGeometry();

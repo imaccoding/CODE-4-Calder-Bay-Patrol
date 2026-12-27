@@ -1,6 +1,6 @@
 // Cars left at the kerb: rows of lawful ones where the paint allows it, single ones where it does not, and the room traffic must leave them
 import { RNG, dist2 } from '../core/util.js'; import { CURB, lanePos, lanes } from './layout.js';
-const W2 = 1.05, HL = { compact: 1.8, hatch: 2.2, sedan: 2.42, suv: 2.55, pickup: 2.9, minivan: 2.55, wagon: 2.45, coupe: 2.35 }; const MODEL = [['sedan', 6], ['pickup', 5], ['hatch', 4], ['compact', 4], ['suv', 4], ['minivan', 2], ['wagon', 1], ['coupe', 1]];
+const W2 = 1.05, HL = { compact: 2.03, hatch: 2.19, sedan: 2.33, saloon: 2.33, suv: 2.53, pickup: 2.63, oldpickup: 2.43, minivan: 2.25, wagon: 2.28, coupe: 2.25 }; const MODEL = [['sedan', 4], ['saloon', 4], ['pickup', 6], ['oldpickup', 2.5], ['hatch', 2.5], ['compact', 5], ['suv', 3], ['minivan', 2.5], ['wagon', 2.5], ['coupe', .5]];
 /** world point beside lane L: s along it, q metres toward the kerb from its centre */
 export const beside = (L, s, q) => { const [x, z, y] = lanePos(L, s); return { x: x - Math.cos(y) * q * L.sd, z: z + Math.sin(y) * q * L.sd, yaw: y }; };
 /** the furthest toward the kerb a body of half width hw can keep between s0 and s1; null: nothing in the way */
