@@ -4,7 +4,7 @@ import {
   Fn, If, float, int, vec2, vec3, vec4, attribute, uv, texture, positionWorld, positionLocal, normalWorld, cameraPosition, cameraViewMatrix,
   mix, step, smoothstep, clamp, abs, min, max, fract, floor, mod, sin, cos, exp, dot, length, normalize, log2, fwidth, sign, select, hash, mx_noise_float, time, saturate, pow, varying, positionViewDirection, normalView, instanceIndex, normalGeometry, transformNormalToView, normalLocal, vertexColor, atan, struct, normalMap, varyingProperty, property, output, Discard, frontFacing, faceDirection, instance, cameraFar, cameraNear
 } from 'three/tsl'; import { uniform } from '../core/shared.js';
-import { tex, texArray } from '../core/assets.js';
+import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js';
 
 export const U = {
   wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0),
@@ -49,24 +49,21 @@ export const wetNormal = planarNormal(TILT);
 
 export async function buildMaterials(signTex) {
   const T = async (n, o) => tex('tex/' + n + '.webp', o); const S = { srgb: true };
-  const [asD, asN, asR, as2D, coD, coN, coR, cwD, cwN, grD, grN, saD, saN, roD, roN, tgD, tgN] = await Promise.all([T('asphalt_04_d', S), T('asphalt_04_n'), T('asphalt_04_r'), T('asphalt_02_d', S), T('brushed_concrete_d', { ...S, noise: 4 }), T('brushed_concrete_n'), T('brushed_concrete_r'), T('concrete_floor_worn_001_d', S), T('concrete_floor_worn_001_n'), T('leafy_grass_d', { ...S, noise: 1 }), T('leafy_grass_n'), T('aerial_beach_01_d', S), T('aerial_beach_01_n'), T('grey_roof_01_d', S), T('grey_roof_01_n'), T('tarred_gravel_d', S), T('tarred_gravel_n')]);
+  const [turf, soil] = await Promise.all([T('sparse_grass_d', S), T('farm_soil_d', S)]), [asD, asN, asR, as2D, coD, coN, coR, cwD, cwN, grD, grN, saD, saN, roD, roN, tgD, tgN] = await Promise.all([T('asphalt_04_d', S), T('asphalt_04_n'), 0, T('asphalt_02_d', S), T('brushed_concrete_d', { ...S, noise: 4 }), T('brushed_concrete_n'), T('brushed_concrete_r'), T('concrete_floor_worn_001_d', S), T('concrete_floor_worn_001_n'), T('leafy_grass_d', { ...S, noise: 1 }), T('leafy_grass_n'), T('aerial_beach_01_d', S), T('aerial_beach_01_n'), 0, 0, T('tarred_gravel_d', S), T('tarred_gravel_n')]);
   const M = {}; NOISE.f = coD; NOISE.v = grD;
   const std = (o = {}) => { const m = new THREE.MeshStandardNodeMaterial(o); return m; };
   const P = positionWorld.xz;
   const nrm2 = (t, q, s) => texture(t, q).xy.mul(2).sub(1).mul(vec2(s, -s));
 
-  const asphaltBase = (p) => { // anti-tiling two-scale asphalt; returns {c,r,n}
-    const a = texture(asD, p.mul(.31)).rgb, b = texture(asD, p.yx.mul(.173).add(.37)).rgb, k = fbmT(p.mul(.07));
-    const old = texture(as2D, p.mul(.22)).rgb;
-    const lum = mix(a, b, smoothstep(.35, .65, k)).dot(vec3(.33)); const crack = smoothstep(.55, .8, fbmT(p.mul(.045).add(40)));
-    const c = mix(vec3(lum).mul(vec3(.50, .495, .485)), old.dot(vec3(.33)).mul(vec3(.95, .94, .925)), crack.mul(.75)).mul(mix(float(.62), float(.98), fbmT(p.mul(.021).add(7)))).toVar();
-    /* hairline cracks, and the older ones sealed with a wandering bead of tar; both fade out before they would shimmer */ const fw = fwidth(p.x).add(fwidth(p.y)), oil = smoothstep(.72, .9, vnoiseT(p.mul(.8).add(17)).add(vnoiseT(p.mul(3.1)).sub(.5).mul(.3))).mul(.3); c.mulAssign(float(1).sub(oil));
-    const hk = smoothstep(.5, .66, fbmT(p.mul(.09).add(21))).mul(smoothstep(.09, .02, fw)).toVar(), sk = smoothstep(.55, .62, fbmT(p.mul(.033).add(60))).mul(smoothstep(.2, .06, fw)).toVar(), wob = vec2(vnoiseT(p.mul(1.7)), vnoiseT(p.yx.mul(1.9).add(9))).toVar(); /* lines this fine need the exact noise, but only where there are any */
-    If(hk.greaterThan(0), () => { c.mulAssign(float(1).sub(smoothstep(.016, .003, abs(vnoise(p.add(wob.mul(.7)).mul(.62)).sub(.5))).mul(hk).mul(.62))); });
-    If(sk.greaterThan(0), () => { c.assign(mix(c, vec3(.02, .02, .021), smoothstep(.0075, .0045, abs(vnoise(p.mul(vec2(.13, .31)).add(wob.x.mul(.07)).add(33)).sub(.5))).mul(sk).mul(.72))); });
-    return { c, r: texture(asR, p.mul(.31)).r.mul(.35).add(.62), n: nrm2(asN, p.mul(.31), .55) };
+  const wear = wearTex(); /* asphalt: stones in a grey binder that the sun has bleached; younger stretches are darker. Returns {c, r, n, w}: colour, roughness, tilt, and the wear picture */
+  const asphaltBase = (p) => {
+    const q = vec2(p.x.mul(.8).sub(p.y.mul(.6)), p.x.mul(.6).add(p.y.mul(.8))), lum = c => c.rgb.dot(vec3(.33)), a = lum(texture(asD, p.mul(.31))), b = lum(texture(asD, q.mul(.213).add(.37))), k = smoothstep(.35, .65, fbmT(p.mul(.07))), mean = lum(texture(asD, p.mul(.31)).level(9)).max(.02), stone = lum(texture(as2D, q.mul(.86))), mean2 = lum(texture(as2D, p).level(9)).max(.02);
+    const det = mix(a, b, k).div(mean), grit = stone.div(mean2), w = texture(wear, p.div(TILE_M)).toVar(), w2 = texture(wear, q.div(TILE_M * 1.36).add(.31)).toVar(); const age = smoothstep(.38, .62, fbmT(p.mul(.011).add(3))).toVar(), /* crazed patches are few, their cells a hand wide, their rims ragged */ broken = smoothstep(.6, .72, fbmT(p.mul(.055).add(21)).add(fbmT(p.mul(.7)).sub(.5).mul(.22))).toVar(), some = smoothstep(.42, .56, fbmT(p.mul(.031).add(60))).toVar();
+    const c = mix(vec3(.074, .074, .076), vec3(.138, .136, .132), age).mul(mix(float(1), det, 1.25).clamp(.35, 1.9)).mul(mix(float(1), grit, .6).clamp(.5, 1.7)).mul(fbmT(p.mul(.35)).mul(.24).add(.88)).toVar();
+    c.mulAssign(float(1).sub(w.a.mul(.42)).sub(w2.a.mul(.2))); c.mulAssign(float(1).sub(max(texture(wear, q.div(TILE_M * .43)).r.mul(broken).mul(.62), w.g.mul(some).mul(.72)))); const tar = max(w.b, w2.b.mul(.8)).mul(some).toVar(); c.assign(mix(c, vec3(.022, .022, .024), smoothstep(.25, .6, tar).mul(.85)));
+    return { c, r: det.mul(.1).add(.76).sub(tar.mul(.3)).sub(w.a.mul(.14)).clamp(.3, .95), n: nrm2(asN, p.mul(.31), .85).add(nrm2(asN, q.mul(.86), .45)), w };
   };
-  M.kit = { asphaltBase, nrm2, coD, coN, coR, cwD, cwN, grD, grN, saD, saN, asN };
+  M.kit = { turf, soil, asphaltBase, nrm2, coD, coN, coR, cwD, cwN, grD, grN, saD, saN, asN };
   // ------------------------------------------------ road
   {
     const m = std(); const rd = attribute('rd', 'vec4'), re = attribute('re', 'vec2');
@@ -136,7 +133,25 @@ export async function buildMaterials(signTex) {
   { const m = std(); const w = positionWorld.x.negate().sub(520).div(30); m.colorNode = mix(texture(saD, P.mul(.09)).rgb, texture(saD, P.yx.mul(.31)).rgb, .45).mul(mix(float(1.15), float(.55), clamp(w.add(U.wet.mul(.5)), 0, 1))); m.roughnessNode = float(.95); m.normalNode = planarNormal(nrm2(saN, P.mul(.12), .7)); M.sand = m; }
   // roofs
   { const m = std({ vertexColors: true }); const c = texture(tgD, P.mul(.3)).rgb.dot(vec3(.33)); m.colorNode = vertexColor().rgb.mul(c.mul(2.4).add(.25)).mul(fbmT(P.mul(.2)).mul(.5).add(.72)).mul(mix(float(1), float(.55), U.wet)); m.roughnessNode = mix(float(.94), float(.3), U.wet); m.normalNode = select(normalLocal.y.greaterThan(.9), planarNormal(nrm2(tgN, P.mul(.3), .6)), normalView); M.roofFlat = m; }
-  { const m = std({ vertexColors: true }); const q = uv().mul(.42); m.colorNode = texture(roD, q).rgb.dot(vec3(.33)).mul(2.6).mul(vertexColor().rgb).mul(fbmT(P.mul(.5)).mul(.4).add(.8)).mul(mix(float(1), float(.6), U.wet)); m.roughnessNode = mix(float(.95), float(.45), U.wet); m.normalNode = normalMap(texture(roN, q), vec2(.9)); M.shingle = m; }
+  { /* roofing, worked out from u along the eaves and v up the slope, in metres. The thousands of u say which: 0 waved concrete tiles, 1 flat ones, 2 corrugated sheets, 3 profiled metal, 4 glazed scales of a temple */
+    const m = std({ vertexColors: true }), S5 = struct({ col: 'vec3', rgh: 'float', nx: 'float', ny: 'float' });
+    const o = Fn(() => {
+      const t = floor(uv().x.div(1000)), u = uv().x.sub(t.mul(1000)), v = uv().y, fw = fwidth(uv().x).add(fwidth(uv().y)).toVar(), is = k => step(k - .5, t).mul(step(t, k + .5)), base = vertexColor().rgb, col = base.toVar(), rgh = float(.8).toVar(), nx = float(0).toVar(), ny = float(0).toVar(); const big = fbmT(P.mul(.21)).toVar(), fine = fbmT(P.mul(1.9)).toVar(), st = vnoiseT(vec2(u.mul(5.2), v.mul(.32))).toVar(), ru = fbmT(vec2(u.mul(.7), v.mul(.36))).toVar();
+      If(t.lessThan(1.5), () => { // concrete tiles, a row every 32 cm: each lies on the one below, so its lower edge throws a shadow
+        const flat_ = is(1), row = v.div(.32), rf = fract(row), cw = mix(float(.3), float(.34), flat_), cu = u.div(cw).add(floor(row).mul(.5).mul(flat_)), cf = fract(cu), r = h21(vec2(floor(cu), floor(row))), near = smoothstep(.2, .05, fw); const wv = cf.mul(6.2832);
+        nx.assign(mix(cos(wv).mul(.85), smoothstep(.06, 0, cf).sub(smoothstep(.94, 1, cf)).mul(.7), flat_).mul(near)); ny.assign(smoothstep(.16, .02, rf).mul(.8).sub(.1).mul(near)); const val = mix(sin(wv).mul(.18).add(.9), float(1).sub(smoothstep(.05, .015, min(cf, cf.oneMinus())).mul(.45)), flat_), edge = smoothstep(.13, .0, rf).mul(.55);
+        col.mulAssign(mix(float(.86), val.mul(edge.oneMinus()).mul(r.mul(.3).add(.86)), near)); rgh.assign(mix(float(.62), float(.85), fine)); col.assign(mix(col, col.mul(.45).add(vec3(.018, .02, .012)), smoothstep(.5, .85, big.add(fine.mul(.25))).mul(.55)));
+      }).ElseIf(t.lessThan(2.5), () => { // corrugated fibre cement or zinc: a wave every 15 cm, sheets 1.2 m long, stains that follow the water
+        const cf = u.div(.15).mul(6.2832), near = smoothstep(.13, .035, fw), sh = fract(v.div(1.2)), sid = h21(vec2(floor(u.div(.9)), floor(v.div(1.2)))); nx.assign(cos(cf).mul(.95).mul(near)); ny.assign(smoothstep(.05, 0, sh).mul(.5).mul(near)); const rust = smoothstep(.52, .86, ru.add(st.mul(.24)));
+        col.mulAssign(sin(cf).mul(.16).mul(near).add(.9).mul(smoothstep(.045, .0, sh).mul(.5).oneMinus()).mul(sid.mul(.24).add(.86)).mul(st.mul(.3).add(.82))); col.assign(mix(col, vec3(.16, .075, .035).mul(st.mul(.7).add(.6)), rust.mul(.62))); rgh.assign(.72);
+      }).ElseIf(t.lessThan(3.5), () => { // profiled steel: a rib every 25 cm
+        const cf = fract(u.div(.25)), near = smoothstep(.14, .03, fw), rib = smoothstep(.0, .05, cf).mul(smoothstep(.24, .19, cf)); nx.assign(smoothstep(.05, .0, abs(cf.sub(.025))).sub(smoothstep(.05, 0, abs(cf.sub(.215)))).mul(-.9).mul(near)); col.mulAssign(rib.mul(.1).mul(near).add(.95).mul(big.mul(.22).add(.86))); col.mulAssign(float(1).sub(smoothstep(.34, .28, cf).mul(smoothstep(.2, .25, cf)).mul(.3).mul(near))); rgh.assign(mix(float(.36), float(.6), fine));
+      }).Else(() => { // glazed scales
+        const row = v.div(.13), rf = fract(row), cu = u.div(.15).add(floor(row).mul(.5)), cf = fract(cu).sub(.5), near = smoothstep(.09, .02, fw), r = h21(vec2(floor(cu), floor(row))), tip = rf.sub(cf.mul(cf).mul(1.5)); nx.assign(cf.mul(.8).mul(near)); ny.assign(smoothstep(.22, .02, abs(tip)).mul(.55).mul(near)); col.mulAssign(mix(float(.9), smoothstep(-.02, .2, tip).mul(.55).add(.5).mul(r.mul(.24).add(.88)), near)); rgh.assign(.3);
+      });
+      col.mulAssign(mix(float(1), float(.62), U.wet)); rgh.assign(mix(rgh, rgh.mul(.4), U.wet)); return S5(col, rgh, nx, ny);
+    })().toVar('roofOut');
+    m.colorNode = o.get('col'); m.roughnessNode = o.get('rgh'); m.normalNode = normalMap(vec3(o.get('nx').mul(-.5).add(.5), o.get('ny').mul(-.5).add(.5), 1)); M.shingle = m; }
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb.mul(fbmT(P.add(positionWorld.y).mul(1.3)).mul(.25).add(.87)); m.roughness = .7; M.solid = m; }
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb; m.roughness = .38; m.metalness = .75; M.metal = m; }
   { const m = std({ transparent: false, alphaTest: .5, side: THREE.DoubleSide }); const q = uv().div(.075), r = vec2(q.x.add(q.y), q.x.sub(q.y)).mul(.5); const f = abs(fract(r).sub(.5)), w = fwidth(r); const wire = max(smoothstep(.41, .45, f.x), smoothstep(.41, .45, f.y)); const far = smoothstep(.25, .6, max(w.x, w.y)); m.colorNode = vec3(.36, .37, .38); m.opacityNode = mix(wire, step(hash(positionWorld.x.mul(13).add(positionWorld.y.mul(57)).add(positionWorld.z.mul(91)).floor()), .3), far); m.roughness = .5; m.metalness = .6; M.chain = m; }
@@ -153,20 +168,20 @@ export async function buildMaterials(signTex) {
   {
     const m = std(); const fa = attribute('fa', 'vec4'), fb = attribute('fb', 'vec4'), fc = attribute('fc', 'vec3');
     const N = normalize(varying(normalGeometry)), Tn = vec3(N.z, 0, N.x.negate());
-    const layerScale = l => select(l.lessThan(3.5), float(.45), select(l.lessThan(5.5), float(.36), select(l.lessThan(6.5), float(.27), select(l.lessThan(8.5), float(.4), select(l.lessThan(9.5), float(.5), float(.42))))));
+    const layerScale = l => select(l.lessThan(3.5), float(.45), select(l.lessThan(5.5), float(.7), select(l.lessThan(6.5), float(.27), select(l.lessThan(8.5), float(.4), select(l.lessThan(9.5), float(.5), float(.42))))));
     const eval_ = () => {
       const st = uv(), lay = floor(fa.x.add(.5)), wt = floor(fa.y.add(.5)), seed = floor(fa.z.mul(1024)).add(.5).div(1024), fh = fa.w, W = fb.x, H = fb.y, gt = floor(fb.z.add(.5)), GH0 = fb.w;
       const V = normalize(positionWorld.sub(cameraPosition)); const vd = vec3(dot(V, Tn), V.y, dot(V, N).negate().max(.04)); // z into the wall
       const q0 = select(lay.equal(9), st.yx, st).mul(layerScale(lay)); const tx = texture(fD, q0).depth(int(lay)).rgb;
       const lum = tx.dot(vec3(.3, .59, .11));
       const brick = step(lay, 3.5), tin = step(10.5, lay);
-      /* the picture's own average, so plaster grain can be pushed without changing the paint colour; a second, much larger copy hides the repeat */ const la = texture(fD, q0).depth(int(lay)).level(9).rgb.dot(vec3(.3, .59, .11)).max(.05), big = texture(fD, q0.yx.mul(.173).add(seed.mul(7))).depth(int(lay)).rgb.dot(vec3(.3, .59, .11)).div(la); const det = mix(float(1), lum.div(la), 1.55).mul(mix(float(1), big, .6)).clamp(.3, 1.6); const base = mix(fc.mul(det).mul(.94), tx.mul(fc).mul(mix(float(1), big, .5)), brick);
+      /* the picture's own average, so plaster grain can be pushed without changing the paint colour; a second, much larger copy hides the repeat */ const la = texture(fD, q0).depth(int(lay)).level(9).rgb.dot(vec3(.3, .59, .11)).max(.05), big = texture(fD, q0.yx.mul(.173).add(seed.mul(7))).depth(int(lay)).rgb.dot(vec3(.3, .59, .11)).div(la); const det = mix(float(1), lum.div(la), /* a smooth coat of paint, not popcorn */ select(lay.equal(4).or(lay.equal(5)), float(.7), float(1.4))).mul(mix(float(1), big, .6)).clamp(.3, 1.6); const base = mix(fc.mul(det).mul(.94), tx.mul(fc).mul(mix(float(1), big, .5)), brick);
       const sx9 = st.x.add(seed.mul(173)), fine = vnoiseT(vec2(sx9.mul(13), st.y.mul(.5))).toVar(), mid = vnoiseT(vec2(sx9.mul(4.1), st.y.mul(.3))), blot = fbmT(vec2(sx9.mul(.45), st.y.mul(.42))).toVar(), age = h21(vec2(seed.mul(61), 5.5));
       /* a black film grows down from the parapet, soil splashes up from the pavement, sun-bleached paint comes away in patches */
-      const down = H.sub(st.y), reach = vnoiseT(vec2(sx9.mul(1.9), 3.3)).mul(3.4).mul(age.mul(.9).add(.25)).add(.25); const film_ = smoothstep(reach, 0, down).mul(smoothstep(.28, .8, fine.mul(.55).add(mid.mul(.6)))).mul(mix(float(.12), float(.7), age.mul(age))).mul(tin.oneMinus());
+      const down = H.sub(st.y), reach = vnoiseT(vec2(sx9.mul(1.9), 3.3)).mul(3.4).mul(age.mul(.9).add(.25)).add(.25); const film_ = smoothstep(reach, 0, down).mul(smoothstep(.28, .8, fine.mul(.55).add(mid.mul(.6)))).mul(mix(float(.05), float(.62), age.mul(age).mul(age))).mul(tin.oneMinus());
       const splash = smoothstep(.95, .02, st.y.add(blot.sub(.5).mul(.9))).mul(.55), soil = blot.mul(.34).add(.83).mul(mix(float(.86), float(1), smoothstep(0, 2.6, st.y)));
-      const pf = fbmT(vec2(sx9.mul(1.15), st.y.mul(1.15))).add(vnoiseT(st.mul(7.3)).sub(.5).mul(.16)).add(vnoiseT(st.mul(23)).sub(.5).mul(.07)).toVar(), pk = float(.86).sub(age.mul(.16)).sub(smoothstep(2.2, 0, st.y).mul(.07)), peel = smoothstep(pk, pk.add(.012), pf).mul(step(3.5, lay)).mul(step(lay, 6.5)), lip = smoothstep(pk.sub(.022), pk, pf).mul(peel.oneMinus()).mul(step(3.5, lay)).mul(step(lay, 6.5));
-      const col = mix(base.mul(lip.mul(-.25).add(1)), vec3(.34, .32, .29).mul(det.mul(.9).add(.05)), peel.mul(.85)).mul(soil).toVar(); col.assign(mix(col, vec3(.052, .053, .046).mul(det), film_)); col.assign(mix(col, vec3(.085, .078, .062).mul(det), splash)); const rgh = float(.88).toVar(), met = float(0).toVar(), emi = vec3(0).toVar(), nz = float(1).toVar(); // nz: how much wall normal map
+      const pf = fbmT(vec2(sx9.mul(1.15), st.y.mul(1.15))).add(vnoiseT(st.mul(7.3)).sub(.5).mul(.16)).add(vnoiseT(st.mul(23)).sub(.5).mul(.07)).toVar(), pk = float(.95).sub(smoothstep(.45, 1, age).mul(.2)).sub(smoothstep(1.6, 0, st.y).mul(age).mul(.09)), peel = smoothstep(pk, pk.add(.012), pf).mul(step(3.5, lay)).mul(step(lay, 6.5)), lip = smoothstep(pk.sub(.022), pk, pf).mul(peel.oneMinus()).mul(step(3.5, lay)).mul(step(lay, 6.5));
+      const foot = h21(vec2(seed.mul(29), 2.7)), fut = clamp(float(.82).sub(st.y).div(.012), 0, 1).mul(step(.45, foot)).mul(step(2.4, H)).mul(step(3.5, lay)).mul(step(lay, 6.5)), ftl = step(.03, fract(st.x.div(.3))).mul(step(.03, fract(st.y.div(.3)))); const footC = mix(fc.mul(.42).mul(det), mix(vec3(.3, .24, .2), vec3(.4, .42, .42), step(.9, foot)).mul(ftl.mul(.5).add(.5)), step(.8, foot)); const col = mix(mix(base, footC, fut).mul(lip.mul(-.25).add(1)), vec3(.34, .32, .29).mul(det.mul(.9).add(.05)), peel.mul(.85)).mul(soil).toVar(); col.assign(mix(col, vec3(.052, .053, .046).mul(det), film_)); col.assign(mix(col, vec3(.085, .078, .062).mul(det), splash)); const rgh = float(.88).toVar(), met = float(0).toVar(), emi = vec3(0).toVar(), nz = float(1).toVar(); // nz: how much wall normal map
       const pxw = fwidth(st.x).add(fwidth(st.y)).mul(.6).max(.002);
 
       const window_ = (cx, cw, cy, ch, rec, rw, rh, roomId, kind) => { // local rect: centre-relative coords
@@ -226,14 +241,14 @@ export async function buildMaterials(signTex) {
         });
         return c.mul(fall).mul(warm).mul(lit).add(lampSpot.mul(warm).mul(lit).mul(2.2));
       });
-      const bayT = select(wt.equal(1), float(3.1), select(wt.equal(2), float(1.6), select(wt.equal(3), float(5.2), select(wt.equal(4), float(3.7), float(4.4)))));
+      const bayT = select(wt.equal(1), float(3.1), select(wt.equal(2), float(1.6), select(wt.equal(3), float(5.2), select(wt.equal(4), float(3.7), select(wt.equal(5), float(3.4), select(wt.equal(6), float(2.3), float(4.4)))))));
       const nb = max(floor(W.div(bayT)), 1), bw = W.div(nb), cu = st.x.div(bw), ci = floor(cu), fu = fract(cu).sub(.5).mul(bw);
       const GH = select(gt.greaterThan(0), GH0, float(0)); const v2 = st.y.sub(GH), fi = floor(v2.div(fh)), fv = v2.sub(fi.mul(fh));
       const glassCol = (tintA) => mix(vec3(.05, .07, .08), vec3(.16, .23, .27), tintA);
       // ---------- upper floors
-      const nf = floor(H.sub(GH).sub(select(wt.equal(4), float(-.1), float(.7))).div(fh)); const upper = step(0, v2).mul(step(fi, nf.sub(.5))).mul(step(.5, wt));
-      const ww = select(wt.equal(1), min(bw.sub(1.05), 1.7), select(wt.equal(2), bw.sub(.1), select(wt.equal(3), bw.sub(.22), min(bw.sub(1.3), 1.75))));
-      const wh = select(wt.equal(1), fh.mul(.55), select(wt.equal(2), fh.sub(.62), select(wt.equal(3), fh.mul(.52), fh.mul(.48)))); const sill = select(wt.equal(2), float(.55), select(wt.equal(3), fh.mul(.3), fh.mul(.3)));
+      const nf = floor(H.sub(GH).sub(select(wt.greaterThan(3.5), float(-.1), float(.7))).div(fh)); const upper = step(0, v2).mul(step(fi, nf.sub(.5))).mul(step(.5, wt));
+      const pat = step(4.5, wt).mul(step(wt, 5.5)); const ww = select(wt.equal(1), min(bw.sub(1.05), 1.7), select(wt.equal(2), bw.sub(.1), select(wt.equal(3), bw.sub(.22), select(wt.equal(5), min(bw.sub(.7), 2.6), select(wt.equal(6), min(bw.sub(.9), 1.2), min(bw.sub(1.3), 1.75))))));
+      const wh = select(wt.equal(1), fh.mul(.55), select(wt.equal(2), fh.sub(.62), select(wt.equal(3), fh.mul(.52), select(wt.equal(5), float(2.2), fh.mul(.48))))); const sill = select(wt.equal(2), float(.55), select(wt.equal(5), float(.04), fh.mul(.3)));
       const rid = vec2(select(wt.equal(2), floor(ci.div(2)), ci).add(seed.mul(317)), fi.add(seed.mul(91)));
       If(upper.greaterThan(.5), () => {
         const w = window_(fu, ww, fv.sub(sill.add(wh.mul(.5))), wh, select(wt.equal(2), float(.05), float(.16)), bw, fh, rid, 0);
@@ -244,11 +259,11 @@ export async function buildMaterials(signTex) {
         const blindH = wh.mul(select(wt.equal(2), r3.y.mul(.35), r3.y.mul(1.25).sub(.12))); const blind = step(wh.mul(.5).sub(w.p2.y), blindH); const slat = sin(w.p2.y.mul(120)).mul(.08).add(.92);
         const curt = mix(vec3(.62, .58, .5), vec3(.78, .76, .72), r.y).mul(slat);
         const inside = mix(rm.add(vec3(.006, .007, .008)), curt.mul(lit.mul(.34)).mul(vec3(1, .78, .52)), blind);
-        const fr = clamp(w.d2.add(.055).div(pxw).add(.5), 0, 1), sash = mix(clamp(float(.028).sub(abs(w.p2.y)).div(pxw).add(.5), 0, 1), clamp(float(.024).sub(abs(w.p2.x)).div(pxw).add(.5), 0, 1), step(1.5, wt).mul(step(wt, 3.5))).mul(select(wt.equal(2), float(0), float(1)));
+        const fr = clamp(w.d2.add(.055).div(pxw).add(.5), 0, 1), sash = mix(clamp(float(.028).sub(abs(w.p2.y)).div(pxw).add(.5), 0, 1), clamp(float(.024).sub(abs(w.p2.x)).div(pxw).add(.5), 0, 1), step(1.5, wt).mul(step(wt, 3.5)).add(pat).min(1)).mul(select(wt.equal(2), float(0), float(1)));
         const frame = max(fr, sash); const fcol = mix(vec3(.72, .71, .68), vec3(.06, .06, .07), step(.55, h21(vec2(seed.mul(77), 3)))).mul(select(wt.equal(2), float(.35), float(1)));
         const gl = w.glassM.mul(frame.oneMinus()).mul(w.ins), rv = w.ins.mul(w.glassM.oneMinus());
         const dayBlind = blind.mul(.5).mul(isHouse.mul(.4).add(.6));
-        /* the head of the opening throws a shadow on the glass and the reveal; steel grilles are welded over many shophouse windows */ const shd = mix(float(.38), float(1), smoothstep(0, .42, wh.mul(.5).sub(w.p2.y))).mul(mix(float(.7), float(1), smoothstep(0, .16, ww.mul(.5).sub(abs(w.p2.x))))); const gk = h21(vec2(seed.mul(41), 8.2)), gon = step(gk, .42).mul(max(isHouse, step(wt, 1.5))).mul(step(h21(rid.add(1.7)), .72)).mul(w.ins), gst = select(gk.lessThan(.2), float(.125), float(.17)), bar = max(clamp(float(.0085).sub(abs(fract(fu.div(gst)).sub(.5)).mul(gst)).div(pxw).add(.5), 0, 1).mul(min(float(.017).div(pxw), 1)), clamp(float(.011).sub(abs(fract(fv.sub(sill).div(wh).mul(3)).sub(.5)).mul(wh).div(3)).div(pxw).add(.5), 0, 1).mul(min(float(.022).div(pxw), 1))).mul(gon), gcol = mix(vec3(.62, .61, .57), vec3(.07, .07, .075), step(gk, .26));
+        /* the head of the opening throws a shadow on the glass and the reveal; steel grilles are welded over many shophouse windows */ const shd = mix(float(.38), float(1), smoothstep(0, .42, wh.mul(.5).sub(w.p2.y))).mul(mix(float(.7), float(1), smoothstep(0, .16, ww.mul(.5).sub(abs(w.p2.x))))); const gk = h21(vec2(seed.mul(41), 8.2)), gon = step(gk, .42).mul(max(isHouse, step(wt, 1.5))).mul(step(wt, 4.5)).mul(step(h21(rid.add(1.7)), .72)).mul(w.ins), gst = select(gk.lessThan(.2), float(.125), float(.17)), bar = max(clamp(float(.0085).sub(abs(fract(fu.div(gst)).sub(.5)).mul(gst)).div(pxw).add(.5), 0, 1).mul(min(float(.017).div(pxw), 1)), clamp(float(.011).sub(abs(fract(fv.sub(sill).div(wh).mul(3)).sub(.5)).mul(wh).div(3)).div(pxw).add(.5), 0, 1).mul(min(float(.022).div(pxw), 1))).mul(gon), gcol = mix(vec3(.62, .61, .57), vec3(.07, .07, .075), step(gk, .26));
         col.assign(mix(col, mix(col.mul(.42), fcol, w.glassM).mul(shd), w.ins)); col.assign(mix(col, mix(glassCol(select(wt.equal(2), float(1), r.y.mul(.4))), curt.mul(.4).mul(mix(vec3(1), h22(rid.add(4.4)).xyx.mul(.5).add(.55), step(.62, r3.x))), dayBlind).mul(shd), gl));
         rgh.assign(mix(mix(rgh, float(.5), w.ins), mix(float(.045), float(.3), dayBlind.mul(.6)), gl)); met.assign(mix(met, select(wt.equal(2), float(.82), float(.35)), gl.mul(dayBlind.mul(1.6).oneMinus().max(0)))); emi.addAssign(inside.mul(gl).mul(bar.oneMinus())); nz.assign(mix(nz, float(0), w.ins)); col.assign(mix(col, gcol, bar)); rgh.assign(mix(rgh, float(.6), bar)); met.mulAssign(bar.oneMinus());
         /* water runs off the ends of the sill */ const un = sill.sub(.13).sub(fv), run = smoothstep(vnoise(vec2(sx9.mul(6), fi)).mul(.95).add(.15), 0, un).mul(step(0, un)).mul(smoothstep(.36, .05, abs(abs(fu).sub(ww.mul(.5).sub(.02))))).mul(smoothstep(.2, .75, fine)).mul(w.ins.oneMinus()).mul(age.mul(.5).add(.3)); col.assign(mix(col, vec3(.06, .06, .052), run));
@@ -280,7 +295,7 @@ export async function buildMaterials(signTex) {
     };
     const E = facadeOutputs(eval_);
     m.colorNode = E.col; m.roughnessNode = E.rgh; m.metalnessNode = E.met; m.emissiveNode = E.emi;
-    const lay = floor(fa.x.add(.5)), st = uv(); const q0 = select(lay.equal(9), st.yx, st).mul(layerScale(lay)); const nt = texture(fN, q0).depth(int(lay)).xy.mul(2).sub(1).mul(1.25);
+    const lay = floor(fa.x.add(.5)), st = uv(); const q0 = select(lay.equal(9), st.yx, st).mul(layerScale(lay)); const nt = texture(fN, q0).depth(int(lay)).xy.mul(2).sub(1).mul(select(lay.equal(4).or(lay.equal(5)), float(.5), float(1.2)));
     const ntr = select(lay.equal(9), nt.yx, nt); const k = E.nz; const wn = normalize(N.add(Tn.mul(ntr.x.mul(k))).add(vec3(0, 1, 0).mul(ntr.y.mul(k)))); m.normalNode = transformNormalToView(wn);
     M.facade = m;
   }
