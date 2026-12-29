@@ -65,3 +65,4 @@ async function session() {
 }
 let quit = null; on('quit', () => quit?.());
 await step('เตรียมแสงและวัสดุ (ครั้งแรกอาจใช้เวลาสักครู่)', .84); await warm(); setTitle(); await G.shot(4); await settled(); clearInterval(pt); clearInterval(tipT); Object.assign(budget, { n: 6, shaders: 1, async: true }); await step('พร้อม', 1); r.setAnimationLoop(frame); LD.style.opacity = 0; setTimeout(() => LD.remove(), 900); window.ready = 1; if (!Q.has('test')) session(); else G.session = session;
+/* developer's graphics panel (F8): the dev server has it, a built game only with ?gfx */ if (import.meta.env.DEV || Q.has('gfx')) import('./dev/gfxpanel.js').then(m => { G.gfx = m.install({ r, sky, pipe, q, auto }); if (Q.has('gfx')) G.gfx.toggle(true); });

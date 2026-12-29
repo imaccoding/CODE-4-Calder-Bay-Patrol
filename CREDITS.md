@@ -35,8 +35,9 @@ Everything else (city, interiors, signs, uniforms, user interface, dialogue and 
 ## Vehicle models
 
 All of these are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made to every one of them: turned and scaled to
-the real length, split into body, glass, lamps and wheels, simplified in four steps, makers' badges removed, re-encoded
-(`tools/autos.mjs`), and painted, lit and given Thai licence plates by the game. The makers of the real vehicles have nothing to
+the real length, split into body, glass, lamps and wheels, simplified in four steps, makers' badges removed, cabins
+added or relined where a model's own was missing or poor, re-encoded (`tools/autos.mjs`), and painted, lit and given Thai
+licence plates by the game. The makers of the real vehicles have nothing to
 do with this game; the vehicles carry invented names in it.
 
 | In the game | Model | Author |

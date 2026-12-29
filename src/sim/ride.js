@@ -33,7 +33,7 @@ export function ridePose(ch, R, o = {}, w = 1) {
 export function drivePose(ch, a) { const w = 1; for (const [x, k] of [[1, 'L'], [-1, 'R']]) { ch.pointBone(k + '_UpperArm', k + '_Forearm', _b.set(x * .3, -.86, .5), w); const e = at(ch, k + '_Hand', V()), s = at(ch, k + '_UpperArm', V()); void e; reach(ch, k + '_UpperArm', k + '_Forearm', k + '_Hand', V(x * .16, s.y - .2, s.z + .44), V(x * .7, -.8, -.1), w); ch.pointBone(k + '_Hand', k + '_Finger2', V(-x * .35, .25, 1), w); ch.curl(k, .9); } void a; }
 /** where the person at the wheel of a car sits: [side, height of the feet, along] */
 export function wheelSeat(c) { const h = c.mesh.h, g = h.geo.glass; if (g && !g.boundingBox) g.computeBoundingBox(); const b = g?.boundingBox, top = Math.min(h.size[1], (b?.max.y ?? 9) + .07), zf = Math.max(...h.wheels.map(w => w[2])); return SEATS[c.name] || [.38 * DRV, Math.min(.42, top - 1.6), Math.min((b?.max.z ?? 9) - 1.25, zf - 1.25)]; }
-const SEATS = {};
+const SEATS = { sport: [.38 * DRV, -.21, -.34], police_sport: [.38 * DRV, -.21, -.34] /* its windscreen starts far back */ };
 /** place of the helmet on somebody in this pose */
 export function headFrame(ch) { const h = ch.bones[ch.bi.Head], m = new THREE.Matrix4(); m.copy(h.matrixWorld).multiply(lidFrame(ch)); return m; }
 /** the bone of the head lies along the neck: turns and moves the shell so that it stands as drawn */

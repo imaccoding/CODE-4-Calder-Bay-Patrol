@@ -1,7 +1,7 @@
 // Drivable car: slip-angle tyres on a body that moves in the plane, wheel loads and body movement from four sprung wheels, engine and gearbox. What sets one car apart is in cars.js
 import { clamp, damp, lerp, smooth, wrapPi } from '../core/util.js'; import { G, DRV } from '../core/ctx.js'; import { groundH, land, regionAt } from '../world/layout.js'; import { obb } from './collision.js'; import { setPlate } from './plates.js'; import { wheelSeat } from './ride.js'; import { Suspension } from './suspension.js'; import { SPEC, engineOf, gears, turn } from './cars.js'; export { SPEC };
 /** where the driver looks from in vehicles built in code (x left, y up, z ahead) */
-const EYES = { van: [.4 * DRV, 1.68, 1.42], kei: [.34 * DRV, 1.42, .84], tuktuk: [0, 1.4, .14] };
+const EYES = { sport: [.38 * DRV, 1.17, -.3], police_sport: [.38 * DRV, 1.17, -.3] /* a long high nose and the windscreen set far back: the usual place was ahead of the wheel */, van: [.4 * DRV, 1.68, 1.42], kei: [.34 * DRV, 1.42, .84], tuktuk: [0, 1.4, .14] };
 /** forgiving handling, unless the driver asks for the real thing in the settings */
 export const easy = () => G.set.drive !== 'real';
 export class Vehicle {
