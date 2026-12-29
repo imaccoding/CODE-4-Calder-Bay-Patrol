@@ -1,7 +1,7 @@
 // Static geometry accumulator: everything in one chunk that shares a material becomes one mesh
 import * as THREE from 'three/webgpu'; import { Still } from '../core/still.js';
 const SPEC = { // extra vertex attributes per material
-  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, grate: { color: 3, gb: 2 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, nam0: { uv: 2, em: 1 }, nam1: { uv: 2, em: 1 }, nam2: { uv: 2, em: 1 }, nam3: { uv: 2, em: 1 }, wire: { color: 3 }, hway: { rd: 4 }, earth: { color: 3 }, flood: { color: 3 },
+  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, dial: { color: 3 }, metal: { color: 3 }, grate: { color: 3, gb: 2 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, nam0: { uv: 2, em: 1 }, nam1: { uv: 2, em: 1 }, nam2: { uv: 2, em: 1 }, nam3: { uv: 2, em: 1 }, wire: { color: 3 }, hway: { rd: 4 }, earth: { color: 3 }, flood: { color: 3 },
 };
 const _c = new THREE.Color(), colCache = new Map(), ONE = [1, 1, 1], NONE = [0, 0, 0, 0];
 /** sRGB hex -> linear rgb triple */

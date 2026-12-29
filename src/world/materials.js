@@ -167,6 +167,8 @@ export async function buildMaterials(signTex) {
   { const m = std(); const w = P.mul(1.7), t = U.t.mul(.5); const a = abs(vnoise(w.add(vec2(t, t.mul(.6)))).sub(vnoise(w.mul(1.27).sub(vec2(t.mul(.8), t).add(5))))); m.colorNode = mix(vec3(.07, .33, .42), vec3(.3, .62, .66), smoothstep(.09, 0, a).mul(.55)).mul(mix(float(1), float(.7), U.wet)); m.normalNode = transformNormalToView(normalize(vec3(vnoise(w.mul(1.9).add(t)).sub(.5).mul(.12), 1, vnoise(w.mul(2.1).sub(t)).sub(.5).mul(.12)))); m.emissiveNode = vec3(.02, .22, .3).mul(U.night).mul(.35); m.roughness = .06; M.pool = m; }
   // self-lit vertex coloured (lamp heads, signs without text); intensity scaled by night
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb.mul(.5); m.emissiveNode = vertexColor().rgb.mul(U.lamp.mul(9).add(.06)); m.roughness = .4; M.lampGlow = m; }
+  // clock faces: lit from behind, softly, so that the hands still read at night
+  { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb.mul(.75); m.emissiveNode = vertexColor().rgb.mul(U.lamp.mul(.38)); m.roughness = .5; M.dial = m; }
 
   { const m = std(); const em = attribute('em', 'float'); const c = texture(signTex, uv()).rgb; m.colorNode = c.mul(.8); m.emissiveNode = signGlow(c).mul(em).mul(U.lamp.mul(mix(float(.35), float(1.5), U.shopLit))); m.roughness = .38; M.sign = m; }
   // ------------------------------------------------ facade
