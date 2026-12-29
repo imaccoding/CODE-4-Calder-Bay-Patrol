@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { parseAuto } from './autofile.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'; import { parseAuto } from './autofile.js'; import { pack, packReady } from './packtex.js';
 
 const BASE = import.meta.env.BASE_URL + 'assets/';
 const cache = new Map();
@@ -27,7 +27,7 @@ export function tex(path, { srgb = false, repeat = true, flip = false, noise = 0
     t.flipY = false; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping;
     t.anisotropy = aniso; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.needsUpdate = true;
-    return t;
+    t.name = path; await packReady(); return pack(t);
   })()));
 }
 /** Stack same-size images in one array texture so a whole district shares one facade material. */
@@ -40,7 +40,7 @@ export function texArray(paths, { srgb = false, size = 512 } = {}) {
     const t = new THREE.DataArrayTexture(data, size, size, paths.length);
     t.format = THREE.RGBAFormat; t.type = THREE.UnsignedByteType; t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
     t.wrapS = t.wrapT = THREE.RepeatWrapping; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
-    t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; return t;
+    t.generateMipmaps = true; t.anisotropy = aniso; t.needsUpdate = true; t.name = paths[0]; await packReady(); return pack(t);
   })()));
 }
 const bin = async p => { const r = await fetch(BASE + p); if (!r.ok || (r.headers.get('content-type') || '').includes('text/html')) throw new Error('missing ' + p); return r.arrayBuffer(); };
@@ -93,8 +93,8 @@ export const loadCar = name => once('v:' + name, () => track((async () => {
 // ------------------------------------------------------------------ props
 const gltf = new GLTFLoader();
 export const loadProp = name => once('p:' + name, () => track((async () => {
-  const s = (await gltf.loadAsync(BASE + `props/${name}.glb`)).scene; s.updateMatrixWorld(true);
-  const parts = []; s.traverse(m => { if (m.isMesh) { const g = m.geometry.clone(); g.applyMatrix4 && deq(g); g.applyMatrix4(m.matrixWorld); parts.push({ geo: g, mat: m.material, name: m.name }); } });
+  const s = (await gltf.loadAsync(BASE + `props/${name}.glb`)).scene; s.updateMatrixWorld(true); await packReady();
+  const parts = []; s.traverse(m => { if (m.isMesh) { for (const v of Object.values(m.material)) if (v?.isTexture) pack(v); const g = m.geometry.clone(); g.applyMatrix4 && deq(g); g.applyMatrix4(m.matrixWorld); parts.push({ geo: g, mat: m.material, name: m.name }); } });
   return parts;
 })()));
 function deq(g) { // quantized -> float so the node transform can be baked in

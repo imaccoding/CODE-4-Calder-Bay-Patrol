@@ -1,5 +1,5 @@
 // What is painted on vehicles in service: patrol cars, taxis, ambulances. Every side is drawn once as a picture (left, right, back, front) and laid on the paint by place on the body
-import * as THREE from 'three/webgpu';
+import * as THREE from 'three/webgpu'; import { pack } from '../core/packtex.js';
 import { texture, vec2, vec3, float, mix, smoothstep, step, abs, clamp, select, positionGeometry } from 'three/tsl'; import { own } from '../core/family.js';
 const MAROON = '#5e0f1b', GOLD = '#d3a62f', INK = '#23262b', WHITE = '#eceeee', SILVER = '#aeb4b9';
 const TH = p => `800 ${p}px "Leelawadee UI",Tahoma,sans-serif`, EN = p => `700 ${p}px Bahnschrift,"Arial Narrow",Arial,sans-serif`, HV = p => `900 ${p}px Arial,sans-serif`;
@@ -32,7 +32,7 @@ export function drawSkin(lv, zmin, zmax, grid) {
     chevron(y0, y1, a, b) { q.box(-1.2, 1.2, y0, y1, a); g.fillStyle = b; for (const s of [-1, 1]) { g.save(); g.beginPath(); g.rect(Math.min(X(0), X(s * 1.2)), Y(y1), 1.2 * k, (y1 - y0) * k); g.clip(); for (let i = -1; i < 9; i++) { const u = i * .3; g.beginPath(); for (const [x, y] of [[u, y0], [u + .15, y0], [u - .45, y1], [u - .6, y1]]) g.lineTo(X(s * x), Y(y)); g.fill(); } g.restore(); } } };
     if (grid) { g.fillStyle = '#e8e8e8'; g.fillRect(ox, oy, w, ROW); g.font = '22px Arial'; for (let y = .2; y < 1.6; y += .1) { g.fillStyle = Math.round(y * 10) % 5 ? '#999' : '#d00'; g.fillRect(ox, Y(y) - 1, w, 2); } for (let z = -3; z < 3; z += .25) { g.fillStyle = Math.round(z * 4) % 4 ? '#99f' : '#00d'; g.fillRect(X(z) - 1, oy, 2, ROW); } g.fillStyle = '#000'; for (let y = .2; y < 1.6; y += .2) for (let z = -2.5; z < 3; z += .5) g.fillText(y.toFixed(1) + '/' + z, X(z), Y(y) - 4); } else f?.(q); g.restore(); };
   view(0, 0, 2048, z => (zmax - z) * k, 1, lv.side); view(0, ROW, 2048, z => (z - zmin) * k, -1, lv.side); view(0, ROW * 2, 1024, x => 512 - x * k, 1, lv.rear); view(1024, ROW * 2, 1024, x => 1536 + x * k, 1, lv.front);
-  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { t, k };
+  const t = new THREE.CanvasTexture(c); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return { t: pack(t), k };
 }
 /** what the shared shader below needs to know about one kind of vehicle; lies on its material */
 export function skinMaps(lv, zmin, zmax) { const { t, k } = drawSkin(lv, zmin, zmax, globalThis.GRID); return { skT: t, skK: new THREE.Vector4(k, zmin, zmax, lv.split ?? 9), skA: new THREE.Color(lv.a === 'paint' ? '#fff' : lv.a), skW: new THREE.Vector4(lv.a === 'paint' ? 1 : 0, lv.top ? 1 : 0, 0, 0) }; }
