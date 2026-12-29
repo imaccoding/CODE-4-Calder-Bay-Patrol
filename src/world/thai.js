@@ -194,7 +194,7 @@ export class Isle {
     }
     for (const e of r.edges) {
       const at = (s, d = 0) => { const L = strip(e.P, e.C, s, Math.min(e.len, s + .6)), p = L[0], q = L[1] || p, y = Math.atan2(q[0] - p[0], q[1] - p[1]); return [p[0] + Math.cos(y) * d, p[1] - Math.sin(y) * d, y]; }, s0 = e.t[0] + 5, s1 = e.len - e.t[1] - 5;
-      if (town && /^(Thalang Road|Soi Rommani|Rommanee|Krabi Road|Debuk Road)/.test(e.name)) for (let s = s0 + 3; s < s1; s += 13) { const [x, z, y] = at(s); this.prop('lanterns', x, z, y, { y: CURB, w: e.hw * 2 + 3.6, seed: e.id * 7 + (s | 0) }); this.lamps.push({ x, z, y: 5.6, c: [1, .36, .2], p: .55, r: 10 }); }
+      if (town && /^(Thalang Road|Soi Rommani|Rommanee|Krabi Road|Debuk Road)/.test(e.name) || /* Hat Yai dresses the three Niphat Uthit roads of its Chinese quarter in red lanterns */ r.id === 'hatyai' && /^ถนนนิพัทธ์อุทิศ [123]$/.test(e.th)) for (let s = s0 + 3; s < s1; s += 13) { const [x, z, y] = at(s); this.prop('lanterns', x, z, y, { y: CURB, w: e.hw * 2 + 3.6, seed: e.id * 7 + (s | 0) }); this.lamps.push({ x, z, y: 5.6, c: [1, .36, .2], p: .55, r: 10 }); }
       if (/^Bangla Road/.test(e.name)) { for (let s = s0, k = 0; s < s1; s += 9, k++) { const [x, z] = at(s, (k & 1 ? 1 : -1) * (e.hw + .6)); this.lamps.push({ x, z, y: 4.6, c: NEON[k % NEON.length], p: 1.05, r: 13 }); } this.bangla = [...(this.bangla || []), at(e.P[0][0] < e.P.at(-1)[0] ? s0 : s1).concat(e.hw)]; }
     }
     if (this.bangla) { const b = this.bangla.sort((a, c) => a[0] - c[0])[0]; this.prop('gate', b[0], b[1], b[2], { w: b[3] * 2 + 2.6, y: CURB }); }
