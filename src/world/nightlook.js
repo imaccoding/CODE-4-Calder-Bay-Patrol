@@ -22,6 +22,7 @@ export const LOOK = {
   nakhonsi: { lamp: [1, .84, .59], power: .5, main: .95, head: '#ffe1a6', navy: .65, flood: true }, // the old city of the south: warm light, the great relic chedi floodlit from all four sides
   hatyai: { lamp: [1, .83, .6], power: .5, main: .96, head: '#ffe2ae', navy: .55, flood: true }, // the trading city of the far south that shops late: bright warm streets, lanterns over its old quarter
   phukettown: { lamp: [1, .8, .52], power: .5, main: .94, head: '#ffd89a', navy: .65, flood: true }, // the old town by night: amber lamps and lanterns on the Sino-Portuguese fronts, the clock tower lit
+  patong: { lamp: [1, .88, .7], power: .46, main: .9, head: '#fff0d8', navy: 1 }, // the island's night-life beach: bright warm lamps along the sand, a deep blue sea night
   chiangmai: { lamp: [1, .84, .59], power: .5, main: .96, head: '#ffe3b0', navy: .65, flood: true }, // the capital of the north: warm lamps, the old moat city's gate and great chedi under floodlights
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
