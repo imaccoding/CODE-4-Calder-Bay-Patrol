@@ -10,6 +10,7 @@ export const LOOK = {
   bangkok: { lamp: [1, .83, .58], power: .52, main: .8, head: '#ffe6bd', navy: .25 }, // the capital is better lit than a beach town, under a warm haze
   siam: { lamp: [1, .91, .8], power: .55, main: .95, head: '#fff1dc', navy: .25 }, // the shopping district: newer, whiter lamps
   ayutthaya: { lamp: [1, .8, .54], power: .5, main: .72, head: '#ffe0a8', navy: .65, flood: true }, // a quiet old capital: low amber lamps, and its ruins under floodlights
+  huahin: { lamp: [1, .86, .66], power: .44, main: .86, head: '#ffe9c6', navy: .85 }, // the old royal seaside town: warm lamps under a clear sea night
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
 let towns = [];
