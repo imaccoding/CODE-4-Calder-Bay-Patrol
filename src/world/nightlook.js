@@ -19,6 +19,7 @@ export const LOOK = {
   udon: { lamp: [1, .84, .62], power: .5, main: .96, head: '#ffe4b0', navy: .55, flood: true }, // a trading town that stays up late: bright streets, its two roundabouts lit
   ubon: { lamp: [1, .82, .57], power: .5, main: .95, head: '#ffdfa6', navy: .65, flood: true }, // the city of the candle festival: warm gold light, the great candle lit
   surat: { lamp: [1, .83, .58], power: .5, main: .95, head: '#ffe0a8', navy: .65, flood: true }, // the river town of the pull-the-Buddha festival: warm light, its float and clock tower lit
+  nakhonsi: { lamp: [1, .84, .59], power: .5, main: .95, head: '#ffe1a6', navy: .65, flood: true }, // the old city of the south: warm light, the great relic chedi floodlit from all four sides
   chiangmai: { lamp: [1, .84, .59], power: .5, main: .96, head: '#ffe3b0', navy: .65, flood: true }, // the capital of the north: warm lamps, the old moat city's gate and great chedi under floodlights
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
