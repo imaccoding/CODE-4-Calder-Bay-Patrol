@@ -1,12 +1,12 @@
 // The map every screen shares: one country, one land colour. Cities are not sheets on top of it, only places where the streets get dense.
-import { wrapPi, smooth } from '../core/util.js'; import { segYaw } from '../world/layout.js'; import { regions, links, byways, baseUrl } from '../world/region.js'; import { country } from '../world/country.js'; import { hub, place, drops, HOME } from '../world/hub.js';
+import { wrapPi, smooth } from '../core/util.js'; import { segYaw } from '../world/layout.js'; import { regions, links, byways, baseUrl, mapEv } from '../world/region.js'; export { mapEv }; import { country } from '../world/country.js'; import { hub, place, drops, HOME } from '../world/hub.js';
 /** map colours; the masks of the cities are painted with the same ones, so no edge can show */
 export const INK = { sea: '#2c4654', land: '#2a3034', far: '#1f2427', park: '#304034', house: '#3a4247', rim: '#121517', hwy: '#e8c26a', main: '#d3d8da', mid: '#a3abaf', lane: '#737c81', call: '#f5c33b', way: '#c77dff' };
 const TINT = { hotel: '#3d4759', bar: '#4d3a4d', temple: '#5c4d28', mosque: '#33513f', shrine: '#57322e', market: '#4b4231' }, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
 let shapes = null; /** coast, lakes, rivers and provinces as paths in world units */
 export function landPaths() { if (shapes) return shapes; const P = country.plan, mk = (L, close) => { const p = new Path2D(); for (const q of L) { for (let i = 0; i < q.length; i += 2) i ? p.lineTo(q[i], q[i + 1]) : p.moveTo(q[0], q[1]); if (close) p.closePath(); } return p; }; const B = [1e9, 1e9, -1e9, -1e9]; for (const q of P.lands || []) for (let i = 0; i < q.length; i += 2) { B[0] = Math.min(B[0], q[i]); B[1] = Math.min(B[1], q[i + 1]); B[2] = Math.max(B[2], q[i]); B[3] = Math.max(B[3], q[i + 1]); } return shapes = { box: B, thai: mk(P.outline, 1), lands: mk(P.lands || [], 1), rivers: mk(P.rivers), provs: mk(P.provs.flatMap(p => p.r), 1) }; }
 // ------------------------------------------------------------- water and parks of a city
-const GR = new Map(), KEEP = 5; let clock = 0; export const mapEv = { n: 0 }; /* n goes up whenever something new can be drawn */
+const GR = new Map(), KEEP = 5; let clock = 0;
 function ground(r, small) {
   const g = GR.get(r) || GR.set(r, {}).get(r); g.at = ++clock; if (small ? g.lo : g.hi) return small ? g.lo : g.hi; if (g.busy) return g.lo; g.busy = true;
   (async () => {
