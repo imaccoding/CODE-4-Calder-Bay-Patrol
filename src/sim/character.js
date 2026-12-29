@@ -43,7 +43,8 @@ const lodCache = new Map();
 /** same vertices, thinner index buffer; keeps the material groups of the full mesh */
 function lodGeo(geo, body, groups, level) {
   const key = body + groups.map(g => g.src).join() + level; if (lodCache.has(key)) return lodCache.get(key); const L = lods.get('chr/' + body)?.[level]; if (!L) return geo;
-  const parts = groups.map(g => L[g.src] || geo.index.array.subarray(g.start, g.start + g.count)); const n = parts.reduce((a, p) => a + p.length, 0), ix = new Uint16Array(n), out = new THREE.BufferGeometry(); for (const k in geo.attributes) out.setAttribute(k, geo.attributes[k]); let o = 0; parts.forEach((p, i) => { ix.set(p, o); out.addGroup(o, p.length, groups[i].mat); o += p.length; });
+  /* a part the thinning emptied (hair, lashes) keeps its full mesh: left empty it vanished at a distance, and drew nothing */
+  const parts = groups.map(g => L[g.src]?.length ? L[g.src] : geo.index.array.subarray(g.start, g.start + g.count)); const n = parts.reduce((a, p) => a + p.length, 0), ix = new Uint16Array(n), out = new THREE.BufferGeometry(); for (const k in geo.attributes) out.setAttribute(k, geo.attributes[k]); let o = 0; parts.forEach((p, i) => { ix.set(p, o); out.addGroup(o, p.length, groups[i].mat); o += p.length; });
   out.setIndex(new THREE.BufferAttribute(ix, 1)); out.boundingSphere = geo.boundingSphere; out.boundingBox = geo.boundingBox; lodCache.set(key, out); return out;
 }
 export class Character {
