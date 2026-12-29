@@ -7,7 +7,7 @@ import {
 import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js'; import { inTownNode } from './nightlook.js';
 
 export const U = {
-  wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0),
+  wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0), show: uniform(0),
 };
 export const h21 = Fn(([p]) => { const q = fract(p.xyx.mul(vec3(.1031, .1030, .0973))).toVar(); q.addAssign(dot(q, q.yzx.add(33.33))); return fract(q.x.add(q.y).mul(q.z)); });
 export const h22 = Fn(([p]) => { const q = fract(p.xyx.mul(vec3(.1031, .1030, .0973))).toVar(); q.addAssign(dot(q, q.yzx.add(33.33))); return fract(q.xx.add(q.yz).mul(q.zy)); });
@@ -167,6 +167,10 @@ export async function buildMaterials(signTex) {
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb; m.roughness = .38; m.metalness = .75; M.metal = m; }
   // the same steel under floodlights (the bridge over the Kwae at night): warm, strongest near the deck
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb; m.roughness = .38; m.metalness = .75; m.emissiveNode = vec3(.9, .48, .18).mul(U.lamp).mul(mix(float(.105), float(.035), smoothstep(0, 5, positionWorld.y))); M.steel = m; }
+  /* the carved gold of Chiang Rai's clock tower: a lattice of lozenges with a boss in each, worn to an even gold in the distance. Lit all night; at 7, 8 and 9 in the evening (U.show, sky.js) its light turns through colours that climb the tower */
+  { const m = std({ vertexColors: true }), u = positionWorld.x.mul(normalWorld.z).sub(positionWorld.z.mul(normalWorld.x)).mul(4.8), v = positionWorld.y.mul(4.8), s = u.add(v), t = u.sub(v), a = abs(fract(s).sub(.5)), b = abs(fract(t).sub(.5)), far = smoothstep(.15, .45, max(fwidth(s), fwidth(t))), c = vertexColor().rgb.mul(mix(float(1.18).sub(step(.42, max(a, b)).mul(.34)).add(step(a.add(b), .24).mul(.3)), float(1.1), far));
+    const lit = max(dot(normalWorld, vec3(.8, -.25, .55)), dot(normalWorld, vec3(-.55, -.25, -.8)).mul(.6)).max(0).mul(.7).add(.3), hue = vec3(.5).add(cos(vec3(0, 2.094, 4.189).add(U.t.mul(.8)).add(positionWorld.y.mul(.42))).mul(.5));
+    m.colorNode = c; m.roughness = .34; m.metalness = .5; m.emissiveNode = mix(c.mul(vec3(1, .66, .28)).mul(U.lamp).mul(.42), hue.mul(c.r.add(c.g)).mul(.48), U.show).mul(lit); M.gild = m; }
   /* the rods of balconies and window cages, on one flat sheet. gb.x counts them (one starts at every whole number), gb.y is the share of the gap a rod takes. A few streets off a rod is thinner than a pixel, and rods built one by one break up into black blots; here each pixel is filled as often as it has iron in it, and the smoothing over frames evens that out */
   { const m = std({ vertexColors: true, alphaTest: .5, side: THREE.DoubleSide }); const g = attribute('gb', 'vec2'), u = g.x, see = positionWorld.sub(cameraPosition), /* a rod is square: looked at from the side its flank fills part of the gap as well */ slant = abs(see.x.mul(normalWorld.z).sub(see.z.mul(normalWorld.x))).div(abs(dot(see, normalWorld)).max(.05)), d = g.y.mul(slant.add(1)).min(1), w = fwidth(u).max(1e-4), upTo = x => floor(x).mul(d).add(min(fract(x), d)), iron = upTo(u.add(w.mul(.5))).sub(upTo(u.sub(w.mul(.5)))).div(w);
     m.colorNode = vertexColor().rgb; m.opacityNode = step(interleavedGradientNoise(screenCoordinate.xy.add(float(frameId).mod(16).mul(5.588))), iron); m.roughness = .38; m.metalness = .75; M.grate = m; }

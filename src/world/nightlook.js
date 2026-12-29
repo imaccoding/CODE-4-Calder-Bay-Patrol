@@ -13,6 +13,7 @@ export const LOOK = {
   huahin: { lamp: [1, .86, .66], power: .44, main: .86, head: '#ffe9c6', navy: .85 }, // the old royal seaside town: warm lamps under a clear sea night
   kanchanaburi: { lamp: [1, .84, .6], power: .46, main: .84, head: '#ffe4b8', navy: .9 }, // a river town under the hills: warm lamps, a deep dark sky, the bridge lit up
   phitsanulok: { lamp: [1, .83, .57], power: .48, main: .84, head: '#ffe2ae', navy: .6, flood: true }, // a city of the lower north on the Nan: amber lamps, the golden prang of its great temple under floodlights
+  chiangrai: { lamp: [1, .83, .58], power: .5, main: .95, head: '#ffe2ae', navy: .8, flood: true }, // the northern tip, a hill town under a cool clear sky: amber lamps, floodlights round the golden clock tower
   chiangmai: { lamp: [1, .84, .59], power: .5, main: .96, head: '#ffe3b0', navy: .65, flood: true }, // the capital of the north: warm lamps, the old moat city's gate and great chedi under floodlights
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
