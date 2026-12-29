@@ -4,7 +4,7 @@ import {
   Fn, If, float, int, vec2, vec3, vec4, attribute, uv, texture, positionWorld, positionLocal, normalWorld, cameraPosition, cameraViewMatrix,
   mix, step, smoothstep, clamp, abs, min, max, fract, floor, mod, sin, cos, exp, dot, length, normalize, log2, fwidth, sign, select, hash, mx_noise_float, time, saturate, pow, varying, positionViewDirection, normalView, instanceIndex, normalGeometry, transformNormalToView, normalLocal, vertexColor, atan, struct, normalMap, varyingProperty, property, output, Discard, frontFacing, faceDirection, instance, cameraFar, cameraNear, frameId, screenCoordinate, interleavedGradientNoise
 } from 'three/tsl'; import { uniform } from '../core/shared.js';
-import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js'; import { townRect } from './nightlook.js';
+import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js'; import { inTownNode } from './nightlook.js';
 
 export const U = {
   wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0),
@@ -58,7 +58,7 @@ export async function buildMaterials(signTex) {
   const wear = wearTex(); /* asphalt: stones in a grey binder that the sun has bleached; younger stretches are darker. Returns {c, r, n, w}: colour, roughness, tilt, and the wear picture */
   const asphaltBase = (p) => {
     const q = vec2(p.x.mul(.8).sub(p.y.mul(.6)), p.x.mul(.6).add(p.y.mul(.8))), lum = c => c.rgb.dot(vec3(.33)), a = lum(texture(asD, p.mul(.31))), b = lum(texture(asD, q.mul(.213).add(.37))), k = smoothstep(.35, .65, fbmT(p.mul(.07))), mean = lum(texture(asD, p.mul(.31)).level(9)).max(.02), stone = lum(texture(as2D, q.mul(.86))), mean2 = lum(texture(as2D, p).level(9)).max(.02);
-    const here = step(townRect.x, p.x).mul(step(p.x, townRect.z)).mul(step(townRect.y, p.y)).mul(step(p.y, townRect.w)).toVar(); /* Pattaya: a darker road with fewer and fainter sealed cracks, which read as scribbles under its lamps */
+    const here = inTownNode(p.x, p.y).toVar(); /* the new look: a darker road with fewer and fainter sealed cracks, which read as scribbles under its lamps */
     const det = mix(a, b, k).div(mean), grit = stone.div(mean2), w = texture(wear, p.div(TILE_M)).toVar(), w2 = texture(wear, q.div(TILE_M * 1.36).add(.31)).toVar(); const age = smoothstep(.38, .62, fbmT(p.mul(.011).add(3))).toVar(), /* crazed patches are few, their cells a hand wide, their rims ragged */ broken = smoothstep(.6, .72, fbmT(p.mul(.055).add(21)).add(fbmT(p.mul(.7)).sub(.5).mul(.22))).toVar(), some = smoothstep(.42, .56, fbmT(p.mul(.031).add(60))).toVar();
     const c = mix(vec3(.074, .074, .076), vec3(.138, .136, .132), age).mul(mix(float(1), det, 1.25).clamp(.35, 1.9)).mul(mix(float(1), grit, .6).clamp(.5, 1.7)).mul(fbmT(p.mul(.35)).mul(.24).add(.88)).toVar();
     c.mulAssign(float(1).sub(w.a.mul(.42)).sub(w2.a.mul(.2))); /* crazing as it breaks: the cells pulled out of shape, large and small, and many edges not yet open */ const warp = vec2(fbmT(p.mul(1.9)), fbmT(p.mul(1.9).add(9.7))).sub(.5), craze = texture(wear, q.div(TILE_M * .43).add(warp.mul(.035))).r.mul(broken).mul(smoothstep(.3, .62, fbmT(p.mul(.9).add(31)))).mul(mix(float(.72), float(.42), here)); c.mulAssign(float(1).sub(max(craze, w.g.mul(some).mul(mix(float(.72), float(.28), here))))); const tar = max(w.b, w2.b.mul(.8).mul(here.oneMinus())).mul(some).toVar(); c.assign(mix(c, vec3(.022, .022, .024), smoothstep(.25, .6, tar).mul(mix(float(.85), float(.38), here)))); c.mulAssign(mix(float(1), float(.55), here));
@@ -117,7 +117,7 @@ export async function buildMaterials(signTex) {
   {
     const lot = attribute('lot', 'vec4');
     M.lot = flat(Fn(() => { const b = asphaltBase(P); const c = b.c.mul(1.06).toVar(), r = b.r.toVar(), n = b.n.toVar(); const f = fwidth(lot.x).mul(.75);
-      const ln = line(fract(lot.x.div(2.75)).sub(.5).mul(2.75), .1, f).mul(boxm(lot.y, .3, 5.2, fwidth(lot.y))).mul(lot.z).mul(fbmT(P.mul(2)).mul(.5).add(.45)); /* in Pattaya a car park is poured concrete, not the road's tarmac: paler, smoother, cast in slabs of four metres with sawn joints */ const here = step(townRect.x, P.x).mul(step(P.x, townRect.z)).mul(step(townRect.y, P.y)).mul(step(P.y, townRect.w)).toVar(); const slab = P.div(4), off = abs(fract(slab).sub(.5)).sub(.5).abs().mul(4), fw = fwidth(P).mul(.75); const joint = max(clamp(float(.016).sub(off.x).div(max(fw.x, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.x, .001)), 0, 1)), clamp(float(.016).sub(off.y).div(max(fw.y, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.y, .001)), 0, 1)));
+      const ln = line(fract(lot.x.div(2.75)).sub(.5).mul(2.75), .1, f).mul(boxm(lot.y, .3, 5.2, fwidth(lot.y))).mul(lot.z).mul(fbmT(P.mul(2)).mul(.5).add(.45)); /* with the new look a car park is poured concrete, not the road's tarmac: paler, smoother, cast in slabs of four metres with sawn joints */ const here = inTownNode(P.x, P.y).toVar(); const slab = P.div(4), off = abs(fract(slab).sub(.5)).sub(.5).abs().mul(4), fw = fwidth(P).mul(.75); const joint = max(clamp(float(.016).sub(off.x).div(max(fw.x, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.x, .001)), 0, 1)), clamp(float(.016).sub(off.y).div(max(fw.y, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.y, .001)), 0, 1)));
       const cc = vec3(.135, .13, .12).mul(texture(coD, P.mul(.42)).rgb.dot(vec3(.33)).mul(.9).add(.62)).mul(h21(floor(slab)).mul(.16).add(.92)).mul(fbmT(P.mul(.3)).mul(.3).add(.85)).mul(float(1).sub(joint.mul(.6))).mul(mix(float(1), c.dot(vec3(.33)).mul(9.5) /* the stones show through, as on worn concrete */, .42)).mul(smoothstep(.3, .75, fbmT(P.mul(1.6).add(4))).mul(.24).add(.86)); c.assign(mix(c, cc, here)); r.assign(mix(r, float(.8), here)); n.mulAssign(float(1).sub(here.mul(.7)));
       c.assign(mix(c, vec3(.62, .62, .6), ln)); wetGround(P, c, r, n, float(.02)); return vec4(c, r); }));
   }
@@ -178,7 +178,7 @@ export async function buildMaterials(signTex) {
     const eval_ = () => {
       const st = uv(), lay = floor(fa.x.add(.5)), wt = floor(fa.y.add(.5)), seed = floor(fa.z.mul(1024)).add(.5).div(1024), fh = fa.w, W = fb.x, H = fb.y, gt = floor(fb.z.add(.5)), GH0 = fb.w;
       const V = normalize(positionWorld.sub(cameraPosition)); const vd = vec3(dot(V, Tn), V.y, dot(V, N).negate().max(.04)); // z into the wall
-      const here = step(townRect.x, positionWorld.x).mul(step(positionWorld.x, townRect.z)).mul(step(townRect.y, positionWorld.z)).mul(step(positionWorld.z, townRect.w)).toVar(); // Pattaya's look (nightlook.js)
+      const here = inTownNode(positionWorld.x, positionWorld.z).toVar(); // the new look (nightlook.js)
       const q0 = select(lay.equal(9), st.yx, st).mul(layerScale(lay)); const tx = texture(fD, q0).depth(int(lay)).rgb;
       const lum = tx.dot(vec3(.3, .59, .11));
       const brick = step(lay, 3.5), tin = step(10.5, lay);

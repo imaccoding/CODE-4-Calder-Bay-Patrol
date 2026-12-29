@@ -1,15 +1,30 @@
-// Pattaya's night look. The old light burnt white shirts and faces out and turned the whole road yellow: the street lamps were strong and orange, and dipped beams
-// lit a shirt twenty metres off as they lit the tarmac. Everything that is changed here is changed for Pattaya only, and ?oldnight in the address takes it all back
-import * as THREE from 'three/webgpu';
+// The new night look, brought to one city after another. The old light burnt white shirts and faces out and turned the whole road yellow: the street lamps were strong
+// and orange, and dipped beams lit a shirt twenty metres off as they lit the tarmac. A city in LOOK has the new light and street detail; ?oldnight takes it all back
+import * as THREE from 'three/webgpu'; import { step } from 'three/tsl';
 import { regionBy } from './region.js'; import { clamp } from '../core/util.js'; import { uniform } from '../core/shared.js';
 export const NIGHT = { on: !new URLSearchParams(globalThis.location?.search || '').has('oldnight') };
-export const inLook = r => NIGHT.on && r?.id === 'pattaya';
-/** where the shaders are to use the new look (x0, z0, x1, z1); nowhere until the map is known */
-export const townRect = uniform(new THREE.Vector4(1, 1, 0, 0));
-export function markTown() { const r = NIGHT.on && regionBy('pattaya'); if (r) townRect.value.set(r.x0, r.z0, r.x1, r.z1); }
-export const inTown = (x, z) => { const r = townRect.value; return x > r.x && x < r.z && z > r.y && z < r.w; };
-/** what of a dipped beam is taken away above the lamp, at a place: all of it inside the city, fading out over the first 80 m beyond */
-let city = null; export const dipCut = (x, z) => { if (!NIGHT.on || !(city ||= regionBy('pattaya'))) return 0; return .88 * clamp(1 - Math.hypot(Math.max(city.x0 - x, x - city.x1, 0), Math.max(city.z0 - z, z - city.z1, 0)) / 80, 0, 1); };
-/** street lamps (marked st): less than half as strong, and soft white instead of orange. Shop fronts and awnings keep their warm light */
+/** the cities that have it, and what is each one's own. lamp: the colour of its street lamps, power: how strong they are beside the old ones, head: the colour of the glass under them, navy: how far the glow of the town in the
+ *  sky is turned down (1: a deep blue night, as over the beach; 0: the warm haze of a great city) */
+export const LOOK = {
+  pattaya: { lamp: [1, .9, .77], power: .36, head: '#fff0da', navy: 1 },
+  bangkok: { lamp: [1, .83, .58], power: .52, head: '#ffe6bd', navy: .25 }, // the capital is better lit than a beach town, under a warm haze
+};
+export const inLook = r => NIGHT.on && !!LOOK[r?.id];
+let towns = [];
+/** to be called once the map is known */
+export function markTown() { towns = NIGHT.on ? Object.keys(LOOK).map(regionBy).filter(Boolean) : []; }
+const gap = (r, x, z) => Math.hypot(Math.max(r.x0 - x, x - r.x1, 0), Math.max(r.z0 - z, z - r.z1, 0));
+/** where the shaders are to use the new look: the two such cities nearest the camera (x0, z0, x1, z1). Cities stand hundreds of metres apart, so a third is never near enough to tell */
+const rects = [uniform(new THREE.Vector4(1, 1, 0, 0)), uniform(new THREE.Vector4(1, 1, 0, 0))];
+export function nearTowns(x, z) { let a = null, b = null, da = 1e9, db = 1e9; for (const r of towns) { const d = gap(r, x, z); if (d < da) { b = a; db = da; a = r; da = d; } else if (d < db) { b = r; db = d; } } [a, b].forEach((r, i) => r ? rects[i].value.set(r.x0, r.z0, r.x1, r.z1) : rects[i].value.set(1, 1, 0, 0)); }
+const inRect = (r, x, z) => step(r.x, x).mul(step(x, r.z)).mul(step(r.y, z)).mul(step(z, r.w));
+/** 1 inside one of those cities, 0 outside, for the shaders */
+export const inTownNode = (x, z) => inRect(rects[0], x, z).max(inRect(rects[1], x, z));
+const townAt = (x, z) => towns.find(r => x > r.x0 && x < r.x1 && z > r.z0 && z < r.z1) || null;
+export const inTown = (x, z) => !!townAt(x, z);
+export const navyAt = (x, z) => LOOK[townAt(x, z)?.id]?.navy || 0;
+/** what of a dipped beam is taken away above the lamp, at a place: all of it inside such a city, fading out over the first 80 m beyond */
+export const dipCut = (x, z) => { let d = 1e9; for (const r of towns) d = Math.min(d, gap(r, x, z)); return .88 * clamp(1 - d / 80, 0, 1); };
+/** street lamps (marked st): weaker, and softer than the old orange. Shop fronts and awnings keep their warm light */
 /** site: the lamps of the station, the house and the dealer, which washed their walls flat. A warm shop front (spill) also lays a band of light along the pavement at its door */
-export function relight(lamps) { for (const L of lamps) if (L.st) { L.p *= .36; L.c = [1, .9, .77]; } else if (L.site) L.p *= .62; else if (L.shop) { L.p *= 1.7; L.spill = L.c[0] > L.c[2]; } }
+export function relight(lamps, id) { const { lamp, power } = LOOK[id]; for (const L of lamps) if (L.st) { L.p *= power; L.c = lamp; } else if (L.site) L.p *= .62; else if (L.shop) { L.p *= 1.7; L.spill = L.c[0] > L.c[2]; } }
