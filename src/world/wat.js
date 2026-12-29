@@ -2,11 +2,11 @@
 import { C } from './geo.js'; import { RNG, clamp } from '../core/util.js'; import { CURB } from './layout.js';
 const mul = (c, k) => C(c).map(v => v * k), hyp = Math.hypot, GOLD = '#dcb653', DEEP = ['#7a1f16', '#1f3f6a', '#1d5a3c', '#7a1f16'], TILE = [['#c4581c', '#2c6a3c'], ['#a5381a', '#2f6e40'], ['#c4581c', '#2c6a3c'], ['#2f6a4a', '#c4621e']];
 /** the steps of the roof from the ridge down to the eaves, for a hall H wide from its middle with walls up to h: [inner x, y, outer x, y] */
-function tiers(H, h) { const c1 = H + 1.2, y0 = h - .45; if (H < 3.4) { const a = H * .62, yc = y0 + (c1 - a) * .72, x1 = a + .22, y1 = yc + .2; return [[0, y1 + x1 * 1.35, x1, y1], [a, yc, c1, y0]]; } const c0 = H * .8, yc = y0 + (c1 - c0) * .62, b1 = c0 + .24, b0 = H * .42, yb1 = yc + .22, yb = yb1 + (b1 - b0) * .95, a1 = b0 + .22, ya = yb + .22; return [[0, ya + a1 * 1.42, a1, ya], [b0, yb, b1, yb1], [c0, yc, c1, y0]]; }
+export function tiers(H, h) { const c1 = H + 1.2, y0 = h - .45; if (H < 3.4) { const a = H * .62, yc = y0 + (c1 - a) * .72, x1 = a + .22, y1 = yc + .2; return [[0, y1 + x1 * 1.35, x1, y1], [a, yc, c1, y0]]; } const c0 = H * .8, yc = y0 + (c1 - c0) * .62, b1 = c0 + .24, b0 = H * .42, yb1 = yc + .22, yb = yb1 + (b1 - b0) * .95, a1 = b0 + .22, ya = yb + .22; return [[0, ya + a1 * 1.42, a1, ya], [b0, yb, b1, yb1], [c0, yc, c1, y0]]; }
 /** a flat shape seen from both sides */
 const leaf = (g, m, P, c) => { const at = { color: C(c) }; if (P.length === 3) { g.tri(m, P[0], P[1], P[2], at); g.tri(m, P[0], P[2], P[1], at); } else { g.quad(m, P[0], P[1], P[2], P[3], at); g.quad(m, P[3], P[2], P[1], P[0], at); } };
 /** one section of roof along z; ends: which of its gables show: 1 the one towards +z, 2 the other */
-function section(g, z0, z1, T, dy, [field, edge], deep, ends, part) {
+export function section(g, z0, z1, T, dy, [field, edge], deep, ends, part) {
   const far = part & 1, near = part & 2, bw = Math.min(.55, (z1 - z0) * .2);
   for (const [xi, yi, xo, yo] of T) { const L = hyp(xo - xi, yi - yo), f = 1 - Math.min(.45, L * .2) / L, at = t => [xi + (xo - xi) * t, yi + dy + (yo - yi) * t];
     if (far) for (const s of [1, -1]) { const q = (t0, t1, a, b, c) => { const [x0, y0] = at(t0), [x1, y1] = at(t1), uv = [[4500 + b, (1 - t1) * L], [4500 + a, (1 - t1) * L], [4500 + a, (1 - t0) * L], [4500 + b, (1 - t0) * L]], P = [[x1 * s, y1, b], [x1 * s, y1, a], [x0 * s, y0, a], [x0 * s, y0, b]]; if (s > 0) g.quad('shingle', ...P, { color: C(c), uv }); else g.quad('shingle', P[1], P[0], P[3], P[2], { color: C(c), uv: [uv[1], uv[0], uv[3], uv[2]] }); }, a = ends & 2 ? z0 + bw : z0, b = ends & 1 ? z1 - bw : z1; q(0, f, a, b, field); q(f, 1, z0, z1, edge); if (ends & 2) q(0, f, z0, a, edge); if (ends & 1) q(0, f, b, z1, edge);
