@@ -5,7 +5,7 @@ import { earthAt, waste } from './country.js'; import { U, fbmT, vnoiseT, fbmL, 
 const std = o => new THREE.MeshStandardNodeMaterial({ metalness: 0, ...o }); const P = positionWorld.xz;
 /** region raster as a texture: r road distance, g green, b land distance, a beach drop */
 export const SLOTS = 4;
-export function rasterTex(r) { const t = new THREE.DataTexture(r.px, r.w, r.h_, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }
+export function rasterTex(r) { /* a copy: the shop forecourts are paved on the picture only (thai.js) */ const t = new THREE.DataTexture(r.px.slice(), r.w, r.h_, THREE.RGBAFormat, THREE.UnsignedByteType); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4; t.needsUpdate = true; return t; }
 /** shared Thai materials added to the city's set */
 export function thaiMats(M, signTex) {
   const K = M.kit;

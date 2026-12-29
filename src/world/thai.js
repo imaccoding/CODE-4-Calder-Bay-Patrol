@@ -69,7 +69,7 @@ export class Isle {
   *make() {
     const { r, W } = this, M = W.M; this.tex = rasterTex(r); this.slot.show(r, this.tex); this.mg = 'gnd' + this.k; this.mt = 'tar' + this.k; this.mn = 'nam' + this.k; yield;
     { const n = new Map(); for (const e of [...r.edges].sort((a, b) => b.rank - a.rank || b.len - a.len)) if (!/^Soi off|Unnamed/.test(e.name)) n.set(e.name, e.th); this.tv = yield* this.slot.names.draw([...n].map(([en, th]) => [th, en])); } this.rl = new Set(); for (const q of r.rail) if (!q.e) for (let i = 1; i < q.p.length; i++) { const a = q.p[i - 1], b = q.p[i], n = Math.ceil(hyp(b[0] - a[0], b[1] - a[1]) / 2); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) this.rl.add((Math.floor(x / 3) + i) * 99991 + Math.floor(z / 3) + j); } }
-    yield* this.ground(); yield* this.kerbs(); yield* this.streets(); yield* this.houses(); buildSites(this, hub.r === r); yield; yield* buildMarks(this); yield* buildRails(this); yield* this.furniture(); yield* this.shore(); yield* this.places(); yield* yards(this); yield* parkKerbs(this);
+    yield* this.ground(); yield* this.kerbs(); yield* this.streets(); yield* this.houses(); yield* this.aprons(); buildSites(this, hub.r === r); yield; yield* buildMarks(this); yield* buildRails(this); yield* this.furniture(); yield* this.shore(); yield* this.places(); yield* yards(this); yield* parkKerbs(this);
     const root = this.root = new THREE.Group(); root.visible = false; W.root.add(root); for (const c of this.chunks.values()) c.g = null; for (const c of this.big.values()) { const grp = c.base = new THREE.Group(); yield* this.finish(c.g, grp); c.g = null; root.add(grp); yield; } this.trains = new Trains(W, this.lines, root); if (inLook(r) && placeOf(r.id).tags.has('sea') && (this.sea = buildShips(W.M, r, seedOf(r.id + ':ships')))) root.add(this.sea);
     let n = 0; for (const s of this.cols) { W.col.addStatic(s); if (!(++n % 300)) yield; } this.signals = this.heads.length ? new Signals(W.scene, this.heads, [], W.signTex) : null; yield; if (inLook(r)) relight(this.lamps, r.id); this.map = yield* bakeLamps(this.lamps, { x0: r.x0, z0: r.z0, w: r.w, h: r.h_ }, 2); this.glows = this.lamps.filter(l => l.y > 4.5); /* rain and fog glow round these */ this.lamps = []; yield; W.furnish(this); pois.push(...this.pois); this.done = true; root.visible = true;
   }
@@ -121,6 +121,17 @@ export class Isle {
       // colliders: one box where the footprint is close to a rectangle, thin boxes along the walls otherwise
       if (b.home || b.wat) { for (const s of (b.home ? homes : wat).solids(b)) this.solid(s); continue; } const h = b.H + (b.roof === 'tile' ? 1.5 : .6), le = E.reduce((a, e) => e.l > a.l ? e : a), y = Math.atan2(le.b[0] - le.a[0], le.b[1] - le.a[1]), s = Math.sin(y), c = Math.cos(y); let u0 = 1e9, u1 = -1e9, v0 = 1e9, v1 = -1e9; for (const [x, z] of p) { const u = x * c - z * s, v = x * s + z * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); } const U = (u0 + u1) / 2, V = (v0 + v1) / 2; if (k === 'market') for (const q of p) this.solid({ x: q[0], z: q[1], r: .16, h: 4 }); else if (A / ((u1 - u0) * (v1 - v0)) > .9 && clearBox(r, U * c + V * s, -U * s + V * c, y, (u1 - u0) / 2, (v1 - v0) / 2)) this.solid({ box: 1, x: U * c + V * s, z: -U * s + V * c, yaw: y, hw: (u1 - u0) / 2, hl: (v1 - v0) / 2, h, b }); else for (const e of E) if (e.l > .5) this.solid(beam([e.a[0] - e.nx * .4, e.a[1] - e.nz * .4], [e.b[0] - e.nx * .4, e.b[1] - e.nz * .4], .4, h, { b }));
     }
+  }
+  /** a shop that stands back from the footway is paved from its front to it, not left in grass with its tables in the weeds. Painted on the ground's picture only (footway, 1.9 m from the road), so kerbs, heights and the map stay as surveyed */
+  *aprons() {
+    const { r } = this, px = this.tex.image.data, WALK = 128 + Math.round(1.9 * 28); let n = 0;
+    for (const b of r.buildings) { if (!(++n % 200)) yield; for (const e of b.E || []) for (const u of e.u || []) {
+      const mx = (u.a[0] + u.b[0]) / 2 + e.nx * .5, mz = (u.a[1] + u.b[1]) / 2 + e.nz * .5; if (!(r.road(mx, mz) > 2.2)) continue;
+      /* the picture counts no further than 4.5 m from a road: how deep to pave comes from the streets themselves */ const q = nearestSeg(mx, mz), d = Math.min(q ? q.d - q.g.hw : 4.5, 14);
+      const tx = (u.b[0] - u.a[0]) / u.w, tz = (u.b[1] - u.a[1]) / u.w;
+      for (let o = 0; o < d - 1.2; o += .7) for (let s = 0; s <= u.w; s += .7) { const i = Math.floor(u.a[0] + tx * s + e.nx * o - r.gx), j = Math.floor(u.a[1] + tz * s + e.nz * o - r.gz); if (i < 0 || j < 0 || i >= r.w || j >= r.h_) continue; const k = (j * r.w + i) * 4; if (px[k] > WALK && px[k + 2] > 144 && !px[k + 3]) px[k] = WALK; /* not into water, nor onto sand */ }
+    } }
+    this.tex.needsUpdate = true;
   }
   /** what the map has as a house on the grounds of a ruined temple is drawn as a hall of that temple: footings of broken brick, knee to head high, and two rows of column stumps */
   wreck(b) {
