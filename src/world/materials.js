@@ -259,6 +259,8 @@ export async function buildMaterials(signTex) {
       const rid = vec2(select(wt.equal(2), floor(ci.div(2)), ci).add(seed.mul(317)), fi.add(seed.mul(91)));
       If(upper.greaterThan(.5), () => {
         const w = window_(fu, ww, fv.sub(sill.add(wh.mul(.5))), wh, select(wt.equal(2), float(.05), mix(float(.16), float(.27), here)), bw, fh, rid, 0);
+        /* everything from here to the sill happens inside the opening: a pixel of plain wall, two in three of them, skips it */
+        If(w.ins.greaterThan(0), () => {
         const r = h22(rid.add(7.7)), r3 = h22(rid.add(vec2(3.1, 9.4)));
         const lit = step(r.x, mix(float(.03), select(wt.equal(2), float(.42), float(.5)).add(here.mul(.15)), U.night)).mul(mix(float(.35), float(.7), U.night)).mul(r3.x.mul(.95).add(.35)).mul(here.mul(U.night).mul(.2).add(1));
         const isHouse = step(3.5, wt);
@@ -276,6 +278,7 @@ export async function buildMaterials(signTex) {
         /* the grille's own shadow on the glass, a little below and beside it */ const lost = here.mul(gon).mul(max(clamp(float(.014).sub(abs(fract(fu.sub(.04).div(gst)).sub(.5)).mul(gst)).div(pxw).add(.5), 0, 1).mul(min(float(.028).div(pxw), 1)), clamp(float(.018).sub(abs(fract(fv.add(.07).sub(sill).div(wh).mul(3)).sub(.5)).mul(wh).div(3)).div(pxw).add(.5), 0, 1).mul(min(float(.036).div(pxw), 1)))).mul(gl).oneMinus().toVar(); col.mulAssign(lost.mul(.4).add(.6));
         rgh.assign(mix(mix(rgh, float(.5), w.ins), mix(float(.045), float(.3), dayBlind.mul(.6)), gl)); met.assign(mix(met, select(wt.equal(2), float(.82), float(.35)), gl.mul(dayBlind.mul(1.6).oneMinus().max(0)))); emi.addAssign(inside.mul(gl).mul(bar.oneMinus()).mul(lost.mul(.55).add(.45))); nz.assign(mix(nz, float(0), w.ins)); col.assign(mix(col, gcol, bar)); rgh.assign(mix(rgh, float(.6), bar)); met.mulAssign(bar.oneMinus());
         /* no two panes are set quite alike and each bows a little: the sky breaks from one to the next instead of running across the wall as one mirror */ tl.assign(h22(rid.add(11.3)).sub(.5).mul(.05).add(w.p2.div(vec2(bw, fh)).mul(h22(rid.add(5.9)).sub(.5)).mul(.06)).mul(gl));
+        });
         /* water runs off the ends of the sill */ const un = sill.sub(.13).sub(fv), run = smoothstep(vnoise(vec2(sx9.mul(6), fi)).mul(.95).add(.15), 0, un).mul(step(0, un)).mul(smoothstep(.36, .05, abs(abs(fu).sub(ww.mul(.5).sub(.02))))).mul(smoothstep(.2, .75, fine)).mul(w.ins.oneMinus()).mul(age.mul(.5).add(.3)); col.assign(mix(col, vec3(.06, .06, .052), run));
         // stone sill + lintel shading
         const sl = clamp(float(.07).sub(abs(fv.sub(sill.sub(.06)))).div(pxw).add(.5), 0, 1).mul(step(abs(fu), ww.mul(.5).add(.1))).mul(select(wt.equal(1), float(1), select(wt.equal(4), float(1), float(0)))); col.assign(mix(col, vec3(.5, .48, .45), sl.mul(w.ins.oneMinus())));
