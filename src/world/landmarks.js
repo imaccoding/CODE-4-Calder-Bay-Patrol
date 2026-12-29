@@ -149,7 +149,24 @@ const MARK = {
     K.box(-2.7, -1.5, 2.7, 1.5, 3); K.box(-6.2, -.1, -2.7, 1.2, 1.6); /* the tail hangs at chest height */ for (const x of [-4, 0, 4]) K.lamp(x, 3, 3.5, [1, .86, .62], 1, 11); },
   fountain(K) { udonFountain(K.g); K.ring(9.6, .9); bed(K.g, 11.4); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + .7854; K.lamp(Math.sin(a) * 10.2, 3, Math.cos(a) * 10.2, [1, .84, .6], 1.6, 16); K.mast(Math.sin(a) * 17, Math.cos(a) * 17); } },
   clock_udon(K) { digiClock(K.g); K.ring(3.6, 2); bed(K.g, 5.6); for (let i = 0; i < 4; i++) { const a = i * 1.5708, b = a + .7854; K.lamp(Math.sin(a) * 4.2, 3, Math.cos(a) * 4.2, [1, .84, .6], 1.1, 13); K.mast(Math.sin(b) * 10, Math.cos(b) * 10); } },
-  candle(K) { const { g } = K; steps(g, 0, 0, 0, 6, 4.4, 1.5, 3, '#cfc6b2'); tube(g, [[0, 1.5, -7, 1, .3], [0, 1.9, -3, 2, .5], [0, 1.9, 3, 2, .5], [0, 2.8, 7, .7, .5], [0, 5, 8.6, .3, .3]], GOLD, 12, 'metal'); turn(g, 0, 0, 2.2, [[2, 0], [1.6, 1], [1.1, 1.4], [1.05, 9], [1.3, 9.4], [1.1, 10], [.9, 10.4], [.5, 11.4], [.16, 13], [0, 15]], GOLD, 18, 'metal', 0, .08); for (const z of [-4.6, 4.6]) figure(g, 0, z, 2.2, 1.7, GOLD); K.ring(6, 4); K.lamp(0, 4, 8, [1, .8, .45], 2.2, 17); },
+  /* the wax candle festival's monument: a great carved candle riding a barge with a swan's head, in the manner of the royal barge */
+  candle(K) { const { g } = K, WAX = '#f0bc34', RED = '#e0432f', col = { color: C(GOLD) };
+    steps(g, 0, 0, 0, 6, 4.4, 1.5, 3, '#cfc6b2');
+    tube(g, [[0, 1.5, -7, 1, .3], [0, 1.9, -3, 2, .5], [0, 1.9, 3, 2, .5], [0, 2.8, 7, .7, .5], [0, 5, 8.6, .3, .3]], GOLD, 12, 'metal');
+    for (const k of [-1, 1]) { tube(g, [[k * .95, 1.56, -6.9, .1, .1], [k * 1.97, 1.92, -3, .14, .14], [k * 1.97, 1.92, 3, .14, .14], [k * .68, 2.84, 7, .1, .1]], RED, 6); tube(g, [[k * .66, 1.76, -6.8, .08, .08], [k * 1.62, 2.24, -3, .11, .11], [k * 1.62, 2.24, 3, .11, .11], [k * .5, 3.16, 6.9, .08, .08]], WAX, 6); }
+    /* the neck and head at the prow, the tassel from its beak, the tail at the stern */
+    tube(g, [[0, 5, 8.6, .3, .3], [0, 6.1, 9.1, .24, .24], [0, 7, 8.9, .22, .22], [0, 7.45, 8.5, .27, .27]], GOLD, 10, 'metal'); tube(g, [[0, 7.45, 8.3, .1, .1], [0, 7.5, 8.55, .32, .32], [0, 7.48, 9.1, .19, .2], [0, 7.3, 9.75, .03, .03]], GOLD, 10, 'metal');
+    tube(g, [[0, 7.7, 8.55, .13, .13], [0, 8.25, 8.35, .08, .08], [0, 8.8, 7.95, .02, .02]], GOLD, 6, 'metal'); tube(g, [[0, 7.35, 9.55, .035, .035], [0, 6.3, 9.55, .035, .035], [0, 6.1, 9.55, .17, .17], [0, 5.6, 9.55, .04, .04]], RED, 8);
+    for (const k of [-1, 1]) g.box('solid', k * .25, 7.55, 8.72, k * .33, 7.66, 8.86, '#1b1208', 'tnsewb');
+    tube(g, [[0, 1.5, -7, .5, .3], [0, 2.3, -7.9, .32, .22], [0, 3.5, -8.2, .2, .14], [0, 4.7, -7.65, .03, .03]], GOLD, 8, 'metal');
+    /* the candle: a lotus base, fluted wax banded with lotus petals, flames carved between the bands, the gilded crown */
+    turn(g, 0, 0, 2.2, [[2, 0], [1.6, 1], [1.1, 1.4]], GOLD, 24, 'metal', 0, .12); turn(g, 0, 0, 2.2, [[1.08, 1.4], [1.03, 9]], WAX, 32, 'solid', 0, .14);
+    for (const y of [1.45, 3.33, 5.21, 7.09, 8.95]) turn(g, 0, 0, 2.2 + y, [[1, -.2], [1.45, .02], [1.4, .14], [1, .4]], GOLD, 32, 'metal', 0, .22);
+    for (let j = 0; j < 4; j++) for (let i = 0; i < 10; i++) { const t = (i + j % 2 / 2) / 10 * 6.28319, y = 4.1 + j * 1.88, P = (r, a, h) => [Math.sin(a) * r, h, Math.cos(a) * r]; g.tri('metal', P(1.1, t - .19, y), P(1.1, t + .19, y), P(1.14, t, y + 1.05), col); }
+    turn(g, 0, 0, 2.2, [[1.03, 9], [1.3, 9.4], [1.1, 10], [.9, 10.4], [.5, 11.4], [.16, 13], [0, 15]], GOLD, 18, 'metal', 0, .08);
+    for (const z of [-4.6, 4.6]) figure(g, 0, z, 2.2, 1.7, GOLD); for (const x of [-1.2, 1.2]) for (const z of [-2.6, 2.6]) figure(g, x, z, 2.28, 1.3, GOLD);
+    for (let i = 0; i < 15; i++) for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = (i - 7) * .56; lump(g, x * 4.15 + z * u, 1.6, z * 4.15 - x * u, .2, .13, .2, ['#e8901c', '#f0d23c', '#e8901c', '#d8342c'][i % 4], 6, 4); }
+    K.ring(6, 4); K.box(-1.2, -8.4, 1.2, -5.8, 4.8); K.lamp(0, 4, 8, [1, .8, .45], 2.2, 17); for (const x of [-9, 9]) K.lamp(x, 3, 0, [1, .8, .45], 1.5, 15); },
   clock(K, m) { clock(K.g, 0, 0, 0, 15 * m.s, '#efe8d8'); K.ring(3.2 * m.s, 4); K.lamp(0, 4, 4, [1, .85, .6], 1.4, 13); },
   clock_gold(K, m) { goldClock(K.g, 14.5 * m.s); K.ring(4 * m.s, 4); for (const [x, z] of [[0, 5], [0, -5], [5, 0], [-5, 0]]) K.lamp(x, 4, z, [1, .75, .35], 1.5, 15); },
 };

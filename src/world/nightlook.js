@@ -17,6 +17,7 @@ export const LOOK = {
   korat: { lamp: [1, .83, .57], power: .5, main: .95, head: '#ffe2ae', navy: .55, flood: true }, // the great city of the north-east: bright amber streets; Ya Mo and the Chumphon Gate under floodlights
   khonkaen: { lamp: [1, .86, .64], power: .5, main: .96, head: '#ffe6b8', navy: .55, flood: true }, // the busy centre of the north-east: clean bright streets, its dinosaur under floodlights
   udon: { lamp: [1, .84, .62], power: .5, main: .96, head: '#ffe4b0', navy: .55, flood: true }, // a trading town that stays up late: bright streets, its two roundabouts lit
+  ubon: { lamp: [1, .82, .57], power: .5, main: .95, head: '#ffdfa6', navy: .65, flood: true }, // the city of the candle festival: warm gold light, the great candle lit
   chiangmai: { lamp: [1, .84, .59], power: .5, main: .96, head: '#ffe3b0', navy: .65, flood: true }, // the capital of the north: warm lamps, the old moat city's gate and great chedi under floodlights
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
