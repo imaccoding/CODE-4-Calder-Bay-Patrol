@@ -9,6 +9,26 @@ export const PLACES = {
 const NONE = P();
 export const placeOf = id => PLACES[id] || NONE;
 
+/** one speciality of the town, on a sign that hangs nowhere else: [name, sub line, background, ink, kind, trade], as the sign list has them */
+export const LOCAL = {
+  ayutthaya: ['โรตีสายไหมกรุงเก่า', 'ของฝากอยุธยา', '#f6e3a6', '#7a2414', 1, 'food'],
+  huahin: ['หมึกแดดเดียวหัวหิน', 'อาหารทะเลตากแห้ง', '#0e4d6e', '#fff1c2', 1, 'food'],
+  kanchanaburi: ['พลอยเมืองกาญจน์', 'นิล · อัญมณีแท้', '#1b1440', '#d9c8ff', 2, 'shop'],
+  phitsanulok: ['กล้วยตากบางกระทุ่ม', 'ของฝากพิษณุโลก', '#f2c230', '#4a2605', 0, 'shop'],
+  chiangmai: ['ไส้อั่วแคบหมูป้าดวง', 'ของฝากเจียงใหม่', '#6e2a12', '#ffe2a8', 1, 'food'],
+  chiangrai: ['ชาดอยแม่สลอง', 'ชาอู่หลง · กาแฟดอย', '#1f4a2c', '#f1e9c8', 1, 'cafe'],
+  korat: ['ผัดหมี่โคราชยายน้อย', 'หมี่โคราชแท้ · ส้มตำ', '#a3280f', '#ffe68a', 1, 'food'],
+  khonkaen: ['ไก่ย่างเขาสวนกวาง', 'ข้าวเหนียว · ส้มตำ', '#8a3d0c', '#fff0c8', 1, 'food'],
+  udon: ['แหนมเนืองเมืองอุดร', 'อาหารเวียดนาม', '#0f5a3a', '#ffe9a0', 1, 'food'],
+  ubon: ['หมูยออุบล', 'ของฝากเมืองดอกบัว', '#f7d9e4', '#8c1f4d', 1, 'food'],
+  surat: ['ไข่เค็มไชยา', 'ของฝากสุราษฎร์', '#ffe7b0', '#9a3b06', 0, 'shop'],
+  nakhonsi: ['เครื่องถมเมืองนคร', 'เครื่องเงิน · ย่านลิเภา', '#141414', '#d9dde2', 2, 'shop'],
+  hatyai: ['ไก่ทอดหาดใหญ่', 'ข้าวเหนียว · หอมเจียว', '#b8550c', '#fff6d6', 1, 'food'],
+  phukettown: ['โอ้เอ๋วเมืองเก่า', 'ของหวานภูเก็ต', '#d9f1ee', '#0f5f63', 1, 'cafe'],
+  patong: ['โรตีแพนเค้กป่าตอง', 'BANANA PANCAKE', '#ffd23f', '#5a1e00', 1, 'food'],
+};
+/** a few shops of the same trade give way to the town's own (first: where those begin in the list). Chosen by where the shop stands, so that no dice are rolled and every other shop stays as it was */
+export function localShop(id, sh, x, z, list, first) { const at = Object.keys(LOCAL).indexOf(id); if (at < 0 || list[sh][5] !== LOCAL[id][5]) return sh; const h = Math.abs(Math.sin(x * 12.9898 + z * 78.233) * 43758.5453) % 1; return h < (LOCAL[id][5] === 'food' ? .12 : .2) ? first + at : sh; }
 /** shop signs (by the name painted on them) that belong to one kind of place only */
 const ONLY = { 'กาแฟหน้าหาด': 'sea', 'ครัวชาวเล': 'seafood', 'Andaman Dive Center': 'andaman', 'สปาเครื่องหอมอันดา': 'andaman', 'บะหมี่ฮกเกี้ยนเจ๊หงส์': 'phuket', 'ของฝากคุณแม่จู้': 'phuket', 'ขนมจีนแม่ติ่ง': 'south', 'Old Town Books': 'old' };
 export const signFits = (id, name) => !ONLY[name] || placeOf(id).tags.has(ONLY[name]);
