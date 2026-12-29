@@ -4,6 +4,14 @@ const mul = (c, k) => C(c).map(v => Math.min(1, v * k)), STEEL = ['#e4e2da', '#3
 /** one look for the whole row, taken from the building's own number */
 export const look = b => b.row ||= (() => { const R = new RNG(b.id * 733 + 5), kind = R.weighted([['balcony', 4], ['fins', 3], ['brow', 3], ['blocks', 1.6]]); return { kind, fin: R.range(.18, .42), trim: R.pick(['#e6e1d5', '#d8d3c7', '#efece3', '#c9c4b7']), rail: R.pick(['bars', 'bars', 'wall', 'pipe']), steel: R.pick(STEEL), d: R.range(.95, 1.25), wt: kind === 'blocks' ? 1 : R.weighted([[3, 5], [5, kind === 'balcony' ? 3 : 0], [1, 1.5]]) }; })();
 const bars = (g, x0, x1, y0, y1, z, c, s = .13) => g.grate(x0, x1, y0, y1, z + .016, c, (x1 - x0) / Math.max(2, Math.round((x1 - x0) / s)), .016);
+/** a pot with a few strap leaves */
+const LEAF = [[.05, .125, .025], [.035, .1, .02], [.075, .13, .03]];
+function pot(g, R, x, y, z) { g.cyl('solid', x, z, y, y + .17, .07, .1, R.pick(['#8a4a30', '#c9c4b7', '#4a4d52']), 8, false); const col = R.pick(LEAF); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.2832 + R.range(-.3, .3), s = Math.sin(a), c = Math.cos(a), H = R.range(.2, .44), out = R.range(.07, .2), A = [x - c * .028, y + .16, z + s * .016], B = [x + c * .028, y + .16, z - s * .016], D = [x + s * out - c * .004, y + .16 + H, z + c * out * .5], E = [x + s * out + c * .004, y + .16 + H, z + c * out * .5]; g.quad('solid', A, B, E, D, { color: col }); g.quad('solid', B, A, D, E, { color: col }); } }
+/** what people add to the fronts: a warm strip of light along some ledges, a pot or two on some sills. Drawn from the unit's own number, so nothing else in the row moves */
+function dress(g, L, u, f, h, fh, y, y0, y1) {
+  if (f === 1 && u.seed * 7.3 % 1 < .42) { const [z, at] = L.kind === 'balcony' ? [L.d - .05, y + fh - .17] : L.kind === 'fins' ? [.47, y1 + .055] : L.kind === 'brow' ? [.68, y1 + .072] : [.37, y1 + .075]; g.box('lampGlow', -h + .2, at, z, h - .2, at + .025, z + .03, [.42, .25, .1], 'sb'); }
+  const r = (u.seed * 91.7 + f * .53) % 1; if (r < .38 && (L.kind === 'fins' || L.kind === 'brow')) { const R = new RNG(Math.floor(u.seed * 1e6) + f * 31), z = .12; pot(g, R, (r < .19 ? -1 : 1) * h * .5, y0, z); if (r < .13) pot(g, R, h * .28, y0, z); }
+}
 /** upper floors of one unit, w wide; the frame of g stands at its middle on the ground, z out of the wall. gh, fh: heights of the storeys; last: the end of the row (its far party wall is drawn too). fine: window frames, vents, brackets and pipes too */
 export function front(g, R, b, u, i, n, fine) {
   const ac = (x, y, z) => { condenser(g, x, y, z, R); if (fine) ventAndBrackets(g, x, y, z); };
@@ -11,7 +19,7 @@ export function front(g, R, b, u, i, n, fine) {
   /* party walls, from the pavement to the parapet */ for (const x of i === n - 1 ? [-h, h] : [-h]) g.box('solid', x - .11, 0, 0, x + .11, top + .06, L.kind === 'fins' ? .5 : L.fin, t, 'sewt');
   g.box('solid', -h, top - .02, -.04, h, top + .1, .14, t, 'stb'); g.box('solid', -h + .11, gh - .1, 0, h - .11, gh + .06, L.kind === 'balcony' ? .1 : .32, t, 'stb');
   for (let f = 1; f < lv; f++) { const y = gh + (f - 1) * fh, sill = fh * .3, wh = L.wt === 5 ? 2.2 : fh * (L.wt === 1 ? .55 : .52), y0 = L.wt === 5 ? y + .04 : y + sill, y1 = y0 + wh, r = (u.seed * 13.7 + f * .37) % 1;
-    if (fine) frames(g, L, w, y, fh, mul(t, .5));
+    if (fine) { frames(g, L, w, y, fh, mul(t, .5)); dress(g, L, u, f, h, fh, y, y0, y1); }
     if (L.kind === 'balcony') {
       const d = L.d; g.box('solid', -h + .11, y - .14, 0, h - .11, y + .02, d, t, 'tsb'); if (L.rail === 'wall') { g.box('solid', -h + .11, y + .02, d - .1, h - .11, y + .82, d, u.tint, 'snt'); g.box('metal', -h + .11, y + .95, d - .07, h - .11, y + 1, d - .02, '#aab0b2', 'stnb'); } else { g.box('metal', -h + .11, y + .92, d - .07, h - .11, y + .98, d - .02, L.steel, 'stnb'); g.box('metal', -h + .11, y + .1, d - .06, h - .11, y + .13, d - .03, L.steel, 'stnb'); if (L.rail === 'bars') bars(g, -h + .14, h - .14, y + .1, y + .93, d - .05, L.steel); else for (const q of [.35, .62]) g.box('metal', -h + .11, y + q, d - .06, h - .11, y + q + .035, d - .03, L.steel, 'stnb'); }
       if (r < .34) { bars(g, -h + .14, h - .14, y + .98, y + fh - .16, d - .05, L.steel, .17); for (const q of [.35, .7]) g.box('metal', -h + .11, y + .98 + (fh - 1.14) * q, d - .06, h - .11, y + 1.01 + (fh - 1.14) * q, d - .03, L.steel, 'stnb'); } /* closed in with bars up to the floor above */

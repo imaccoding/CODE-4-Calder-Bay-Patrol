@@ -11,5 +11,5 @@ export const inTown = (x, z) => { const r = townRect.value; return x > r.x && x 
 /** what of a dipped beam is taken away above the lamp, at a place: all of it inside the city, fading out over the first 80 m beyond */
 let city = null; export const dipCut = (x, z) => { if (!NIGHT.on || !(city ||= regionBy('pattaya'))) return 0; return .88 * clamp(1 - Math.hypot(Math.max(city.x0 - x, x - city.x1, 0), Math.max(city.z0 - z, z - city.z1, 0)) / 80, 0, 1); };
 /** street lamps (marked st): less than half as strong, and soft white instead of orange. Shop fronts and awnings keep their warm light */
-/** site: the lamps of the station, the house and the dealer, which washed their walls flat */
-export function relight(lamps) { for (const L of lamps) if (L.st) { L.p *= .36; L.c = [1, .9, .77]; } else if (L.site) L.p *= .62; else if (L.shop) L.p *= 1.7; }
+/** site: the lamps of the station, the house and the dealer, which washed their walls flat. A warm shop front (spill) also lays a band of light along the pavement at its door */
+export function relight(lamps) { for (const L of lamps) if (L.st) { L.p *= .36; L.c = [1, .9, .77]; } else if (L.site) L.p *= .62; else if (L.shop) { L.p *= 1.7; L.spill = L.c[0] > L.c[2]; } }
