@@ -1,6 +1,6 @@
 // City night lighting: every lamp is baked into one top-down irradiance map that all lit materials read
 import * as THREE from 'three/webgpu';
-import { texture, positionWorld, positionLocal, normalWorld, vec2, vec3, vec4, float, smoothstep, clamp, max, mix, exp, attribute, varying, length, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, mrt, If } from 'three/tsl'; import { uniform } from '../core/shared.js'; import { G } from '../core/ctx.js';
+import { texture, positionWorld, positionLocal, normalWorld, vec2, vec3, vec4, float, smoothstep, clamp, max, mix, exp, attribute, varying, length, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, mrt, If, dot, inverseSqrt } from 'three/tsl'; import { uniform } from '../core/shared.js'; import { G } from '../core/ctx.js';
 /** two maps are read at once: where the camera is, and the next nearest */
 export const lampRect = [uniform(new THREE.Vector4(1e6, 1e6, 1, 1)), uniform(new THREE.Vector4(1e6, 1e6, 1, 1))];
 export const lampGain = [uniform(0), uniform(0)];
@@ -55,17 +55,19 @@ class RoadGlow {
   end() { const m = this.mesh; m.visible = this.i > 0; m.geometry.instanceCount = this.i; if (this.i) this.a.needsUpdate = this.b.needsUpdate = true; this.i = 0; }
 }
 /* The lamps of the pool below stand by all day. While none is lit they cost one comparison; after that, one that is dark or does not reach a point costs that point a comparison instead of a whole reflection. The sun is worked out first, so that what all lamps share is there for each of them */ const anyLamp = uniform(0);
-{ const L = THREE.LightsNode.prototype, direct = L.setupDirectLight, all = L.setupLights, lamp = n => n.light?.isSpotLight || n.light?.isPointLight ? 1 : 0; L.setupLights = function (b, N) { const P = N.filter(lamp), sun = N.filter(n => !lamp(n)); all.call(this, b, sun); if (P.length) sun.length ? If(anyLamp.greaterThan(0), () => { for (const n of P) n.build(b); }) : all.call(this, b, P); }; L.setupDirectLight = function (b, n, d) { if (!lamp(n)) return direct.call(this, b, n, d); const c = d.lightColor.toVar(); If(c.r.add(c.g).add(c.b).greaterThan(1e-4), () => direct.call(this, b, n, { ...d, lightColor: c })); }; }
+{ const L = THREE.LightsNode.prototype, direct = L.setupDirectLight, all = L.setupLights, lamp = n => n.light?.isSpotLight || n.light?.isPointLight ? 1 : 0; L.setupLights = function (b, N) { const P = N.filter(lamp), sun = N.filter(n => !lamp(n)); all.call(this, b, sun); if (P.length) sun.length ? If(anyLamp.greaterThan(0), () => { for (const n of P) n.build(b); }) : all.call(this, b, P); }; L.setupDirectLight = function (b, n, d) { if (!lamp(n)) return direct.call(this, b, n, d); const c = d.lightColor.toVar(); If(c.r.add(c.g).add(c.b).greaterThan(1e-4), () => { dip(n.light.userData.beam, c); direct.call(this, b, n, { ...d, lightColor: c }); }); }; }
+/* a dipped beam has a flat top: above the lamp (measured along the road's own slope, at.w) only a little spills over, so legs and tarmac are lit and a shirt is not lit like a road sign */
+function dip(B, c) { if (!B) return; /* a straight ramp: across so narrow a band it looks like a smoothstep, and every lit surface works this out once a lamp */ const d = positionWorld.xz.sub(vec2(B.at.x, B.at.z)), over = positionWorld.y.sub(B.at.y).mul(inverseSqrt(max(dot(d, d), 1))).sub(B.at.w); c.mulAssign(float(1).sub(clamp(over.mul(38.5).add(.46), 0, 1).mul(B.k))); }
 /** small pool of real lights for moving sources: headlights, beacons, flashlight */
 export class LightPool {
   constructor(scene, nSpot = 8, nPoint = 6) {
     this.spots = []; this.points = []; this.scene = scene; this.glow = new RoadGlow(scene);
-    for (let i = 0; i < nSpot; i++) { const s = new THREE.SpotLight(0xffffff, 0, 46, .52, .75, 1.6); s.position.set(0, -50, 0); s.castShadow = false; scene.add(s, s.target); this.spots.push(s); }
+    for (let i = 0; i < nSpot; i++) { const s = new THREE.SpotLight(0xffffff, 0, 46, .52, .75, 1.6); s.position.set(0, -50, 0); s.castShadow = false; s.userData.beam = { at: uniform(new THREE.Vector4()), k: uniform(0) }; scene.add(s, s.target); this.spots.push(s); }
     for (let i = 0; i < nPoint; i++) { const s = new THREE.PointLight(0xffffff, 0, 26, 1.7); s.position.set(0, -50, 0); scene.add(s); this.points.push(s); }
   }
   begin() { this.si = 0; this.pi = 0; }
-  /** even: a car's dipped beam, made to light the road evenly and not to glare just ahead of the bumper */
-  spot(x, y, z, dx, dy, dz, color, I, dist = 46, ang = .52, even = false) { const s = this.spots[this.si]; if (!s) return null; this.si++; s.position.set(x, y, z); s.target.position.set(x + dx * 10, y + dy * 10, z + dz * 10); s.color.set(color); s.intensity = I; s.distance = dist; s.angle = ang; s.decay = even ? .8 : 1.6; s.penumbra = even ? 1 : .75; return s; }
+  /** even: a car's dipped beam, made to light the road evenly and not to glare just ahead of the bumper. cut: how much of it is taken away above the lamp, grade: the slope of the road ahead */
+  spot(x, y, z, dx, dy, dz, color, I, dist = 46, ang = .52, even = false, cut = 0, grade = 0) { const s = this.spots[this.si]; if (!s) return null; this.si++; s.userData.beam.k.value = cut; s.userData.beam.at.value.set(x, y, z, grade); s.position.set(x, y, z); s.target.position.set(x + dx * 10, y + dy * 10, z + dz * 10); s.color.set(color); s.intensity = I; s.distance = dist; s.angle = ang; s.decay = even ? .8 : 1.6; s.penumbra = even ? 1 : .75; return s; }
   point(x, y, z, color, I, dist = 26) { const s = this.points[this.pi]; if (!s) return null; this.pi++; s.position.set(x, y, z); s.color.set(color); s.intensity = I; s.distance = dist; return s; }
   end() { for (let i = this.si; i < this.spots.length; i++) this.spots[i].intensity = 0; for (let i = this.pi; i < this.points.length; i++) this.points[i].intensity = 0; anyLamp.value = this.si + this.pi; this.glow.end(); }
 }
