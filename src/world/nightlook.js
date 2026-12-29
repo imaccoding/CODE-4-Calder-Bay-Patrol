@@ -3,11 +3,12 @@
 import * as THREE from 'three/webgpu'; import { step } from 'three/tsl';
 import { regionBy } from './region.js'; import { clamp } from '../core/util.js'; import { uniform } from '../core/shared.js';
 export const NIGHT = { on: !new URLSearchParams(globalThis.location?.search || '').has('oldnight') };
-/** the cities that have it, and what is each one's own. lamp: the colour of its street lamps, power: how strong they are beside the old ones, head: the colour of the glass under them, navy: how far the glow of the town in the
- *  sky is turned down (1: a deep blue night, as over the beach; 0: the warm haze of a great city) */
+/** the cities that have it, and what is each one's own. lamp: the colour of its street lamps, power: how strong they are beside the old ones (main: on its main roads, when those are lit better
+ *  than the rest), head: the colour of the glass under them, navy: how far the glow of the town in the sky is turned down (1: a deep blue night, as over the beach; 0: the warm haze of a great city) */
 export const LOOK = {
   pattaya: { lamp: [1, .9, .77], power: .36, head: '#fff0da', navy: 1 },
-  bangkok: { lamp: [1, .83, .58], power: .52, head: '#ffe6bd', navy: .25 }, // the capital is better lit than a beach town, under a warm haze
+  bangkok: { lamp: [1, .83, .58], power: .52, main: .8, head: '#ffe6bd', navy: .25 }, // the capital is better lit than a beach town, under a warm haze
+  siam: { lamp: [1, .91, .8], power: .55, main: .95, head: '#fff1dc', navy: .25 }, // the shopping district: newer, whiter lamps
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
 let towns = [];
@@ -27,4 +28,4 @@ export const navyAt = (x, z) => LOOK[townAt(x, z)?.id]?.navy || 0;
 export const dipCut = (x, z) => { let d = 1e9; for (const r of towns) d = Math.min(d, gap(r, x, z)); return .88 * clamp(1 - d / 80, 0, 1); };
 /** street lamps (marked st): weaker, and softer than the old orange. Shop fronts and awnings keep their warm light */
 /** site: the lamps of the station, the house and the dealer, which washed their walls flat. A warm shop front (spill) also lays a band of light along the pavement at its door */
-export function relight(lamps, id) { const { lamp, power } = LOOK[id]; for (const L of lamps) if (L.st) { L.p *= power; L.c = lamp; } else if (L.site) L.p *= .62; else if (L.shop) { L.p *= 1.7; L.spill = L.c[0] > L.c[2]; } }
+export function relight(lamps, id) { const { lamp, power, main = power } = LOOK[id]; for (const L of lamps) if (L.st) { L.p *= L.st > 1 ? main : power; L.c = lamp; } else if (L.site) L.p *= .62; else if (L.shop) { L.p *= 1.7; L.spill = L.c[0] > L.c[2]; } }
