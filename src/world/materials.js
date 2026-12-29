@@ -165,6 +165,8 @@ export async function buildMaterials(signTex) {
   { const m = std({ vertexColors: true }); m.colorNode = brickwork(); m.roughness = .86; M.brick = m; }
   { const m = std({ vertexColors: true }), c = brickwork(); m.colorNode = c; m.emissiveNode = floodGlow(c); m.roughness = .86; M.brickFlood = m; }
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb; m.roughness = .38; m.metalness = .75; M.metal = m; }
+  // gilded spires and finials of a floodlit monument
+  { const m = std({ vertexColors: true }), c = vertexColor().rgb; m.colorNode = c; m.roughness = .38; m.metalness = .75; m.emissiveNode = floodGlow(c).mul(1.5); M.goldFlood = m; }
   // the same steel under floodlights (the bridge over the Kwae at night): warm, strongest near the deck
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb; m.roughness = .38; m.metalness = .75; m.emissiveNode = vec3(.9, .48, .18).mul(U.lamp).mul(mix(float(.105), float(.035), smoothstep(0, 5, positionWorld.y))); M.steel = m; }
   /* the carved gold of Chiang Rai's clock tower: a lattice of lozenges with a boss in each, worn to an even gold in the distance. Lit all night; at 7, 8 and 9 in the evening (U.show, sky.js) its light turns through colours that climb the tower */
