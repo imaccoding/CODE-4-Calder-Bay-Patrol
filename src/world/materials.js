@@ -7,7 +7,7 @@ import {
 import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js'; import { inTownNode } from './nightlook.js';
 
 export const U = {
-  wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0), show: uniform(0),
+  wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0), show: uniform(0), hm: uniform(new THREE.Vector4()),
 };
 export const h21 = Fn(([p]) => { const q = fract(p.xyx.mul(vec3(.1031, .1030, .0973))).toVar(); q.addAssign(dot(q, q.yzx.add(33.33))); return fract(q.x.add(q.y).mul(q.z)); });
 export const h22 = Fn(([p]) => { const q = fract(p.xyx.mul(vec3(.1031, .1030, .0973))).toVar(); q.addAssign(dot(q, q.yzx.add(33.33))); return fract(q.xx.add(q.yz).mul(q.zy)); });
@@ -183,6 +183,14 @@ export async function buildMaterials(signTex) {
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb.mul(.5); m.emissiveNode = vertexColor().rgb.mul(U.lamp.mul(9).add(.06)); m.roughness = .4; M.lampGlow = m; }
   // clock faces: lit from behind, softly, so that the hands still read at night
   { const m = std({ vertexColors: true }); m.colorNode = vertexColor().rgb.mul(.75); m.emissiveNode = vertexColor().rgb.mul(U.lamp.mul(.38)); m.roughness = .5; M.dial = m; }
+  // the display of a town's clock tower: four figures of seven red bars each, lit as U.hm says (sky.js), and the colon between
+  { const m = std(), p = uv(), x = p.x, q = (a, b, c, d) => select(x.lessThan(.25), a, select(x.lessThan(.5), b, select(x.lessThan(.75), c, d))), mask = q(U.hm.x, U.hm.y, U.hm.z, U.hm.w), s = x.sub(q(float(.07), float(.27), float(.57), float(.77))).div(.16), t = p.y.sub(.14).div(.72);
+    const bar = (k, s0, s1, t0, t1) => step(s0, s).mul(step(s, s1)).mul(step(t0, t)).mul(step(t, t1)).mul(mod(floor(mask.div(1 << k).add(.001)), 2));
+    const on = clamp(bar(0, .12, .88, .88, 1).add(bar(1, .74, 1, .54, .9)).add(bar(2, .74, 1, .1, .46)).add(bar(3, .12, .88, 0, .12)).add(bar(4, 0, .26, .1, .46)).add(bar(5, 0, .26, .54, .9)).add(bar(6, .12, .88, .44, .56)).add(step(abs(x.sub(.5)), .016).mul(max(step(abs(p.y.sub(.35)), .06), step(abs(p.y.sub(.65)), .06)))), 0, 1);
+    m.colorNode = vec3(.012); m.emissiveNode = vec3(1, .05, .02).mul(on.mul(mix(float(2.2), float(1.1), U.lamp)).add(.006)); m.roughness = .3; M.digits = m; }
+  // the water of a fountain: pale, half seen through, in moving streaks; lit in slowly changing colours at night
+  { const m = std({ vertexColors: true, transparent: true, depthWrite: false }), f = vnoise(vec2(positionWorld.y.mul(6).sub(U.t.mul(11)), positionWorld.x.add(positionWorld.z).mul(8)));
+    m.colorNode = vec3(.8, .88, .92); m.opacityNode = f.mul(.55).add(.2); m.emissiveNode = cos(vec3(0, 2.1, 4.2).add(U.t.mul(.5)).add(positionWorld.y.mul(.4))).mul(.5).add(.5).mul(U.lamp).mul(.45); m.roughness = .25; M.jet = m; }
 
   { const m = std(); const em = attribute('em', 'float'); const c = texture(signTex, uv()).rgb; m.colorNode = c.mul(.8); m.emissiveNode = signGlow(c).mul(em).mul(U.lamp.mul(mix(float(.35), float(1.5), U.shopLit))); m.roughness = .38; M.sign = m; }
   // ------------------------------------------------ facade
