@@ -12,4 +12,4 @@ export const inTown = (x, z) => { const r = townRect.value; return x > r.x && x 
 let city = null; export const dipCut = (x, z) => { if (!NIGHT.on || !(city ||= regionBy('pattaya'))) return 0; return .88 * clamp(1 - Math.hypot(Math.max(city.x0 - x, x - city.x1, 0), Math.max(city.z0 - z, z - city.z1, 0)) / 80, 0, 1); };
 /** street lamps (marked st): less than half as strong, and soft white instead of orange. Shop fronts and awnings keep their warm light */
 /** site: the lamps of the station, the house and the dealer, which washed their walls flat */
-export function relight(lamps) { for (const L of lamps) if (L.st) { L.p *= .36; L.c = [1, .9, .77]; } else if (L.site) L.p *= .62; }
+export function relight(lamps) { for (const L of lamps) if (L.st) { L.p *= .36; L.c = [1, .9, .77]; } else if (L.site) L.p *= .62; else if (L.shop) L.p *= 1.7; }
