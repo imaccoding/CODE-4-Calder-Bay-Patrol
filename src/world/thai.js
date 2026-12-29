@@ -127,7 +127,7 @@ export class Isle {
   /** a shop that stands back from the footway is paved from its front to it, not left in grass with its tables in the weeds. Painted on the ground's picture only (footway, 1.9 m from the road), so kerbs, heights and the map stay as surveyed */
   *aprons() {
     const { r } = this, px = this.tex.image.data, WALK = 128 + Math.round(1.9 * 28); let n = 0;
-    for (const b of r.buildings) { if (!(++n % 200)) yield; for (const e of b.E || []) for (const u of e.u || []) {
+    for (const b of r.buildings) { if (!(++n % 200)) yield; /* a market trades on a concrete floor: its stalls stood in long grass */ if (b.kind === 'market') { const xs = b.p.map(q => q[0]), zs = b.p.map(q => q[1]); for (let z = Math.min(...zs) - 1; z <= Math.max(...zs) + 1; z += .7) for (let x = Math.min(...xs) - 1; x <= Math.max(...xs) + 1; x += .7) { if (![[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => inside(b.p, x + a, z + c))) continue; const i = Math.floor(x - r.gx), j = Math.floor(z - r.gz); if (i < 0 || j < 0 || i >= r.w || j >= r.h_) continue; const k = (j * r.w + i) * 4; if (px[k] > WALK && px[k + 2] > 144 && !px[k + 3]) { px[k] = WALK; px[k + 1] = 0; } } } for (const e of b.E || []) for (const u of e.u || []) {
       const mx = (u.a[0] + u.b[0]) / 2 + e.nx * .5, mz = (u.a[1] + u.b[1]) / 2 + e.nz * .5; if (!(r.road(mx, mz) > 2.2)) continue;
       /* the picture counts no further than 4.5 m from a road: how deep to pave comes from the streets themselves */ const q = nearestSeg(mx, mz), d = Math.min(q ? q.d - q.g.hw : 4.5, 14);
       const tx = (u.b[0] - u.a[0]) / u.w, tz = (u.b[1] - u.a[1]) / u.w;

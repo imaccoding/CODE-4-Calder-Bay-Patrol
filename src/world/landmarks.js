@@ -225,7 +225,7 @@ const MARK = {
     for (const z of [-4.6, 4.6]) figure(g, 0, z, 2.2, 1.7, GOLD); for (const x of [-1.2, 1.2]) for (const z of [-2.6, 2.6]) figure(g, x, z, 2.28, 1.3, GOLD);
     for (let i = 0; i < 15; i++) for (const [x, z] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const u = (i - 7) * .56; lump(g, x * 4.15 + z * u, 1.6, z * 4.15 - x * u, .2, .13, .2, ['#e8901c', '#f0d23c', '#e8901c', '#d8342c'][i % 4], 6, 4); }
     K.ring(6, 4); K.box(-1.2, -8.4, 1.2, -5.8, 4.8); K.lamp(0, 4, 8, [1, .8, .45], 2.2, 17); for (const x of [-9, 9]) K.lamp(x, 3, 0, [1, .8, .45], 1.5, 15); },
-  clock(K, m) { clock(K.g, 0, 0, 0, 15 * m.s, '#efe8d8'); K.ring(3.2 * m.s, 4); if (K.open(6.8 * m.s)) bed(K.g, 6 * m.s); K.lamp(0, 4, 4, [1, .85, .6], 1.4, 13); },
+  clock(K, m) { clock(K.g, 0, 0, 0, 15 * m.s, '#efe8d8'); K.ring(3.2 * m.s, 4); K.pave(9 * m.s); if (K.open(6.8 * m.s)) bed(K.g, 6 * m.s); K.lamp(0, 4, 4, [1, .85, .6], 1.4, 13); },
   clock_gold(K, m) { goldClock(K.g, 14.5 * m.s); K.ring(4 * m.s, 4); for (const [x, z] of [[0, 5], [0, -5], [5, 0], [-5, 0]]) K.lamp(x, 4, z, [1, .75, .35], 1.5, 15); },
 };
 /** ground swept clear, with the pieces every monument needs, in its own axes */
