@@ -16,7 +16,7 @@ export function* yards(city) {
   const { r } = city, grid = new Map(), key = (x, z) => Math.floor(x / 8) * 65536 + Math.floor(z / 8), mark = (x, z, m) => { const k = key(x, z); let c = grid.get(k); if (!c) grid.set(k, c = []); c.push([x, z, m]); };
   for (const p of city.pois) if (p.type !== 'junction') mark(p.x, p.z, p.type === 'lot' || p.type === 'plaza' ? 7 : p.type === 'shop' ? 3 : 2.6); for (const p of city.parked) if (p.lot) mark(p.x, p.z, 3.1); for (const t of city.trees) mark(t.x, t.z, .7); for (const s of city.cols) if (!s.box && s.r < 3) mark(s.x, s.z, s.r + .3); yield;
   const busy = (x, z) => { for (const a of [-8, 0, 8]) for (const b of [-8, 0, 8]) for (const q of grid.get(key(x + a, z + b)) || []) if (hyp(q[0] - x, q[1] - z) < q[2]) return true; return false; }, rail = (x, z) => city.rl.has(Math.floor(x / 3) * 99991 + Math.floor(z / 3));
-  const open = (x, z, m = .8) => r.road(x, z) > 2.25 && r.land(x, z) > .9 && r.drop(x, z) < .02 && !r.lot(x, z, 1.6) && !rail(x, z) && !city.at(x, z) && !city.at(x + m, z) && !city.at(x - m, z) && !city.at(x, z + m) && !city.at(x, z - m) && !busy(x, z);
+  const open = (x, z, m = .8) => r.road(x, z) > 2.25 && r.land(x, z) > .9 && r.drop(x, z) < .02 && !r.lot(x, z, 1.6) && !rail(x, z) && !city.at(x, z) && !city.at(x + m, z) && !city.at(x - m, z) && !city.at(x, z + m) && !city.at(x, z - m) && !city.kept(x, z, m) && !busy(x, z);
   const T = .075, doors = city.pois.filter(p => p.type === 'house' || p.type === 'apt'); let made = 0, n = 0;
   /** one straight piece from a to b */
   const piece = (a, b, S) => {
