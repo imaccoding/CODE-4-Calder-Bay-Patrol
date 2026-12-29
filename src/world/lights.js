@@ -29,8 +29,8 @@ class LampMapNode extends THREE.AnalyticLightNode {
     const n = normalWorld, p = positionWorld.add(n.mul(vec3(.9, 0, .9))); const rd = k => this.light.maps[k].sample(p.xz.sub(lampRect[k].xy).div(lampRect[k].zw)).mul(lampGain[k]); const s = rd(0).add(rd(1)).toVar();
     const up = n.y.mul(.5).add(.5); const w = mix(float(.1), float(1), up.mul(up)).add(n.y.abs().oneMinus().mul(.22)); const fall = smoothstep(12.5, 4.5, positionWorld.y).mul(.94).add(.06);
     builder.context.irradiance.addAssign(s.rgb.mul(w).mul(fall).mul(lampPower));
-    /* warm light out of the shop doors: on the pavement, a little of it on the road, none on people or cars */
-    const ground = smoothstep(.75, .93, n.y).mul(smoothstep(.75, .4, positionWorld.y)).mul(mix(float(.35), float(1), smoothstep(.03, .09, positionWorld.y))); builder.context.irradiance.addAssign(vec3(1, .76, .48).mul(s.a).mul(ground).mul(4).mul(lampPower));
+    /* warm light out of the shop doors: on the pavement, a little of it on the road, none on people or cars, nor on blades of grass, which glowed by it */
+    if (builder.material.type !== 'LeafMaterial') { const ground = smoothstep(.75, .93, n.y).mul(smoothstep(.75, .4, positionWorld.y)).mul(mix(float(.35), float(1), smoothstep(.03, .09, positionWorld.y))); builder.context.irradiance.addAssign(vec3(1, .76, .48).mul(s.a).mul(ground).mul(4).mul(lampPower)); }
   }
 }
 LampMapLight.registerNode ? LampMapLight.registerNode(LampMapNode) : 0;
