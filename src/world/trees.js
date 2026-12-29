@@ -37,7 +37,7 @@ const CROWN = {
   /** flame tree: flat and wide, red all over in the hot season */
   flame: { leaf: 'flame', fork: 2.2, r: .22, N: 215, s: 1.45, wood: [.16, .14, .12], open: .55, clumps: R => [...ring(8, 3.2, 4.8, R, [1.4, .65, 1.4]), ...ring(5, 1.5, 5.55, R, [1.4, .65, 1.4])] },
   /** golden shower, the tree of the nation: chains of yellow flowers */
-  gold: { leaf: 'gold', fork: 2.1, r: .14, N: 200, s: 1.35, hang: 1, wood: [.17, .16, .14], open: .3, clumps: R => [...ring(5, 1.55, 3.9, R, [1.15, 1, 1.15]), ...ring(4, 1.05, 5.2, R, [1.1, 1, 1.1]), [V(0, 6.1, 0), [1, .95, 1]]] },
+  gold: { leaf: 'gold', fork: 2.1, r: .14, N: 190, s: 1.3, hang: 1, wood: [.17, .16, .14], open: .55, clumps: R => [...ring(5, 1.95, 3.85, R, [1.05, .75, 1.05]), ...ring(4, 1.2, 5.05, R, [.95, .78, .95]), [V(.35, 6.05, -.2), [.85, .8, .85]], [V(-1.2, 5.7, .6), [.6, .6, .6]]] },
   /** frangipani: thick bare limbs with tufts at their ends */
   plum: { leaf: 'plum', fork: .75, r: .13, N: 105, s: .95, wood: [.24, .22, .19], open: .8, clumps: R => [...ring(7, 1.5, 2.1, R, [.62, .45, .62]), ...ring(5, .8, 2.85, R, [.62, .45, .62]), [V(0, 3.2, 0), [.6, .42, .6]]] },
   /** pine of the northern hills: a bare reddish trunk, tufts above */
@@ -53,7 +53,7 @@ function crown(k, seed, lv) {
   L.forEach(([p, s], j) => { const n = Mx(1, Math.round(N * area[j] / sum));
     for (let i = 0; i < n; i++) {
       let d, o, bad = 0; for (let q = 0; q < 9; q++) { /* spread evenly over the clump, seldom below, never where a neighbour covers it */ const y = 1 - 2 * ((i + C.next()) / n), a = (i * 2.39996 + C.range(-.5, .5)) + q * 1.7, e = Sq(Mx(0, 1 - y * y)); d = V(Co(a) * e, y, Si(a) * e); o = p.clone().add(V(d.x * s[0], d.y * s[1], d.z * s[2]).multiplyScalar((C.chance(.2) ? C.range(1, 1.24) : C.range(.62, 1)) * (lv === 2 ? .82 : 1))); bad = L.some(([c, t], m) => m !== j && Math.hypot((o.x - c.x) / t[0], (o.y - c.y) / t[1], (o.z - c.z) / t[2]) < .74) || d.y < -.45 && C.chance(S.open > .4 ? .75 : .5); if (!bad) break; } if (bad && lv < 2) continue;
-      const loose = C.chance(.34) ? 1.5 : .55, face = d.clone().add(V(C.range(-1, 1), C.range(-.6, .9), C.range(-1, 1)).multiplyScalar(loose)).normalize(), roll = S.hang ? C.range(-.22, .22) : C.range(-3.1, 3.1); if (S.hang) face.y *= .35; face.normalize(); let u = Math.abs(face.y) > .96 ? V(1, 0, 0) : UP.clone(); u.applyAxisAngle(face, roll);
+      const loose = C.chance(.34) ? 1.5 : .55, face = d.clone().add(V(C.range(-1, 1), C.range(-.6, .9), C.range(-1, 1)).multiplyScalar(loose)).normalize(), roll = S.hang ? C.range(-.22, .22) : C.range(-3.1, 3.1); if (S.hang) { face.y *= .35; if (C.chance(.5)) face.negate(); /* half of them mirrored: the same chains side by side read as wallpaper */ } face.normalize(); let u = Math.abs(face.y) > .96 ? V(1, 0, 0) : UP.clone(); u.applyAxisAngle(face, roll);
       const nn = d.clone().multiplyScalar(.75).add(o.clone().sub(mid).divideScalar(rad).multiplyScalar(.7)).add(V(0, .22, 0)).normalize(), h = (o.y - low) / (top - low), deep = Math.hypot(o.x - mid.x, (o.y - mid.y) * rad / (top - mid.y), o.z - mid.z) / rad, ao = Mn(1.12, (.42 + .4 * h + .26 * (d.y * .5 + .5)) * (.72 + .36 * Mn(1, deep))) * C.range(.84, 1.14), young = C.chance(.16) ? 1.25 : 1;
       M.card(o, face, u, size * C.range(.8, 1.2), nn, [tint[0] * ao * young, tint[1] * ao * (young > 1 ? 1.1 : 1), tint[2] * ao * .97], !lv);
     } });
