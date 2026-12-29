@@ -3,7 +3,7 @@ import { RNG } from '../core/util.js'; import { C } from './geo.js'; import { CU
 const mul = (c, k) => C(c).map(v => Math.min(1, v * k)), STEEL = ['#e4e2da', '#3b4043', '#5b7f74', '#7d8488', '#e4e2da'], CLOTH = ['#b9c2c6', '#8d5650', '#c4b88c', '#5a6c84', '#d2cfc6', '#7d8c74', '#4a4d52'];
 /** one look for the whole row, taken from the building's own number */
 export const look = b => b.row ||= (() => { const R = new RNG(b.id * 733 + 5), kind = R.weighted([['balcony', 4], ['fins', 3], ['brow', 3], ['blocks', 1.6]]); return { kind, fin: R.range(.18, .42), trim: R.pick(['#e6e1d5', '#d8d3c7', '#efece3', '#c9c4b7']), rail: R.pick(['bars', 'bars', 'wall', 'pipe']), steel: R.pick(STEEL), d: R.range(.95, 1.25), wt: kind === 'blocks' ? 1 : R.weighted([[3, 5], [5, kind === 'balcony' ? 3 : 0], [1, 1.5]]) }; })();
-const bars = (g, x0, x1, y0, y1, z, c, s = .13) => { const n = Math.max(2, Math.round((x1 - x0) / s)); for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n; g.box('metal', x - .008, y0, z, x + .008, y1, z + .016, c, 'sew'); } };
+const bars = (g, x0, x1, y0, y1, z, c, s = .13) => g.grate(x0, x1, y0, y1, z + .016, c, (x1 - x0) / Math.max(2, Math.round((x1 - x0) / s)), .016);
 /** upper floors of one unit, w wide; the frame of g stands at its middle on the ground, z out of the wall. gh, fh: heights of the storeys; last: the end of the row (its far party wall is drawn too). fine: window frames, vents, brackets and pipes too */
 export function front(g, R, b, u, i, n, fine) {
   const ac = (x, y, z) => { condenser(g, x, y, z, R); if (fine) ventAndBrackets(g, x, y, z); };

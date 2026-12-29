@@ -1,7 +1,7 @@
 // Static geometry accumulator: everything in one chunk that shares a material becomes one mesh
 import * as THREE from 'three/webgpu'; import { Still } from '../core/still.js';
 const SPEC = { // extra vertex attributes per material
-  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, nam0: { uv: 2, em: 1 }, nam1: { uv: 2, em: 1 }, nam2: { uv: 2, em: 1 }, nam3: { uv: 2, em: 1 }, wire: { color: 3 }, hway: { rd: 4 }, earth: { color: 3 },
+  road: { rd: 4, re: 2 }, lot: { lot: 4 }, facade: { uv: 2, fa: 4, fb: 4, fc: 3 }, sign: { uv: 2, em: 1 }, shingle: { uv: 2, color: 3 }, solid: { color: 3 }, metal: { color: 3 }, grate: { color: 3, gb: 2 }, curb: { color: 3 }, roofFlat: { color: 3 }, lampGlow: { color: 3 }, chain: { uv: 2 }, mark: { rd: 4, re: 4 }, kerb: { ku: 2 }, thsign: { uv: 2, em: 1 }, nam0: { uv: 2, em: 1 }, nam1: { uv: 2, em: 1 }, nam2: { uv: 2, em: 1 }, nam3: { uv: 2, em: 1 }, wire: { color: 3 }, hway: { rd: 4 }, earth: { color: 3 },
 };
 const _c = new THREE.Color(), colCache = new Map(), ONE = [1, 1, 1], NONE = [0, 0, 0, 0];
 /** sRGB hex -> linear rgb triple */
@@ -52,6 +52,8 @@ export class GB {
     if ((q = g('s'))) this.wall(x0, z1, x1, z1, y0, h, q); if ((q = g('n'))) this.wall(x1, z0, x0, z0, y0, h, q);
     if ((q = g('e'))) this.wall(x1, z1, x1, z0, y0, h, q); if ((q = g('w'))) this.wall(x0, z0, x0, z1, y0, h, q);
   }
+  /** upright rods of width w, their middles every s from x0 to x1, on one sheet at z (materials.js, grate) */
+  grate(x0, x1, y0, y1, z, color, s, w) { const d = w / s, a = x0 - w / 2, b = x1 + w / 2, n = (x1 - x0) / s + d; this.quad('grate', [a, y0, z], [b, y0, z], [b, y1, z], [a, y1, z], { color: C(color), gb: [[0, d], [n, d], [n, d], [0, d]] }); }
   sign(x, y, z, w, h, uv, { em = 1, face = 's', back = false, mat = 'sign' } = {}) { // centred plate facing +z in local space
     const [u0, v0, u1, v1] = uv; const a = { uv: [[u0, v1], [u1, v1], [u1, v0], [u0, v0]], em: [em] }, hw = w / 2, hh = h / 2;
     if (face === 's') this.quad(mat, [x - hw, y - hh, z], [x + hw, y - hh, z], [x + hw, y + hh, z], [x - hw, y + hh, z], a);
@@ -81,4 +83,4 @@ export class GB {
   }
 }
 /** nothing of these is left to see a few streets away */
-const NEAR = /^(kerb|mark|wire|thsign|lot|curb|chain|nam\d)$/;
+const NEAR = /^(kerb|mark|wire|thsign|lot|curb|chain|grate|nam\d)$/;
