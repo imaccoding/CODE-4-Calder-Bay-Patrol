@@ -1,5 +1,5 @@
 // The police lots of a city: station with its car park, the officer's house with garage, the car dealer. Local axes: +z to the street, lot from z = 0 back to -d
-import { C } from './geo.js'; import { CURB } from './layout.js'; import { TV } from './thaimat.js'; import { place } from './hub.js';
+import { C } from './geo.js'; import { CURB } from './layout.js'; import { TV } from './thaimat.js'; import { place } from './hub.js'; import { inLook } from './nightlook.js';
 const COOL = [.86, .93, 1], WARM = [1, .74, .44];
 /** builder bound to one lot; I: the city under construction */
 function kit(I, q) {
@@ -7,7 +7,11 @@ function kit(I, q) {
   const K = { g, W, on() { g.at(q.x, q.z, q.yaw); return g; },
     solid(x0, z0, x1, z1, h) { const p = W((x0 + x1) / 2, (z0 + z1) / 2); I.solid({ box: 1, x: p[0], z: p[1], yaw: q.yaw, hw: Math.abs(x1 - x0) / 2, hl: Math.abs(z1 - z0) / 2, h }); },
     post(x, z, r, h, soft) { const p = W(x, z); I.solid({ x: p[0], z: p[1], r, h, soft }); },
-    lamp(x, y, z, c, p, r) { const a = W(x, z); I.lamps.push({ x: a[0], y, z: a[1], c, p, r }); },
+    lamp(x, y, z, c, p, r) { const a = W(x, z); I.lamps.push({ x: a[0], y, z: a[1], c, p, r, site: 1 }); },
+    /** the shade that gathers under something that stands out of a wall facing the street: from y down h, across x ± w (contact.js draws it) */
+    shade(x, y, z, w, h, dark) { const a = W(x, z); (I.shade ||= []).push({ x: a[0], y, z: a[1], yaw: q.yaw, w, h, dark }); },
+    /** dark round the foot of a pillar */
+    foot(x, z, r, y) { const a = W(x, z); (I.feet ||= []).push({ x: a[0], y, z: a[1], yaw: q.yaw, f: [r, r, .6, .5] }); },
     tree(k, x, z, s = 1) { const a = W(x, z); I.trees.push({ p: k, x: a[0], z: a[1], y: CURB - .03, yaw: x * 7, s }); },
     prop(k, x, z, yaw = 0, o) { const a = W(x, z); I.prop(k, a[0], a[1], q.yaw + yaw, o); },
     slab(x0, z0, x1, z1, y, c) { g.quad('solid', [x0, y, z1], [x1, y, z1], [x1, y, z0], [x0, y, z0], { color: C(c) }, [0, 1, 0]); },
@@ -31,8 +35,13 @@ function station(I, q, mine) {
   const K = kit(I, q), { g } = K, o = { lay: 5, wt: 3, seed: .37, fh: 3.5, gt: 0, tint: '#f3efe4' }, x0 = -19, x1 = 19, z0 = -40.6, z1 = -28.4, h = 7.2; K.lot(-22.8, -41.8, 22.8, -.2);
   g.walls(x0, z0, x1, z1, CURB, h, o); K.roof(x0, z0, x1, z1, CURB + h); K.gable(x0, z0, x1, z1, CURB + h, 2.9, .9, '#7a2d2a'); for (const y of [0, 3.45, h - .3]) g.box('solid', x0 - .07, CURB + y, z0 - .07, x1 + .07, CURB + y + (y ? .3 : .75), z1 + .07, '#7c2030', 'nsew'); K.solid(x0, z0, x1, z1, h + 2);
   // porch
-  g.box('solid', -6.2, CURB + 3.6, z1, 6.2, CURB + 4.1, z1 + 4.4, '#7c2030', 'tbsew'); for (const x of [-5.8, 5.8]) { g.box('solid', x - .28, CURB, z1 + 3.7, x + .28, CURB + 3.6, z1 + 4.2, '#f3efe4'); K.post(x, z1 + 3.95, .35, 4); } g.box('solid', -5.9, CURB + 4.1, z1 + 4.18, 5.9, CURB + 5.35, z1 + 4.32, '#5b1522'); g.sign(0, CURB + 4.72, z1 + 4.34, 11.4, 1.16, TV['st_' + I.r.id] || TV.police, { em: 1.3, mat: 'thsign' }); K.slab(-6.2, z1, 6.2, z1 + 4.4, CURB + .03, '#b9b2a2'); for (const x of [-3, 3]) K.downlight(x, CURB + 3.6, z1 + 2.2, 2);
+  g.box('solid', -6.2, CURB + 3.6, z1, 6.2, CURB + 4.1, z1 + 4.4, '#7c2030', 'tbsew'); for (const x of [-5.8, 5.8]) { g.box('solid', x - .28, CURB, z1 + 3.7, x + .28, CURB + 3.6, z1 + 4.2, '#f3efe4'); K.post(x, z1 + 3.95, .35, 4); } g.box('solid', -5.9, CURB + 4.1, z1 + 4.18, 5.9, CURB + 5.35, z1 + 4.32, '#5b1522'); g.sign(0, CURB + 4.72, z1 + 4.34, 11.4, 1.16, TV['st_' + I.r.id] || TV.police, { em: inLook(I.r) ? .5 /* more and the letters bloom into one another */ : 1.3, mat: 'thsign' }); K.slab(-6.2, z1, 6.2, z1 + 4.4, CURB + .03, '#b9b2a2'); for (const x of [-3, 3]) K.downlight(x, CURB + 3.6, z1 + 2.2, 2);
   for (const s of [-1, 1]) g.box('metal', s * .85 - .75, CURB + .05, z1 + .02, s * .85 + .75, CURB + 2.5, z1 + .1, '#1b2a36'); g.box('metal', -1.7, CURB + 2.5, z1 + .02, 1.7, CURB + 2.62, z1 + .14, '#c9ccce'); for (const x of [-15.5, -10.2, 10.2, 15.5]) { K.lamp(x, 3.2, z1 + 1.4, COOL, 1.1, 10); g.box('lampGlow', x - .3, CURB + 3.2, z1 + .02, x + .3, CURB + 3.3, z1 + .16, '#eaf3ff'); }
+  if (inLook(I.r)) { /* eaves, bands, pillars and door frames throw their shadows: the baked lamps throw none */
+    K.shade(0, CURB + h - .3, z1 + .015, 19, 1.3, .6); for (const s of [-1, 1]) { K.shade(s * 12.6, CURB + 3.45, z1 + .015, 6.4, .55, .5); K.shade(s * 5.8, CURB + 3.6, z1 + 4.215, .28, .5, .5); K.foot(s * 5.8, z1 + 3.95, .62, CURB + .012); }
+    K.shade(0, CURB + 3.45, z1 + .015, 6.2, 1.5, .62); K.shade(0, CURB + 2.5, z1 + .105, 1.66, .6, .65);
+    for (const x of [-1.72, 0, 1.72]) g.box('metal', x - .06, CURB, z1, x + .06, CURB + 2.5, z1 + .2, '#c9ccce', 'sew'); g.box('solid', -1.78, CURB, z1, 1.78, CURB + .06, z1 + .5, '#8f897c', 'tsew');
+  }
   // bays, aisle, gate
   K.bays(-20.9, 2.95, 12, -26.2, -20.4); K.bays(-21.9, 2.95, 8, -12.2, -6.6); for (const [x, z] of [[-22, -16.4], [2.6, -8.6], [21.6, -16.4]]) K.pole(x, z); K.drive(10.4, 18); K.fence(-22.8, -.3, 9.9, -.3); K.fence(18.4, -.3, 22.8, -.3); K.fence(-22.8, -41.6, -22.8, -.3); K.fence(22.8, -41.6, 22.8, -.3); K.fence(-22.8, -41.6, 22.8, -41.6);
   for (const x of [9.9, 18.4]) { g.box('solid', x - .35, CURB, -.65, x + .35, CURB + 2.6, .05, '#f3efe4'); g.box('solid', x - .42, CURB + 2.6, -.72, x + .42, CURB + 2.76, .12, '#7c2030'); g.cyl('lampGlow', x, -.3, CURB + 2.76, CURB + 3.1, .16, .16, '#ffd9a0', 10); K.lamp(x, 3, 0, WARM, .8, 9); K.post(x, -.3, .4, 2.6); } g.box('solid', 19.4, CURB, -4.4, 22.2, CURB + 2.5, -1.4, '#f3efe4'); g.box('solid', 19.2, CURB + 2.5, -4.6, 22.4, CURB + 2.65, -1.2, '#7c2030'); g.box('metal', 19.37, CURB + 1, -3.9, 19.4, CURB + 2, -1.9, '#1b2a36', 'w'); K.solid(19.4, -4.4, 22.2, -1.4, 2.5);

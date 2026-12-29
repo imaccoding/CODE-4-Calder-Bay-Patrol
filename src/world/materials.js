@@ -4,7 +4,7 @@ import {
   Fn, If, float, int, vec2, vec3, vec4, attribute, uv, texture, positionWorld, positionLocal, normalWorld, cameraPosition, cameraViewMatrix,
   mix, step, smoothstep, clamp, abs, min, max, fract, floor, mod, sin, cos, exp, dot, length, normalize, log2, fwidth, sign, select, hash, mx_noise_float, time, saturate, pow, varying, positionViewDirection, normalView, instanceIndex, normalGeometry, transformNormalToView, normalLocal, vertexColor, atan, struct, normalMap, varyingProperty, property, output, Discard, frontFacing, faceDirection, instance, cameraFar, cameraNear
 } from 'three/tsl'; import { uniform } from '../core/shared.js';
-import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js';
+import { tex, texArray } from '../core/assets.js'; import { wearTex, TILE_M } from './wear.js'; import { townRect } from './nightlook.js';
 
 export const U = {
   wet: uniform(0), rain: uniform(0), night: uniform(0), shopLit: uniform(1), t: uniform(0), wind: uniform(.4), snow: uniform(0), lamp: uniform(0), dayIdx: uniform(1), exposure: uniform(1), flash: uniform(0), beacon: uniform(.6), calm: uniform(0),
@@ -58,10 +58,11 @@ export async function buildMaterials(signTex) {
   const wear = wearTex(); /* asphalt: stones in a grey binder that the sun has bleached; younger stretches are darker. Returns {c, r, n, w}: colour, roughness, tilt, and the wear picture */
   const asphaltBase = (p) => {
     const q = vec2(p.x.mul(.8).sub(p.y.mul(.6)), p.x.mul(.6).add(p.y.mul(.8))), lum = c => c.rgb.dot(vec3(.33)), a = lum(texture(asD, p.mul(.31))), b = lum(texture(asD, q.mul(.213).add(.37))), k = smoothstep(.35, .65, fbmT(p.mul(.07))), mean = lum(texture(asD, p.mul(.31)).level(9)).max(.02), stone = lum(texture(as2D, q.mul(.86))), mean2 = lum(texture(as2D, p).level(9)).max(.02);
+    const here = step(townRect.x, p.x).mul(step(p.x, townRect.z)).mul(step(townRect.y, p.y)).mul(step(p.y, townRect.w)).toVar(); /* Pattaya: a darker road with fewer and fainter sealed cracks, which read as scribbles under its lamps */
     const det = mix(a, b, k).div(mean), grit = stone.div(mean2), w = texture(wear, p.div(TILE_M)).toVar(), w2 = texture(wear, q.div(TILE_M * 1.36).add(.31)).toVar(); const age = smoothstep(.38, .62, fbmT(p.mul(.011).add(3))).toVar(), /* crazed patches are few, their cells a hand wide, their rims ragged */ broken = smoothstep(.6, .72, fbmT(p.mul(.055).add(21)).add(fbmT(p.mul(.7)).sub(.5).mul(.22))).toVar(), some = smoothstep(.42, .56, fbmT(p.mul(.031).add(60))).toVar();
     const c = mix(vec3(.074, .074, .076), vec3(.138, .136, .132), age).mul(mix(float(1), det, 1.25).clamp(.35, 1.9)).mul(mix(float(1), grit, .6).clamp(.5, 1.7)).mul(fbmT(p.mul(.35)).mul(.24).add(.88)).toVar();
-    c.mulAssign(float(1).sub(w.a.mul(.42)).sub(w2.a.mul(.2))); /* crazing as it breaks: the cells pulled out of shape, large and small, and many edges not yet open */ const warp = vec2(fbmT(p.mul(1.9)), fbmT(p.mul(1.9).add(9.7))).sub(.5), craze = texture(wear, q.div(TILE_M * .43).add(warp.mul(.035))).r.mul(broken).mul(smoothstep(.3, .62, fbmT(p.mul(.9).add(31)))).mul(.72); c.mulAssign(float(1).sub(max(craze, w.g.mul(some).mul(.72)))); const tar = max(w.b, w2.b.mul(.8)).mul(some).toVar(); c.assign(mix(c, vec3(.022, .022, .024), smoothstep(.25, .6, tar).mul(.85)));
-    return { c, r: det.mul(.1).add(.76).sub(tar.mul(.3)).sub(w.a.mul(.14)).clamp(.3, .95), n: nrm2(asN, p.mul(.31), .85).add(nrm2(asN, q.mul(.86), .45)), w };
+    c.mulAssign(float(1).sub(w.a.mul(.42)).sub(w2.a.mul(.2))); /* crazing as it breaks: the cells pulled out of shape, large and small, and many edges not yet open */ const warp = vec2(fbmT(p.mul(1.9)), fbmT(p.mul(1.9).add(9.7))).sub(.5), craze = texture(wear, q.div(TILE_M * .43).add(warp.mul(.035))).r.mul(broken).mul(smoothstep(.3, .62, fbmT(p.mul(.9).add(31)))).mul(.72); c.mulAssign(float(1).sub(max(craze, w.g.mul(some).mul(.72)))); const tar = max(w.b, w2.b.mul(.8).mul(here.oneMinus())).mul(some).toVar(); c.assign(mix(c, vec3(.022, .022, .024), smoothstep(.25, .6, tar).mul(mix(float(.85), float(.38), here)))); c.mulAssign(mix(float(1), float(.84), here));
+    return { c, r: det.mul(.1).add(.76).sub(tar.mul(mix(float(.3), float(.1), here))).sub(w.a.mul(.14)).clamp(.3, .95), n: nrm2(asN, p.mul(.31), .85).add(nrm2(asN, q.mul(.86), .45)), w };
   };
   M.kit = { turf, soil, asphaltBase, nrm2, coD, coN, coR, cwD, cwN, grD, grN, saD, saN, asN };
   // ------------------------------------------------ road
@@ -116,7 +117,9 @@ export async function buildMaterials(signTex) {
   {
     const lot = attribute('lot', 'vec4');
     M.lot = flat(Fn(() => { const b = asphaltBase(P); const c = b.c.mul(1.06).toVar(), r = b.r.toVar(), n = b.n.toVar(); const f = fwidth(lot.x).mul(.75);
-      const ln = line(fract(lot.x.div(2.75)).sub(.5).mul(2.75), .1, f).mul(boxm(lot.y, .3, 5.2, fwidth(lot.y))).mul(lot.z).mul(fbmT(P.mul(2)).mul(.5).add(.45)); c.assign(mix(c, vec3(.62, .62, .6), ln)); wetGround(P, c, r, n, float(.02)); return vec4(c, r); }));
+      const ln = line(fract(lot.x.div(2.75)).sub(.5).mul(2.75), .1, f).mul(boxm(lot.y, .3, 5.2, fwidth(lot.y))).mul(lot.z).mul(fbmT(P.mul(2)).mul(.5).add(.45)); /* in Pattaya a car park is poured concrete, not the road's tarmac: paler, smoother, cast in slabs of four metres with sawn joints */ const here = step(townRect.x, P.x).mul(step(P.x, townRect.z)).mul(step(townRect.y, P.y)).mul(step(P.y, townRect.w)).toVar(); const slab = P.div(4), off = abs(fract(slab).sub(.5)).sub(.5).abs().mul(4), fw = fwidth(P).mul(.75); const joint = max(clamp(float(.016).sub(off.x).div(max(fw.x, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.x, .001)), 0, 1)), clamp(float(.016).sub(off.y).div(max(fw.y, .004)).add(.5), 0, 1).mul(clamp(float(.032).div(max(fw.y, .001)), 0, 1)));
+      const cc = vec3(.135, .13, .12).mul(texture(coD, P.mul(.42)).rgb.dot(vec3(.33)).mul(.9).add(.62)).mul(h21(floor(slab)).mul(.16).add(.92)).mul(fbmT(P.mul(.3)).mul(.3).add(.85)).mul(float(1).sub(joint.mul(.6))).mul(mix(float(1), c.dot(vec3(.33)).mul(9.5) /* the stones show through, as on worn concrete */, .42)).mul(smoothstep(.3, .75, fbmT(P.mul(1.6).add(4))).mul(.24).add(.86)); c.assign(mix(c, cc, here)); r.assign(mix(r, float(.8), here)); n.mulAssign(float(1).sub(here.mul(.7)));
+      c.assign(mix(c, vec3(.62, .62, .6), ln)); wetGround(P, c, r, n, float(.02)); return vec4(c, r); }));
   }
   // sidewalks: broom-finished concrete with score joints
   const walkFn = (sc, tint) => Fn(() => {
@@ -172,6 +175,7 @@ export async function buildMaterials(signTex) {
     const eval_ = () => {
       const st = uv(), lay = floor(fa.x.add(.5)), wt = floor(fa.y.add(.5)), seed = floor(fa.z.mul(1024)).add(.5).div(1024), fh = fa.w, W = fb.x, H = fb.y, gt = floor(fb.z.add(.5)), GH0 = fb.w;
       const V = normalize(positionWorld.sub(cameraPosition)); const vd = vec3(dot(V, Tn), V.y, dot(V, N).negate().max(.04)); // z into the wall
+      const here = step(townRect.x, positionWorld.x).mul(step(positionWorld.x, townRect.z)).mul(step(townRect.y, positionWorld.z)).mul(step(positionWorld.z, townRect.w)).toVar(); // Pattaya's look (nightlook.js)
       const q0 = select(lay.equal(9), st.yx, st).mul(layerScale(lay)); const tx = texture(fD, q0).depth(int(lay)).rgb;
       const lum = tx.dot(vec3(.3, .59, .11));
       const brick = step(lay, 3.5), tin = step(10.5, lay);
@@ -251,21 +255,23 @@ export async function buildMaterials(signTex) {
       const wh = select(wt.equal(1), fh.mul(.55), select(wt.equal(2), fh.sub(.62), select(wt.equal(3), fh.mul(.52), select(wt.equal(5), float(2.2), fh.mul(.48))))); const sill = select(wt.equal(2), float(.55), select(wt.equal(5), float(.04), fh.mul(.3)));
       const rid = vec2(select(wt.equal(2), floor(ci.div(2)), ci).add(seed.mul(317)), fi.add(seed.mul(91)));
       If(upper.greaterThan(.5), () => {
-        const w = window_(fu, ww, fv.sub(sill.add(wh.mul(.5))), wh, select(wt.equal(2), float(.05), float(.16)), bw, fh, rid, 0);
+        const w = window_(fu, ww, fv.sub(sill.add(wh.mul(.5))), wh, select(wt.equal(2), float(.05), mix(float(.16), float(.27), here)), bw, fh, rid, 0);
         const r = h22(rid.add(7.7)), r3 = h22(rid.add(vec2(3.1, 9.4)));
         const lit = step(r.x, mix(float(.03), select(wt.equal(2), float(.42), float(.5)), U.night)).mul(mix(float(.35), float(.7), U.night)).mul(r3.x.mul(.95).add(.35));
         const isHouse = step(3.5, wt);
         const rm = room(w.p2.add(vec2(0, sill.add(wh.mul(.5)).sub(fh.mul(.5)))), vec2(bw.mul(.5), fh.mul(.5)), float(4.6), rid, lit, float(-1));
         const blindH = wh.mul(select(wt.equal(2), r3.y.mul(.35), r3.y.mul(1.25).sub(.12))); const blind = step(wh.mul(.5).sub(w.p2.y), blindH); const slat = sin(w.p2.y.mul(120)).mul(.08).add(.92);
         const curt = mix(vec3(.62, .58, .5), vec3(.78, .76, .72), r.y).mul(slat);
-        const inside = mix(rm.add(vec3(.006, .007, .008)), curt.mul(lit.mul(.34)).mul(vec3(1, .78, .52)), blind);
+        const open_ = mix(rm.add(vec3(.006, .007, .008)), curt.mul(lit.mul(.34)).mul(vec3(1, .78, .52)), blind);
+        /* some rooms have curtains drawn part of the way from each side */ const drape = here.mul(step(h21(rid.add(2.9)), .38)).mul(step(ww.mul(.5).sub(ww.mul(r3.y.mul(.16).add(.1))), abs(w.p2.x))).toVar(), dcol = mix(vec3(.3, .1, .09), mix(vec3(.11, .2, .24), vec3(.5, .42, .27), step(.5, r.y)), step(.35, r3.x)).mul(sin(w.p2.x.mul(62)).mul(.22).add(.82)); const inside = mix(open_, dcol.mul(lit.mul(.45).add(.008)), drape);
         const fr = clamp(w.d2.add(.055).div(pxw).add(.5), 0, 1), sash = mix(clamp(float(.028).sub(abs(w.p2.y)).div(pxw).add(.5), 0, 1), clamp(float(.024).sub(abs(w.p2.x)).div(pxw).add(.5), 0, 1), step(1.5, wt).mul(step(wt, 3.5)).add(pat).min(1)).mul(select(wt.equal(2), float(0), float(1)));
         const frame = max(fr, sash); const fcol = mix(vec3(.72, .71, .68), vec3(.06, .06, .07), step(.55, h21(vec2(seed.mul(77), 3)))).mul(select(wt.equal(2), float(.35), float(1)));
         const gl = w.glassM.mul(frame.oneMinus()).mul(w.ins), rv = w.ins.mul(w.glassM.oneMinus());
         const dayBlind = blind.mul(.5).mul(isHouse.mul(.4).add(.6));
         /* the head of the opening throws a shadow on the glass and the reveal; steel grilles are welded over many shophouse windows */ const shd = mix(float(.38), float(1), smoothstep(0, .42, wh.mul(.5).sub(w.p2.y))).mul(mix(float(.7), float(1), smoothstep(0, .16, ww.mul(.5).sub(abs(w.p2.x))))); const gk = h21(vec2(seed.mul(41), 8.2)), gon = step(gk, .42).mul(max(isHouse, step(wt, 1.5))).mul(step(wt, 4.5)).mul(step(h21(rid.add(1.7)), .72)).mul(w.ins), gst = select(gk.lessThan(.2), float(.125), float(.17)), bar = max(clamp(float(.0085).sub(abs(fract(fu.div(gst)).sub(.5)).mul(gst)).div(pxw).add(.5), 0, 1).mul(min(float(.017).div(pxw), 1)), clamp(float(.011).sub(abs(fract(fv.sub(sill).div(wh).mul(3)).sub(.5)).mul(wh).div(3)).div(pxw).add(.5), 0, 1).mul(min(float(.022).div(pxw), 1))).mul(gon), gcol = mix(vec3(.62, .61, .57), vec3(.07, .07, .075), step(gk, .26));
-        col.assign(mix(col, mix(col.mul(.42), fcol, w.glassM).mul(shd), w.ins)); col.assign(mix(col, mix(glassCol(select(wt.equal(2), float(1), r.y.mul(.4))), curt.mul(.4).mul(mix(vec3(1), h22(rid.add(4.4)).xyx.mul(.5).add(.55), step(.62, r3.x))), dayBlind).mul(shd), gl));
-        rgh.assign(mix(mix(rgh, float(.5), w.ins), mix(float(.045), float(.3), dayBlind.mul(.6)), gl)); met.assign(mix(met, select(wt.equal(2), float(.82), float(.35)), gl.mul(dayBlind.mul(1.6).oneMinus().max(0)))); emi.addAssign(inside.mul(gl).mul(bar.oneMinus())); nz.assign(mix(nz, float(0), w.ins)); col.assign(mix(col, gcol, bar)); rgh.assign(mix(rgh, float(.6), bar)); met.mulAssign(bar.oneMinus());
+        col.assign(mix(col, mix(col.mul(.42), fcol, w.glassM).mul(shd), w.ins)); col.assign(mix(col, mix(mix(glassCol(select(wt.equal(2), float(1), r.y.mul(.4))), curt.mul(.4).mul(mix(vec3(1), h22(rid.add(4.4)).xyx.mul(.5).add(.55), step(.62, r3.x))), dayBlind), dcol.mul(.3), drape).mul(shd), gl));
+        /* the grille's own shadow on the glass, a little below and beside it */ const lost = here.mul(gon).mul(max(clamp(float(.014).sub(abs(fract(fu.sub(.04).div(gst)).sub(.5)).mul(gst)).div(pxw).add(.5), 0, 1).mul(min(float(.028).div(pxw), 1)), clamp(float(.018).sub(abs(fract(fv.add(.07).sub(sill).div(wh).mul(3)).sub(.5)).mul(wh).div(3)).div(pxw).add(.5), 0, 1).mul(min(float(.036).div(pxw), 1)))).mul(gl).oneMinus().toVar(); col.mulAssign(lost.mul(.4).add(.6));
+        rgh.assign(mix(mix(rgh, float(.5), w.ins), mix(float(.045), float(.3), dayBlind.mul(.6)), gl)); met.assign(mix(met, select(wt.equal(2), float(.82), float(.35)), gl.mul(dayBlind.mul(1.6).oneMinus().max(0)))); emi.addAssign(inside.mul(gl).mul(bar.oneMinus()).mul(lost.mul(.55).add(.45))); nz.assign(mix(nz, float(0), w.ins)); col.assign(mix(col, gcol, bar)); rgh.assign(mix(rgh, float(.6), bar)); met.mulAssign(bar.oneMinus());
         /* no two panes are set quite alike and each bows a little: the sky breaks from one to the next instead of running across the wall as one mirror */ tl.assign(h22(rid.add(11.3)).sub(.5).mul(.05).add(w.p2.div(vec2(bw, fh)).mul(h22(rid.add(5.9)).sub(.5)).mul(.06)).mul(gl));
         /* water runs off the ends of the sill */ const un = sill.sub(.13).sub(fv), run = smoothstep(vnoise(vec2(sx9.mul(6), fi)).mul(.95).add(.15), 0, un).mul(step(0, un)).mul(smoothstep(.36, .05, abs(abs(fu).sub(ww.mul(.5).sub(.02))))).mul(smoothstep(.2, .75, fine)).mul(w.ins.oneMinus()).mul(age.mul(.5).add(.3)); col.assign(mix(col, vec3(.06, .06, .052), run));
         // stone sill + lintel shading
@@ -281,12 +287,13 @@ export async function buildMaterials(signTex) {
           const top = GH0.sub(select(gt.equal(1), float(1.15), float(.5))), bot = select(gt.equal(1), float(.42), float(.08)); const hgt = top.sub(bot);
           const w = window_(sx, sw.sub(.42), st.y.sub(bot.add(hgt.mul(.5))), hgt, .12, sw, GH0, vec2(sc, seed), 1);
           const id = vec2(shi.add(seed.mul(133)), seed.mul(57)); const open = step(h21(id), .86); const lit = mix(float(.4), float(.56), U.night).mul(mix(float(.12), float(1), U.shopLit.mul(open)));
-          const rm = room(w.p2, vec2(sw, hgt.mul(.55)), float(7), id, lit, kind); const mull = clamp(float(.03).sub(abs(abs(w.p2.x).sub(sw.mul(.2)))).div(pxw).add(.5), 0, 1), fr = max(max(clamp(w.d2.add(.06).div(pxw).add(.5), 0, 1), mull), clamp(float(.03).sub(abs(w.p2.y.sub(hgt.mul(.27)))).div(pxw).add(.5), 0, 1));
+          const pharm = step(1023.5, code).mul(here).toVar(); const rm = room(w.p2, vec2(sw, hgt.mul(.55)), mix(float(7), float(1.7), pharm), id, mix(lit, float(.5), pharm), kind).mul(mix(vec3(1), vec3(.88, 1.07, 1.1), pharm)); const mull = clamp(float(.03).sub(abs(abs(w.p2.x).sub(sw.mul(.2)))).div(pxw).add(.5), 0, 1), fr = max(max(clamp(w.d2.add(.06).div(pxw).add(.5), 0, 1), mull), clamp(float(.03).sub(abs(w.p2.y.sub(hgt.mul(.27)))).div(pxw).add(.5), 0, 1));
           const gl = w.glassM.mul(fr.oneMinus()).mul(w.ins); const dado = fc.mul(.35).add(.03);
           col.assign(mix(mix(dado, vec3(.05), .4).mul(lum.add(.6)), mix(vec3(.05), vec3(.035), w.glassM), w.ins)); col.assign(mix(col, vec3(.05, .06, .065), gl)); rgh.assign(mix(float(.55), float(.05), gl)); met.assign(gl.mul(.4)); emi.addAssign(rm.mul(gl)); nz.assign(0);
         }).ElseIf(gt.lessThan(3.5), () => { // 3 roll-up doors
-          const sb = max(floor(W.div(6.2)), 1), sw = W.div(sb), sc = floor(st.x.div(sw)), sx = fract(st.x.div(sw)).sub(.5).mul(sw); const ins = step(abs(sx), 2.1).mul(step(st.y, min(GH0.sub(.7), 3.9))).mul(step(h21(vec2(sc, seed.mul(37))), .72));
+          const sb = max(floor(W.div(6.2)), 1), sw = W.div(sb), sc = floor(st.x.div(sw)), sx = fract(st.x.div(sw)).sub(.5).mul(sw); const ins = mix(step(abs(sx), 2.1).mul(step(st.y, min(GH0.sub(.7), 3.9))).mul(step(h21(vec2(sc, seed.mul(37))), .72)), /* in town a shut shop always has its shutter down, between the rails built in front of it */ step(abs(sx), sw.mul(.5).sub(.17)).mul(step(st.y, GH0.sub(1.05))), here).toVar();
           const sh = texture(fD, st.yx.mul(.42)).depth(int(12)).rgb.dot(vec3(.33)); col.assign(mix(col, mix(vec3(.62, .63, .62), vec3(.25, .33, .42), step(.6, h21(vec2(sc, seed)))).mul(sh.mul(1.3).add(.25)), ins)); rgh.assign(mix(rgh, float(.45), ins)); nz.mulAssign(ins.oneMinus());
+          /* slats: a shadow under each, a glint on its round */ const sl = fract(st.y.div(.095)), seen = here.mul(ins).mul(min(float(.02).div(pxw), 1)); col.mulAssign(float(1).sub(smoothstep(.72, .95, sl).mul(.55).mul(seen))); col.mulAssign(float(1).add(smoothstep(.45, .15, sl).mul(smoothstep(0, .12, sl)).mul(.3).mul(seen)));
         }).Else(() => { // 4 residential/office door bays
           const ins = step(abs(st.x.sub(W.mul(.5))), 1.0).mul(step(st.y, 2.5)); col.assign(mix(col, vec3(.09, .07, .06), ins)); rgh.assign(mix(rgh, float(.3), ins)); emi.addAssign(vec3(1, .8, .5).mul(U.night).mul(.5).mul(ins).mul(step(1.9, st.y))); nz.mulAssign(ins.oneMinus());
         });
