@@ -4,11 +4,12 @@ import * as THREE from 'three/webgpu'; import { step } from 'three/tsl';
 import { regionBy } from './region.js'; import { clamp } from '../core/util.js'; import { uniform } from '../core/shared.js';
 export const NIGHT = { on: !new URLSearchParams(globalThis.location?.search || '').has('oldnight') };
 /** the cities that have it, and what is each one's own. lamp: the colour of its street lamps, power: how strong they are beside the old ones (main: on its main roads, when those are lit better
- *  than the rest), head: the colour of the glass under them, navy: how far the glow of the town in the sky is turned down (1: a deep blue night, as over the beach; 0: the warm haze of a great city) */
+ *  than the rest), head: the colour of the glass under them, navy: how far the glow of the town in the sky is turned down (1: a deep blue night, as over the beach; 0: the warm haze of a great city), flood: its old monuments are floodlit */
 export const LOOK = {
   pattaya: { lamp: [1, .9, .77], power: .36, head: '#fff0da', navy: 1 },
   bangkok: { lamp: [1, .83, .58], power: .52, main: .8, head: '#ffe6bd', navy: .25 }, // the capital is better lit than a beach town, under a warm haze
   siam: { lamp: [1, .91, .8], power: .55, main: .95, head: '#fff1dc', navy: .25 }, // the shopping district: newer, whiter lamps
+  ayutthaya: { lamp: [1, .8, .54], power: .5, main: .72, head: '#ffe0a8', navy: .65, flood: true }, // a quiet old capital: low amber lamps, and its ruins under floodlights
 };
 export const inLook = r => NIGHT.on && !!LOOK[r?.id];
 let towns = [];
