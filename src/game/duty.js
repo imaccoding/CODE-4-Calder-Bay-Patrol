@@ -1,5 +1,5 @@
 // What this watch is about: the assignment picked at roll call, three goals, duty points that open up new work, and conduct points
-import { G, on } from '../core/ctx.js'; import { rnd, clamp } from '../core/util.js'; import { hud } from '../ui/hud.js'; import { pick } from '../ui/dialog.js'; import { audio } from '../core/audio.js'; import { career } from './career.js';
+import { G, on } from '../core/ctx.js'; import { rnd, clamp } from '../core/util.js'; import { hud } from '../ui/hud.js'; import { pick } from '../ui/dialog.js'; import { audio } from '../core/audio.js'; import { career, TRACKS } from './career.js';
 /** duty points needed for level 1, 2, 3 … */
 export const NEED = [0, 150, 400, 800, 1400, 2200, 3200, 4500, 6000, 8000];
 /** what each level opens: [key, level, words] */
@@ -12,6 +12,7 @@ export const FOCUS = {
   traffic: { th: 'งานจราจร', d: 'โบกรถ ตั้งด่าน ตรวจความเร็ว ดูแลหน้าโรงเรียน วิทยุเรียกน้อยลง', lv: 1, calls: { collision: 2, hazard: 2, dui: 3, stolen: 2, hitrun: 1.6 }, rest: .4, gap: 1.8, street: 1.4, ev: { racer: 2.4, crash: 1.6, jaywalk: 1.4 }, goals: ['tp', 'cite', 'stop', 'ticket', 'calls'] },
   parking: { th: 'กวดขันรถจอดผิดกฎหมาย', d: 'เดินตรวจรถริมทาง ออกใบสั่ง ล็อกล้อ เรียกรถยก', lv: 1, calls: { hitrun: 2, vehburg: 1.6, hazard: 1.4 }, rest: .5, gap: 2.2, street: 1.3, goals: ['ticket', 'photo', 'clear', 'talk'] },
   foot: { th: 'เดินเท้าย่านการค้า', d: 'ดูแลทางเท้า พบปะประชาชน เหตุเล็กน้อยมีบ่อย', lv: 2, calls: { shoplift: 2.2, trespass: 2, suspicious: 2.2, drunk: 2, vandal: 1.6, lostchild: 1.6, package: 1.4 }, rest: .5, gap: 1.6, street: .5, ev: { jaywalk: 2 }, extra: 4, goals: ['street', 'talk', 'visit', 'street', 'arrest'] },
+  invest: { th: 'งานสืบสวน', d: 'ลักทรัพย์ งัดรถ ของหาย และคนน่าสงสัย ตามจนได้ตัว', lv: 3, calls: { vehburg: 2.6, shoplift: 2.4, package: 2.4, stolen: 2.2, suspicious: 1.8, robbery: 1.8, heist: 1.6 }, rest: .4, gap: 1.2, street: 1.5, goals: ['calls', 'report', 'clean', 'talk'] },
   crime: { th: 'ปราบปรามอาชญากรรม', d: 'เหตุร้ายแรงมีมากขึ้นและห่างกันน้อยลง', lv: 3, calls: { robbery: 2.4, weapon: 2.2, domestic: 1.8, alarm: 2, fight: 2, stolen: 2, suspicious: 1.6 }, rest: .5, gap: .75, street: 1, goals: ['calls', 'arrest', 'clean', 'report'] },
   crash: { th: 'งานอุบัติเหตุจราจร', d: 'รับเหตุรถชน เก็บหลักฐาน และเปิดการจราจร', lv: 4, calls: { collision: 7, hitrun: 3, hazard: 2.4, dui: 1.6 }, rest: .35, gap: .95, street: 1.6, ev: { crash: 3 }, goals: ['crash', 'evid', 'calls', 'report'] },
 };
@@ -22,16 +23,18 @@ export const duty = {
   get dp() { const D = career.d; return D.dp ??= Math.min(2000, (D.stats.calls || 0) * 25 + (D.stats.shifts || 0) * 60); },
   get lv() { let n = 1; while (n < NEED.length && this.dp >= NEED[n]) n++; return n; },
   has(k) { const o = OPEN.find(o => o[0] === k); return !o || this.lv >= o[1]; }, at: k => OPEN.find(o => o[0] === k)?.[1] || 1,
+  /** the assignments of the line of work the officer sat the exam for */
+  get mine() { return TRACKS[career.d.track]?.own || []; },
   get now() { return career.sh?.duty || null; }, get focus() { return FOCUS[this.now?.focus] || FOCUS.general; },
   get cp() { return this.now ? Math.round(this.now.cp) : 100; },
   // ------------------------------------------------------------- the start of a watch
   /** roll call: which kind of work today */
-  async choose() { const L = Object.entries(FOCUS).filter(([, f]) => f.lv <= this.lv), next = Object.values(FOCUS).filter(f => f.lv > this.lv).sort((a, b) => a.lv - b.lv)[0]; const id = await pick('เลือกงานเน้นของกะนี้', L.map(([k, f]) => ({ id: k, t: f.th, s: f.d })), { noCancel: 1, lead: `ระดับงานสายตรวจ ${this.lv}${next ? ` · ระดับ ${next.lv} จะเลือก "${next.th}" ได้` : ''}` }); this.begin(id); return FOCUS[id] || FOCUS.general; },
+  async choose() { const own = this.mine, open = ([k, f]) => f.lv <= this.lv || own.includes(k), L = Object.entries(FOCUS).filter(open).sort((a, b) => own.includes(b[0]) - own.includes(a[0])), next = Object.entries(FOCUS).filter(e => !open(e)).map(e => e[1]).sort((a, b) => a.lv - b.lv)[0]; const id = await pick('เลือกงานเน้นของกะนี้', L.map(([k, f]) => ({ id: k, t: f.th, s: own.includes(k) ? `ตรงสายของคุณ · แต้มงาน +25% · ${f.d}` : f.d })), { noCancel: 1, lead: `ระดับงานสายตรวจ ${this.lv}${next ? ` · ระดับ ${next.lv} จะเลือก "${next.th}" ได้` : ''}` }); this.begin(id); return FOCUS[id] || FOCUS.general; },
   begin(id = 'general') { const sh = career.sh; if (!sh) return; const F = FOCUS[id] || FOCUS.general, n = this.has('g4') ? 4 : 3, L = [], add = k => { const g = GOAL[k]; if (L.length < n && g && !L.some(x => x.id === k) && this.lv >= (g[2] || 1)) L.push({ id: k, t: g[0], n: g[1] + (this.lv >= 6 && g[1] > 1 ? 1 : 0), k: 0 }); }; /* two goals from the assignment, the rest from everyday work */ const own = [...new Set(F.goals)]; for (const k of own.slice(0, 2)) add(k); for (const k of rnd.shuffle([...own.slice(2), 'calls', 'talk', 'street'])) add(k); sh.duty = { focus: FOCUS[id] ? id : 'general', goals: L, cp: 100, dp: 0, low: 0 }; career.d.focus = sh.duty.focus; },
   // ------------------------------------------------------------- how it bends the game
   weight(d) { const F = this.focus; return F.calls[d.id] ?? F.rest; }, get gap() { return this.focus.gap; }, get street() { return this.focus.street; }, event(k) { return this.focus.ev?.[k] ?? 1; },
   // ------------------------------------------------------------- points
-  earn(n) { const s = this.now, a = this.lv; void this.dp; career.d.dp += n; if (s) s.dp += n; const b = this.lv; if (b > a) this.up.push(b); return n; },
+  earn(n) { const s = this.now, a = this.lv; void this.dp; if (s && this.mine.includes(s.focus)) n = Math.round(n * 1.25); career.d.dp += n; if (s) s.dp += n; const b = this.lv; if (b > a) this.up.push(b); return n; },
   /** one step towards a goal */
   did(k, by = 1) { const s = this.now, g = s?.goals.find(g => g.id === k); if (!g || g.k >= g.n) return; g.k = Math.min(g.n, g.k + by); if (g.k >= g.n) { const m = this.has('bonus') ? 2 : 1; this.earn(40); career.reward(400 * m, 'เป้าหมายประจำวัน: ' + g.t); audio.ui('ok'); hud.toast(`เป้าหมายสำเร็จ: ${g.t} · +40 แต้มงาน`, 'good', 5); if (s.goals.every(g => g.k >= g.n)) { this.earn(60); career.reward(800 * m, 'ทำเป้าหมายประจำวันครบทุกข้อ'); hud.toast('ทำเป้าหมายประจำวันครบทุกข้อ · +60 แต้มงาน', 'good', 6); } } if (!G.cad?.active && !G.cad?.offered) G.shift?.patrolObj?.(); },
   /** lines for the task list */

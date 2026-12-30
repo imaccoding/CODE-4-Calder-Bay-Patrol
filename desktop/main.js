@@ -17,7 +17,9 @@ Menu.setApplicationMenu(null); // no browser shortcuts: Ctrl+W must not close th
 
 const file = n => join(app.getPath('userData'), n);
 const log = (...a) => { try { const f = file('code4.log'); if (existsSync(f) && statSync(f).size > 4e5) writeFileSync(f, ''); appendFileSync(f, `${new Date().toISOString()} ${a.map(q => q?.stack || (typeof q === 'string' ? q : JSON.stringify(q))).join(' ')}\n`); } catch { /* a log must never stop the game */ } };
-const view = { full: true, ...(() => { try { return JSON.parse(readFileSync(file('window.json'), 'utf8')); } catch { return {}; } })() };
+const view = { full: true, vsync: true, ...(() => { try { return JSON.parse(readFileSync(file('window.json'), 'utf8')); } catch { return {}; } })() };
+/* Chromium only takes these when it starts, so a change of the setting needs the game opened again. Without both, frames stay tied to the screen */
+if (view.vsync === false) for (const s of ['disable-gpu-vsync', 'disable-frame-rate-limit']) app.commandLine.appendSwitch(s);
 const keep = () => { try { writeFileSync(file('window.json'), JSON.stringify(view)); } catch (e) { log('window.json', e); } };
 
 let win = null; const tell = (k, v) => win && !win.isDestroyed() && win.webContents.send(k, v);
@@ -53,8 +55,9 @@ else {
   app.whenReady().then(async () => {
     protocol.handle('code4', serve);
     const old = await oldSave(file('old-save.json'), log); // null when there is nothing to bring over
-    ipcMain.on('start', e => { e.returnValue = ours(e) ? { version: app.getVersion(), full: view.full, old } : null; });
+    ipcMain.on('start', e => { e.returnValue = ours(e) ? { version: app.getVersion(), full: view.full, vsync: view.vsync !== false, old } : null; });
     handle('old-save-taken', () => oldSaveTaken(file('old-save.json'), log)); handle('full', v => full(!!v)); handle('quit', () => app.quit());
+    handle('vsync', v => { view.vsync = !!v; keep(); }); handle('restart', () => { log('restart'); app.relaunch(); app.quit(); });
     startUpdates({ handle, tell, log }); open(); log('start', app.getVersion());
   });
 }
