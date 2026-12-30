@@ -26,21 +26,23 @@ export const lampPower = uniform(0);
 class LampMapNode extends THREE.AnalyticLightNode {
   static get type() { return 'LampMapNode'; }
   setup(builder) {
-    const n = normalWorld, p = positionWorld.add(n.mul(vec3(.9, 0, .9))); const rd = k => this.light.maps[k].sample(p.xz.sub(lampRect[k].xy).div(lampRect[k].zw)).rgb.mul(lampGain[k]); const s = rd(0).add(rd(1));
+    const n = normalWorld, p = positionWorld.add(n.mul(vec3(.9, 0, .9))); const rd = k => this.light.maps[k].sample(p.xz.sub(lampRect[k].xy).div(lampRect[k].zw)).mul(lampGain[k]); const s = rd(0).add(rd(1)).toVar();
     const up = n.y.mul(.5).add(.5); const w = mix(float(.1), float(1), up.mul(up)).add(n.y.abs().oneMinus().mul(.22)); const fall = smoothstep(12.5, 4.5, positionWorld.y).mul(.94).add(.06);
-    builder.context.irradiance.addAssign(s.mul(w).mul(fall).mul(lampPower));
+    builder.context.irradiance.addAssign(s.rgb.mul(w).mul(fall).mul(lampPower));
+    /* warm light out of the shop doors: on the pavement, a little of it on the road, none on people or cars, nor on blades of grass, which glowed by it */
+    if (builder.material.type !== 'LeafMaterial') { const ground = smoothstep(.75, .93, n.y).mul(smoothstep(.75, .4, positionWorld.y)).mul(mix(float(.35), float(1), smoothstep(.03, .09, positionWorld.y))); builder.context.irradiance.addAssign(vec3(1, .76, .48).mul(s.a).mul(ground).mul(4).mul(lampPower)); }
   }
 }
 LampMapLight.registerNode ? LampMapLight.registerNode(LampMapNode) : 0;
 /** rect in metres, st metres per texel; a generator, so that a city can be lit a slice at a time while the game runs */
 export function* bakeLamps(lamps, rect, st = 2) {
-  const X0 = rect.x0, Z0 = rect.z0, W = Math.ceil(rect.w / st), H = Math.ceil(rect.h / st); const buf = new Float32Array(W * H * 3); let n = 0;
+  const X0 = rect.x0, Z0 = rect.z0, W = Math.ceil(rect.w / st), H = Math.ceil(rect.h / st); const buf = new Float32Array(W * H * 3), spill = new Float32Array(W * H) /* goes into the fourth channel: light for the pavement alone, tighter than the lamp's own */; let n = 0;
   for (const L of lamps) { if (!(++n % 60)) yield;
     const r = L.r, r2 = r * r, h2 = L.y * L.y * .55 + 1.5; const x0 = Math.max(0, Math.floor((L.x - r - X0) / st)), x1 = Math.min(W - 1, Math.ceil((L.x + r - X0) / st)), z0 = Math.max(0, Math.floor((L.z - r - Z0) / st)), z1 = Math.min(H - 1, Math.ceil((L.z + r - Z0) / st));
-    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const dx = (x + .5) * st + X0 - L.x, dz = (z + .5) * st + Z0 - L.z, d2 = dx * dx + dz * dz; if (d2 > r2) continue; const f = Math.pow(h2 / (d2 + h2), 1.25), k = 1 - d2 / r2, e = L.p * f * k * k * 1.15; const i = (z * W + x) * 3; buf[i] += e * L.c[0]; buf[i + 1] += e * L.c[1]; buf[i + 2] += e * L.c[2]; }
+    for (let z = z0; z <= z1; z++) for (let x = x0; x <= x1; x++) { const dx = (x + .5) * st + X0 - L.x, dz = (z + .5) * st + Z0 - L.z, d2 = dx * dx + dz * dz; if (d2 > r2) continue; const f = Math.pow(h2 / (d2 + h2), 1.25), k = 1 - d2 / r2, e = L.p * f * k * k * 1.15; const i = (z * W + x) * 3; buf[i] += e * L.c[0]; buf[i + 1] += e * L.c[1]; buf[i + 2] += e * L.c[2]; if (L.spill) spill[z * W + x] += L.p * Math.exp(-d2 / 6); }
   }
-  const d = new Uint16Array(W * H * 4), f = THREE.DataUtils.toHalfFloat; yield; for (let i = 0; i < W * H; i++) { if (!(i & 131071)) yield; if (!buf[i * 3]) { d[i * 4 + 3] = 15360; continue; } d[i * 4] = f(buf[i * 3]); d[i * 4 + 1] = f(buf[i * 3 + 1]); d[i * 4 + 2] = f(buf[i * 3 + 2]); d[i * 4 + 3] = 15360; }
-  for (let x = 0; x < W; x++) for (const z of [0, H - 1]) d.fill(0, (z * W + x) * 4, (z * W + x) * 4 + 3); for (let z = 0; z < H; z++) for (const x of [0, W - 1]) d.fill(0, (z * W + x) * 4, (z * W + x) * 4 + 3);
+  const d = new Uint16Array(W * H * 4), f = THREE.DataUtils.toHalfFloat; yield; for (let i = 0; i < W * H; i++) { if (!(i & 131071)) yield; if (!buf[i * 3]) continue; d[i * 4] = f(buf[i * 3]); d[i * 4 + 1] = f(buf[i * 3 + 1]); d[i * 4 + 2] = f(buf[i * 3 + 2]); if (spill[i]) d[i * 4 + 3] = f(spill[i]); }
+  for (let x = 0; x < W; x++) for (const z of [0, H - 1]) d.fill(0, (z * W + x) * 4, (z * W + x) * 4 + 4); for (let z = 0; z < H; z++) for (const x of [0, W - 1]) d.fill(0, (z * W + x) * 4, (z * W + x) * 4 + 4);
   return { data: d, W, H, x0: X0, z0: Z0, w: W * st, h: H * st, st };
 }
 /** light on the road in front of cars that have no real light of their own at the moment: a flat patch each, two lamps wide */

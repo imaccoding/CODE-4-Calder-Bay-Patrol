@@ -14,7 +14,7 @@ const flush = (R, attrs, per) => { if (!R.new) return; for (const a of attrs) { 
 class Marks {
   constructor(cap) {
     this.cap = cap; this.at = this.new = this.used = 0; const g = this.geo = new THREE.BufferGeometry(), dyn = s => { const a = new THREE.BufferAttribute(new Float32Array(cap * 4 * s), s); a.setUsage(THREE.DynamicDrawUsage); return a; }, I = new Uint32Array(cap * 6); for (let i = 0; i < cap; i++) I.set([0, 1, 2, 2, 1, 3].map(k => k + i * 4), i * 6);
-    g.setAttribute('position', this.P = dyn(3)); g.setAttribute('aM', this.M = dyn(3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 0);
+    g.setAttribute('position', this.P = dyn(3)); g.setAttribute('aM', this.M = dyn(3)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.setDrawRange(0, 6);
     const m = quiet(new THREE.MeshBasicNodeMaterial({ polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide })), a = attribute('aM', 'vec3'), age = now.sub(a.y), u = abs(a.z); /* x strength, y laid down at, z across the tyre -1..1 */
     m.colorNode = vec3(.012, .011, .01); m.opacityNode = a.x.mul(smoothstep(1, .72, u)).mul(cos(a.z.mul(11)).mul(.16).add(.84)).mul(smoothstep(LIFE, LIFE * .6, age)).mul(U.wet.mul(.6).oneMinus());
     m.fog = true; const o = this.mesh = new THREE.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 1;
@@ -27,7 +27,7 @@ class Marks {
     this.at = (i + 1) % this.cap; this.new++; this.used = Math.min(this.cap, this.used + 1); this.last = t; Object.assign(T, { x, y, z, a, L: l, R: r });
   }
   shift(x, z) { const p = this.P.array; for (let i = 0; i < p.length; i += 3) { p[i] -= x; p[i + 2] -= z; } this.new = this.cap; }
-  update() { this.geo.setDrawRange(0, this.used * 6); flush(this, [this.P, this.M], 4); }
+  update() { this.geo.setDrawRange(0, Math.max(1, this.used) * 6); /* before the first mark one quad of no size is drawn: an empty draw is complained about, and hiding the mesh would compile its shader in the middle of the first skid */ flush(this, [this.P, this.M], 4); }
 }
 
 /** a soft lump of smoke, drawn once: noise that thins out to nothing at the rim */

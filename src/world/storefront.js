@@ -3,8 +3,8 @@
 import { TV } from './thaimat.js';
 
 /** a shop that is shut: a steel box for the roll and a rail down each side of it (the slats themselves are drawn on the wall) */
-export function shutter(g, w, gh) {
-  const x = w / 2 - .17, top = gh - 1.05;
+export function shutter(g, w, gh, signed) {
+  const x = w / 2 - .17, top = gh - (signed ? 1.3 : 1.05); // the box of the roll sits under the shop's sign
   for (const s of [-1, 1]) g.box('metal', s * x - .04, .1, 0, s * x + .04, top, .11, '#45494d', 'sewt');
   g.box('metal', -x - .06, top, 0, x + .06, top + .14, .2, '#62676b', 'tsewb'); g.box('metal', -x + .04, .1, 0, x - .04, .19, .06, '#54585c', 'tsew');
   for (const s of [-1, 1]) g.box('metal', s * .28 - .09, .24, .02, s * .28 + .09, .28, .07, '#2c2f32', 'tsewb'); // handles
