@@ -9,14 +9,21 @@ export const RANKS = [
 export const GRADES = [[5.8, 'A+', 'ดีเด่น', 1500], [5, 'A', 'ดีมาก', 900], [4.5, 'B', 'ดี', 400], [4, 'C', 'ผ่านมาตรฐาน', 0], [3, 'D', 'ต้องปรับปรุง', 0], [0, 'F', 'ไม่ผ่าน', 0]]; export const gradeOf = v => GRADES.find(g => v >= g[0]);
 /** discipline: points on file and what they lead to */
 export const ACTS = [{ at: 5, k: 'probation', th: 'ภาคทัณฑ์', d: 'ไม่ได้รับการพิจารณาเลื่อนยศจนกว่าคะแนนความผิดจะลดลงต่ำกว่า 5' }, { at: 9, k: 'cut', th: 'ตัดเงินเดือน 20%', d: 'มีผลกับค่าแรง 4 กะถัดไป' }, { at: 14, k: 'suspend', th: 'พักราชการ 3 วัน', d: 'ไม่ได้รับค่าแรงระหว่างพักราชการ' }, { at: 20, k: 'demote', th: 'ลดยศ 1 ขั้น', d: 'ต้องเริ่มสะสมผลงานใหม่ในยศที่ต่ำกว่า' }, { at: 28, k: 'fire', th: 'ให้ออกจากราชการ', d: 'ความผิดสะสมร้ายแรงเกินกว่าจะรับราชการต่อ' }];
+/** the lines of work a candidate sits the exam for. focus: the assignment of the first watch; own: the assignments that belong to the line */
+export const TRACKS = {
+  suppress: { th: 'สายป้องกันปราบปราม', d: 'รับเหตุ ระงับเหตุ และจับกุมคนร้าย', focus: 'crime', own: ['crime'] },
+  traffic: { th: 'สายจราจร', d: 'โบกรถ ตั้งด่าน กวดขันวินัยจราจร และดูแลอุบัติเหตุ', focus: 'traffic', own: ['traffic', 'parking', 'crash'] },
+  invest: { th: 'สายสืบสวน', d: 'ติดตามคดีลักทรัพย์ รถหาย และแก๊งคนร้าย', focus: 'invest', own: ['invest'] },
+  community: { th: 'สายชุมชนสัมพันธ์', d: 'เดินตรวจย่านชุมชน พบปะประชาชน และป้องกันเหตุ', focus: 'foot', own: ['foot'] },
+};
 const WEEK = 7, BOARD0 = 5; // the board sits every seventh day, after the four working days of the week
-const blank = () => ({ v: 2, name: 'ใจดี', first: 'สมชาย', look: 'm0', post: 'bangkok', day: 1, min: 5 * 60 + 40, rank: 0, money: 25000, exam: 0, study: 0, board: BOARD0, promo: [], disc: { pts: 0, act: 0, log: [] }, cut: 0, led: [], cars: null, car: null, bays: 2, patrol: 'police', life: { fatigue: .12, stress: .1, health: 1, fit: .3, rel: .7, hunger: .2 }, stats: { calls: 0, arrests: 0, cites: 0, warns: 0, stops: 0, saves: 0, reports: 0, force: 0, commend: 0, complaints: 0, km: 0, shifts: 0, earned: 0 }, dor: [], pend: [], bills: 0, seen: {}, watch: 'day', off: null });
+const blank = () => ({ v: 2, name: 'ใจดี', first: 'สมชาย', look: 'm0', post: 'bangkok', day: 1, min: 5 * 60 + 40, rank: 0, money: 25000, exam: 0, study: 0, board: BOARD0, promo: [], disc: { pts: 0, act: 0, log: [] }, cut: 0, led: [], cars: null, car: null, bays: 2, patrol: 'police', life: { fatigue: .12, stress: .1, health: 1, fit: .3, rel: .7, hunger: .2 }, stats: { calls: 0, arrests: 0, cites: 0, warns: 0, stops: 0, saves: 0, reports: 0, force: 0, commend: 0, complaints: 0, km: 0, shifts: 0, earned: 0 }, dor: [], pend: [], bills: 0, seen: {}, watch: 'day', off: null, /* civ: not yet a police officer, and how far the application has got */ civ: null, track: null });
 /** saves from before the move to Thailand: dollars, miles and four American ranks */
 const upgrade = s => { if (s.v >= 2) return s; s.v = 2; s.money = Math.round((s.money || 0) * 13 / 10) * 10 + 1000; s.bills = Math.round((s.bills || 0) * 7); s.rank = [0, 2, 4, 5][s.rank || 0] ?? 0; s.board = Math.floor(((s.day || 1) - BOARD0) / WEEK + 1) * WEEK + BOARD0; if (s.stats) { s.stats.km = (s.stats.miles || 0) * 1.609; delete s.stats.miles; } s.post = 'bangkok'; s.court = []; s.pend = []; return s; };
 export const career = {
   d: blank(), sh: null,
   fresh(o) { this.d = { ...blank(), ...o }; this.sync(); }, load(slot = 0) { let s = save.read(slot); if (!s) return false; s = upgrade(s); const b = blank(); this.d = { ...b, ...s, disc: { ...b.disc, ...s.disc }, life: { ...b.life, ...s.life }, stats: { ...b.stats, ...s.stats } }; this.sync(); return true; }, save(slot = 0) { this.d.min = G.min; this.d.day = G.day; emit('saving', this.d); return save.write(this.d, slot); },
-  sync() { G.career = this; G.life = this.d.life; G.day = this.d.day; G.min = this.d.min; G.unit = 'สายตรวจ 14 · รถ 0214'; }, rankTh() { return `${RANKS[this.d.rank].id} ${this.d.name}`; }, get rank() { return RANKS[this.d.rank]; },
+  sync() { G.career = this; G.life = this.d.life; G.day = this.d.day; G.min = this.d.min; G.unit = 'สายตรวจ 14 · รถ 0214'; }, rankTh() { return this.d.civ ? `คุณ${this.d.name}` : `${RANKS[this.d.rank].id} ${this.d.name}`; }, get rank() { return RANKS[this.d.rank]; },
   // ------------------------------------------------------------- money
   /** every baht in and out goes through here and lands in the bank book */
   pay(n, why, quiet) { n = Math.round(n); if (!n) return 0; const D = this.d; D.money += n; if (n > 0) D.stats.earned = (D.stats.earned || 0) + n; D.led.unshift({ day: G.day, date: fmtDate(), at: fmtTime(G.min), n, why, bal: D.money }); if (D.led.length > 60) D.led.length = 60; emit('money', n, why, quiet); return n; },
@@ -36,7 +43,7 @@ export const career = {
   },
   // ------------------------------------------------------------- discipline
   /** a breach of discipline or of the law; fine: taken from the account at once */
-  offend(pts, why, fine = 0) { const K = this.d.disc; K.pts = +(K.pts + pts).toFixed(1); K.log.unshift({ day: G.day, date: fmtDate(), why, pts, fine }); if (K.log.length > 24) K.log.length = 24; this.sh?.off.push({ why, pts, fine }); if (fine) this.spend(fine, 'ค่าปรับ: ' + why, true); G.ui?.hud.toast(`บันทึกความผิดวินัย +${pts} — ${why}${fine ? ` · ปรับ ${baht(fine)}` : ''}`, 'bad', 6); },
+  offend(pts, why, fine = 0) { const K = this.d.disc; K.pts = +(K.pts + pts).toFixed(1); K.log.unshift({ day: G.day, date: fmtDate(), why, pts, fine }); if (K.log.length > 24) K.log.length = 24; this.sh?.off.push({ why, pts, fine }); if (fine) this.spend(fine, 'ค่าปรับ: ' + why, true); G.ui?.hud.toast(`${this.d.civ ? 'โดนใบสั่ง' : `บันทึกความผิดวินัย +${pts}`} — ${why}${fine ? ` · ปรับ ${baht(fine)}` : ''}`, 'bad', 6); },
   /** the heaviest punishment newly earned, carried out on the spot */
   judge() {
     const D = this.d, K = D.disc, n = ACTS.filter(a => K.pts >= a.at).length; if (n <= K.act) return null; K.act = n; let a = ACTS[n - 1]; if (a.k === 'demote' && !D.rank) a = { ...ACTS[2], th: 'พักราชการ 5 วัน', days: 5 }; if (a.k === 'cut') D.cut = (D.cut || 0) + 4; if (a.k === 'suspend') { D.leave = Math.max(D.leave || 0, a.days || 3); D.cut = Math.max(D.cut || 0, 2); } if (a.k === 'demote') D.rank--; D.promo.unshift({ day: G.day, date: fmtDate(), k: a.k, th: a.th, rank: D.rank }); K.log.unshift({ day: G.day, date: fmtDate(), why: 'คำสั่งลงโทษ: ' + a.th, pts: 0, act: 1 }); return a;
