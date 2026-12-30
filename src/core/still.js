@@ -59,6 +59,9 @@ function flatten(r) {
 export function installStill(r) {
   flatten(r); keepShaders(r);
   const fr = new THREE.Frustum(), pv = new THREE.Matrix4(), fresh = new WeakMap(), nodes = r._nodes, binds = r._bindings, back = r.backend, slow = r._renderBundle; let left = 0, frame = -1, late = false; const NF = nodes.nodeFrame;
+  /* a thing thrown away before it was ever drawn (its shader was still waiting its turn) has nothing to give back. three.js would write the shader now, between pictures and so for the wrong kind of target; kept and handed to the next one of its kind, that one is never seen */
+  const built = o => nodes.has(o) && nodes.get(o).nodeBuilderState !== undefined, unbind = binds.deleteForRender.bind(binds), unattr = r._geometries.deleteNodeAttributes.bind(r._geometries);
+  binds.deleteForRender = o => { if (built(o)) unbind(o); }; r._geometries.deleteNodeAttributes = o => { if (built(o)) unattr(o); };
   /* objects outside a bundle that seldom change carry a number in .steady: while it stays the same only the shared values are kept fresh, once per shader and pass */
   const look = nodes.needsRefresh.bind(nodes), had = new WeakMap(); nodes.needsRefresh = o => { const v = o.object.steady; if (v === undefined) return look(o); const s = o.getNodeBuilderState(), id = NF.renderId, k = v; if (had.get(o) !== k) { look(o); had.set(o, k); fresh.set(s, id); return 2; } if (fresh.get(s) === id) return 0; fresh.set(s, id); return 1; };
   r._renderBundle = function (B, scene, lights) {
