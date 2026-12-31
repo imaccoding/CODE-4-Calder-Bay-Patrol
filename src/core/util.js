@@ -7,6 +7,8 @@ export const wrapPi = a => { a = (a + Math.PI) % TAU; if (a < 0) a += TAU; retur
 export const dampAngle = (a, b, k, dt) => a + wrapPi(b - a) * (1 - Math.exp(-k * dt));
 export const dist2 = (ax, az, bx, bz) => Math.hypot(ax - bx, az - bz);
 export const MPH = 2.23694;
+/** let the browser draw and answer, then carry on at once. setTimeout would do, but each one in a row is held for 4 ms: a seventh of the time a city takes to build */
+export const breathe = () => new Promise(f => { const c = new MessageChannel(); c.port1.onmessage = () => { c.port1.close(); f(); }; c.port2.postMessage(0); });
 export class RNG {
   constructor(seed = 1) { this.s = seed >>> 0; }
   next() { let t = this.s += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; }

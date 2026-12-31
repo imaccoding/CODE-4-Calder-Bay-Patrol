@@ -1,7 +1,7 @@
 // Background crowd: the same people as the actors, but played back from baked poses, so a hundred cost about as much as ten
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, positionPrevious, normalLocal, vec3, ivec2, int, textureLoad, texture, uv, mix, smoothstep, vertexIndex, uniform, sin, cos } from 'three/tsl';
-import { Character } from './character.js'; import { tex } from '../core/assets.js'; import { rnd, damp, dampAngle, dist2, clamp } from '../core/util.js'; import { G } from '../core/ctx.js'; import { groundH } from '../world/layout.js'; import { own, shared } from '../core/family.js'; import { RIDE, ridePose, drivePose, helmetGeo, headFrame, wheelSeat } from './ride.js';
+import { Character } from './character.js'; import { tex } from '../core/assets.js'; import { rnd, damp, dampAngle, dist2, clamp } from '../core/util.js'; import { G } from '../core/ctx.js'; import { groundH } from '../world/layout.js'; import { own, shared } from '../core/family.js'; import { RIDE, ridePose, drivePose, helmetGeo, headFrame, wheelSeat } from './ride.js'; import { skin } from './posebake.js';
 export const BODIES = ['04', '05', '07', '10', '12', '14', '16', '18'].map(n => 'Male_Adult_' + n).concat(['01', '02', '05', '08', '11', '14'].map(n => 'Female_Adult_' + n));
 /** cloth colours: one body can turn up several times on a street without looking like a twin */
 export const TINTS = ['#ffffff', '#ffb9a8', '#a9c8ff', '#c4f0b4', '#ffe39a', '#8f8f99', '#e6b8f2'];
@@ -10,24 +10,21 @@ const CLIPS = { idle: ['idle_neutral_01', 9, 6, 1], walk: ['walk_neutral', 16, 0
 /** one still each: riding every kind of machine (r_), holding on behind (b_), at the wheel of a car */
 const SEATED = Object.keys(RIDE).filter(k => !['delivery', 'sidecar', 'police_moto'].includes(k)); for (const k of SEATED) { CLIPS['r_' + k] = [0, 1, 0, ch => ridePose(ch, RIDE[k])]; if (RIDE[k].back) CLIPS['b_' + k] = [0, 1, 0, ch => ridePose(ch, RIDE[k], { back: 1 })]; } CLIPS.wheel = [0, 1, 0, drivePose];
 const alias = { delivery: 'wave', sidecar: 'wave', police_moto: 'adventure' };
-const W = 2048, CAP = 40, half = THREE.DataUtils.toHalfFloat;
+const W = 2048, CAP = 40;
 const rest = () => new Promise(r => setTimeout(r));
 async function bake(body) {
   const ch = await Character.create({ body }), geo = ch.mesh.geometry, P = geo.attributes.position, Q = geo.attributes.normal, I = geo.attributes.skinIndex, S = geo.attributes.skinWeight, n = P.count; const p = new Float32Array(n * 3), q = new Float32Array(n * 3), si = new Uint8Array(n * 4), sw = new Float32Array(n * 4); for (let i = 0; i < n; i++) { p.set([P.getX(i), P.getY(i), P.getZ(i)], i * 3); q.set([Q.getX(i), Q.getY(i), Q.getZ(i)], i * 3); si.set([I.getX(i), I.getY(i), I.getZ(i), I.getW(i)], i * 4); sw.set([S.getX(i), S.getY(i), S.getZ(i), S.getW(i)], i * 4); }
-  const total = Object.values(CLIPS).reduce((a, c) => a + c[1], 0), H = Math.ceil(n * total / W), A = new Uint16Array(W * H * 4), B = new Uint8Array(W * H * 4), C = {}; let f = 0, o = 0, t0 = performance.now(); const sk = ch.mesh.skeleton, idle = ch.clip('idle_neutral_01'), m = new Float32Array(12);
+  /* pose by pose, only the bones are kept; the card moves the corners afterwards (posebake.js) */
+  const total = Object.values(CLIPS).reduce((a, c) => a + c[1], 0), C = {}; let f = 0, t0 = performance.now(); const sk = ch.mesh.skeleton, nb = sk.bones.length, M = new Float32Array(total * nb * 16), idle = ch.clip('idle_neutral_01');
   for (const k in CLIPS) {
     const [name, cnt, span, start = 0, up] = CLIPS[k], pose = typeof start === 'function', c = ch.clip(pose ? 'sit_chair_idle_neutral_01' : name); C[k] = { f, n: cnt, dur: span || c.dur, loop: !span, speed: c.speed || 1.3 };
     for (let i = 0; i < cnt; i++, f++) {
-      if (pose) { ch._sample(c, 2, 1); start(ch); } else if (up) { ch._sample(idle, 2, 1); ch._sample(c, start + i / (cnt - 1) * span, 1, ch.upperMask); } else ch._sample(c, span ? Math.min(c.dur, start + i / (cnt - 1) * span) : i / cnt * c.dur, 1); ch.obj.updateMatrixWorld(true); sk.update(); const M = sk.boneMatrices; if (pose) C[k].head = headFrame(ch);
-      for (let v = 0; v < n; v++) {
-        m.fill(0); for (let j = 0; j < 4; j++) { const w = sw[v * 4 + j]; if (!w) continue; const b = si[v * 4 + j] * 16; for (let a = 0; a < 4; a++) { m[a * 3] += M[b + a * 4] * w; m[a * 3 + 1] += M[b + a * 4 + 1] * w; m[a * 3 + 2] += M[b + a * 4 + 2] * w; } }
-        const x = p[v * 3], y = p[v * 3 + 1], z = p[v * 3 + 2], a = q[v * 3], b = q[v * 3 + 1], d = q[v * 3 + 2]; A[o] = half(m[0] * x + m[3] * y + m[6] * z + m[9]); A[o + 1] = half(m[1] * x + m[4] * y + m[7] * z + m[10]); A[o + 2] = half(m[2] * x + m[5] * y + m[8] * z + m[11]); B[o] = (m[0] * a + m[3] * b + m[6] * d) * 127 + 128; B[o + 1] = (m[1] * a + m[4] * b + m[7] * d) * 127 + 128; B[o + 2] = (m[2] * a + m[5] * b + m[8] * d) * 127 + 128; o += 4;
-      }
+      if (pose) { ch._sample(c, 2, 1); start(ch); } else if (up) { ch._sample(idle, 2, 1); ch._sample(c, start + i / (cnt - 1) * span, 1, ch.upperMask); } else ch._sample(c, span ? Math.min(c.dur, start + i / (cnt - 1) * span) : i / cnt * c.dur, 1); ch.obj.updateMatrixWorld(true); sk.update(); M.set(sk.boneMatrices.subarray(0, nb * 16), f * nb * 16); if (pose) C[k].head = headFrame(ch);
       if (performance.now() - t0 > 5) { await rest(); t0 = performance.now(); }
     }
   }
-  const mk = (d, type) => { const t = new THREE.DataTexture(d, W, H, THREE.RGBAFormat, type); t.needsUpdate = true; return t; }; const L = []; for (let l = 0; l < 3; l++) { ch.setGeoLod(l); L.push(ch.mesh.geometry); }
-  return { body, female: ch.female, n, pos: mk(A, THREE.HalfFloatType), nrm: mk(B, THREE.UnsignedByteType), C, geo: L, parts: ch.h.groups.map(g => g.m) };
+  const { pos, nrm } = await skin(G.r, { p, q, si, sw, M, n, frames: total, W }), L = []; for (let l = 0; l < 3; l++) { ch.setGeoLod(l); L.push(ch.mesh.geometry); }
+  return { body, female: ch.female, n, pos, nrm, C, geo: L, parts: ch.h.groups.map(g => g.m) };
 }
 const posed = T => shared('pose', () => { const pos = u => textureLoad(T.pos, u).onObjectUpdate(({ object }) => object.pose.pos), nrm = u => textureLoad(T.nrm, u).onObjectUpdate(({ object }) => object.pose.nrm), N = uniform(T.n, 'int').onObjectUpdate(({ object }) => object.pose.n); return Fn((_, b) => {
   const t = attribute('iT', 'vec4'), r = attribute('iR', 'vec4'), f = attribute('iF', 'vec3'); const at = k => { const i = int(k).mul(N).add(int(vertexIndex)); return ivec2(i.mod(W), i.div(W)); }, a = at(f.x).toVar(), c = at(f.y).toVar(); /* leaning with a machine: roll, nose up or down, then the way it faces */ const cl = cos(r.z), sl = sin(r.z), cp = cos(r.w), sp = sin(r.w); const rot = u => { const x = u.x.mul(cl).sub(u.y.mul(sl)), y = u.x.mul(sl).add(u.y.mul(cl)), v = vec3(x, y.mul(cp).sub(u.z.mul(sp)), y.mul(sp).add(u.z.mul(cp))).toVar(); return vec3(v.x.mul(r.y).add(v.z.mul(r.x)), v.y, v.z.mul(r.y).sub(v.x.mul(r.x))); };

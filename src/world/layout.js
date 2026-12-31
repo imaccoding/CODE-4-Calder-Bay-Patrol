@@ -16,7 +16,7 @@ const Q = 48, laneIx = new Map(), segIx = new Map(); let stamp = 0;
 const cells = (P, r, f) => { const S = new Set(); for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 16)); for (let k = 0; k <= n; k++) { const x = a[0] + (b[0] - a[0]) * k / n, z = a[1] + (b[1] - a[1]) * k / n; S.add(Math.floor(x / Q) * 8192 + Math.floor(z / Q)); } } for (const k of S) f(k); };
 const index = (H, o, P) => cells(P, 0, k => (H.get(k) || H.set(k, []).get(k)).push(o));
 /** nearest thing by f(o) -> distance, walking outwards ring by ring */
-function hunt(H, x, z, f) { let best = null, bd = 1e9; const ci = Math.floor(x / Q), cj = Math.floor(z / Q), st = ++stamp; for (let r = 0; r < 60; r++) { if (best && (r - 1) * Q > bd) break; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j += Math.abs(i) === r ? 1 : 2 * r || 1) { const c = H.get((ci + i) * 8192 + cj + j); if (c) for (const o of c) { if (o._st === st) continue; o._st = st; const d = f(o); if (d < bd) { bd = d; best = o; } } } } return best; }
+function hunt(H, x, z, f) { let best = null, bd = 1e9; const ci = Math.floor(x / Q), cj = Math.floor(z / Q), st = ++stamp; for (let r = 0; r < 60; r++) { if (best && (r - 1) * Q > bd) break; for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j += Math.abs(i) === r ? 1 : 2 * r || 1) { const c = H.get((ci + i) * 8192 + cj + j); if (c) for (const o of c) { if (o._st === st) continue; o._st = st; const d = f(o, bd); if (d < bd) { bd = d; best = o; } } } } return best; }
 /** lanes with any part inside the square of half size r */
 export function lanesNear(x, z, r) { const out = [], st = ++stamp; for (let i = Math.floor((x - r) / Q); i <= Math.floor((x + r) / Q); i++) for (let j = Math.floor((z - r) / Q); j <= Math.floor((z + r) / Q); j++) { const c = laneIx.get(i * 8192 + j); if (c) for (const L of c) if (L._st !== st) { L._st = st; out.push(L); } } return out; }
 /** Bangla Road, Khao San Road and the like are closed to traffic in the evening, as the real ones are */
@@ -27,7 +27,9 @@ export const cumul = P => { const C = [0]; for (let i = 1; i < P.length; i++) C.
 // ---------------------------------------------------------------- addresses
 const segPt = (g, x, z) => { const q = project(g.P, g.C, x, z); const f = (q.s - g.C[q.i]) / (g.C[q.i + 1] - g.C[q.i] || 1), a = g.P[q.i], b = g.P[q.i + 1]; return { g, t: q.s / g.len, d: q.d, i: q.i, x: a[0] + (b[0] - a[0]) * f, z: a[1] + (b[1] - a[1]) * f }; };
 export const addSegIx = g => index(segIx, g, g.P);
-export function nearestSeg(x, z) { const g = hunt(segIx, x, z, g => segPt(g, x, z).d); return g && segPt(g, x, z); }
+/* how far a road is, for choosing the nearest one: nothing is built for the answer, and a road whose box is already further off than the best so far is not measured */
+const reach = (g, x, z, best) => { const B = g.box; if (B[0] - x >= best || x - B[2] >= best || B[1] - z >= best || z - B[3] >= best) return best; const P = g.P; let near = 1e9; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1, t = clamp(((x - a[0]) * dx + (z - a[1]) * dz) / l2, 0, 1), d = Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t); if (d < near) near = d; } return near; };
+export function nearestSeg(x, z) { const g = hunt(segIx, x, z, (g, best) => reach(g, x, z, best)); return g && segPt(g, x, z); }
 /** heading of a road at fraction t */
 export const segYaw = (g, t) => { const i = Math.min(g.P.length - 2, Math.max(0, g.C.findIndex(c => c >= t * g.len) - 1)); return Math.atan2(g.P[i + 1][0] - g.P[i][0], g.P[i + 1][1] - g.P[i][1]); };
 export function address(x, z) { const o = nearestSeg(x, z); if (!o) return 'Thailand'; const { g, t, i } = o; if (g.link) return `km ${Math.max(1, Math.round((g.s0 + t * g.len) / 100 * 4.5))}, ${g.name}`; const a = g.P[i], b = g.P[i + 1], sd = (b[0] - a[0]) * (z - a[1]) - (b[1] - a[1]) * (x - a[0]) > 0; return `${(g.no || 0) + 2 + Math.floor(t * g.len / 5) * 2 + (sd ? 1 : 0)} ${g.name}`; }
@@ -36,7 +38,8 @@ export function addressTh(x, z) { const o = nearestSeg(x, z); if (!o) return '';
 export function crossStreets(x, z) { const o = nearestSeg(x, z); if (!o) return ''; let b = null, bd = 1e9; for (const n of o.g.rg?.nodes || [o.g.n0, o.g.n1]) { if (n.minor && o.g.rg) continue; const d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; b = n; } } return (b || o.g.n0).name; }
 // ---------------------------------------------------------------- lane graph
 export const lanes = [];
-const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+/* (the turn between two headings, at most half way round: the sine, cosine and arc tangent that did this were a tenth of building the roads) */
+const wrap = a => a > Math.PI || a < -Math.PI ? a - 6.283185307179586 * Math.round(a / 6.283185307179586) : a;
 /** heading at every vertex, unwrapped so it can be interpolated */
 export const yaws = P => { const n = P.length, Y = []; for (let i = 0; i < n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n - 1, i + 1)]; const y = Math.atan2(b[0] - a[0], b[1] - a[1]); Y.push(i ? Y[i - 1] + wrap(y - Y[i - 1]) : y); } return Y; };
 export function connPos(c, s) { const f = clamp(s / c.len, 0, 1) * 14, i = Math.min(13, f | 0), a = f - i, p = c.pts[i], q = c.pts[i + 1], Y = c.Y; return [p[0] + (q[0] - p[0]) * a, p[1] + (q[1] - p[1]) * a, Y[i] + (Y[i + 1] - Y[i]) * a]; }
@@ -64,7 +67,7 @@ export function strip(P, C, s0, s1, q = 0) { const o = [], at = s => { let i = 0
 export function addNode(o) { const n = { id: nodes.length, out: [], segs: {}, arms: [], hx: 6, hz: 6, ctl: 'none', phase: nodes.length * 7 % 20, gen: true, ...o }; nodes.push(n); return n; }
 /** e: { P, hw, f, r (lanes each way), rank, name, th, t: [trim0, trim1], sd: 1 right | -1 left, rg } */
 export function addRoad(n0, n1, e) { if (e.name && e.th) TH.set(e.name, e.th);
-  const P = e.P, C = cumul(P), len = C[C.length - 1]; const g = { id: segs.length, n0, n1, t: e.rank >= 3 ? ART : LOC, len, C, ...e }; segs.push(g); addSegIx(g); g.lanes = [];
+  const P = e.P, C = cumul(P), len = C[C.length - 1]; const g = { id: segs.length, n0, n1, t: e.rank >= 3 ? ART : LOC, len, C, ...e, box: [1e9, 1e9, -1e9, -1e9] }; for (const [x, z] of P) { const B = g.box; if (x < B[0]) B[0] = x; if (z < B[1]) B[1] = z; if (x > B[2]) B[2] = x; if (z > B[3]) B[3] = z; } segs.push(g); addSegIx(g); g.lanes = [];
   for (const n of n0 === n1 ? [n0] : [n0, n1]) { n.segs['g' + g.id] = g; if (n.arms && n.gen) n.arms.push(g); }
   const mph = e.mph || MPH_OF[e.rank] || 25, both = e.f && e.r, lw = both ? Math.min(3.4, (e.hw - .25) / e.f) : Math.min(3.4, (e.hw * 2 - .5) / e.f);
   for (const dir of [1, -1]) {
